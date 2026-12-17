@@ -37,6 +37,12 @@ def switch_to_english():
     return False
 
 
+def check_size():
+    geometry = xdotool("getwindowgeometry", "--shell", bar).splitlines()
+    if "WIDTH=314" not in geometry or "HEIGHT=68" not in geometry:
+        raise RuntimeError(f"Unexpected toolbar size: {geometry}")
+
+
 def toolbar_hidden():
     if settings()["bar"]:
         return False
@@ -63,13 +69,18 @@ with tempfile.TemporaryDirectory() as profile:
     try:
         xdotool("search", "--sync", "--onlyvisible", "--name", "অক্ষর • Okkhor")
         bar = xdotool("search", "--sync", "--onlyvisible", "--limit", "1", "--name", "Okkhor toolbar")
-        wait_for(switch_to_english)
-        geometry = xdotool("getwindowgeometry", "--shell", bar).splitlines()
-        if "WIDTH=314" not in geometry or "HEIGHT=68" not in geometry:
-            raise RuntimeError(f"Unexpected toolbar size: {geometry}")
+        check_size()
+        # A cold Flatpak session may need to start portals and WebKit processes.
+        xdotool("windowraise", bar)
+        wait_for(switch_to_english, seconds=60)
+        check_size()
         xdotool("mousemove", "--window", bar, "286", "34", "click", "1")
         wait_for(toolbar_hidden)
         print("Toolbar 314x68, language switch and hide passed")
+    except Exception as error:
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            print(f"::error title=Toolbar smoke test::{error}", flush=True)
+        raise
     finally:
         db.close()
         app.terminate()
