@@ -23,6 +23,7 @@
         "title": "Okkhor toolbar",
         "width": 314,
         "transparent": true,
+        "backgroundColor": "#00000000",
         "shadow": false,
         "height": 68,
         "resizable": false,

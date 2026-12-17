@@ -53,6 +53,8 @@ This replaces the older fcitx5-okkhor plug-in package. Select Fcitx 5 in your de
     tar -xzf Okkhor-Linux-x86_64-portable.tar.gz
     ./okkhor/okkhor
 
+**Flatpak x86-64** bundles the desktop and CPU voice runtime. The Linux workflow builds it alongside the DEB and portable archive. For system-wide typing, install the Fcitx 5 add-on on the host. See the [Flatpak build and installation instructions](CONTRIBUTING.md#flatpak-build-and-installation).
+
 Both portable editions keep preferences and models in the user data directory. They do not include the offline speech model. The older [Debian 12 Fcitx-only package](https://github.com/AbdullahAlMaksud/Okkhor/releases/tag/v0.1.2) remains available. See the [build instructions](CONTRIBUTING.md) for other systems.
 
 ## Speech and privacy

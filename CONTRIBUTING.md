@@ -1,6 +1,6 @@
 # Working on Okkhor
 
-Start with Node.js 22 or newer, npm, stable Rust, Cargo, Git and a C++17 compiler. Run commands from the repository root.
+Start with Node.js 22 or newer, npm, stable Rust, Cargo, Git and a C++ compiler. The Linux Fcitx add-on uses C++20. Run commands from the repository root.
 
 ## Project layout
 
@@ -31,7 +31,7 @@ On Debian 12 or Ubuntu 24.04 install dependencies, then build the local speech r
     sudo apt update
     sudo apt install build-essential pkg-config cmake libfcitx5core-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev libdbus-1-dev libssl-dev
     git clone --depth 1 --branch v1.8.2 https://github.com/ggml-org/whisper.cpp.git build/whisper-src
-    cmake -S build/whisper-src -B build/whisper-cli -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF
+    cmake -S build/whisper-src -B build/whisper-cli -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_AVX=OFF -DGGML_AVX2=OFF -DGGML_FMA=OFF -DGGML_F16C=OFF
     cmake --build build/whisper-cli --target whisper-cli -j 4
     WHISPER_CLI=build/whisper-cli/bin/whisper-cli bash scripts/linux.sh
     ./build/linux/okkhor
@@ -46,7 +46,30 @@ For Ubuntu 24.04 amd64 install dpkg-dev and desktop-file-utils. Use the CPU-only
 
     WHISPER_LICENSE=build/whisper-src/LICENSE bash scripts/package-linux.sh
 
-The DEB stages the desktop, CPU runtime and Fcitx plug-in. The portable tarball contains only the desktop and CPU runtime plus documentation and licenses. The workflow validates dependencies, opens the extracted desktop on a virtual X11 display and stores both files as **Okkhor-Linux-amd64** under GitHub Actions. An authenticated maintainer can also start it from the Actions tab. Publish the tested files with the Windows ZIP and SHA256SUMS.txt in GitHub Releases.
+The DEB stages the desktop, CPU runtime and Fcitx plug-in. The portable tarball contains the desktop and CPU runtime plus documentation and licenses. Build on Ubuntu 24.04 for the published DEB and portable target. Building on a newer host can raise their minimum glibc and Fcitx versions.
+
+## Flatpak build and installation
+
+After generating the portable archive, run the following on x86-64 Linux. The packaging script rebuilds the desktop with Tauri's D-Bus tray backend, stages the CPU runtime and notices from the archive, validates the launcher, then exports a local repository and a single-file bundle.
+
+    sudo apt install flatpak
+    flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    flatpak install --user flathub org.gnome.Platform//51
+    bash scripts/package-flatpak.sh
+
+The bundle, its SHA-256 file and the local `flatpak-repo` directory are in `build/linux`. Exit Okkhor from its tray menu and run these commands from the directory containing the bundle and checksum. Use the version printed by the packaging script.
+
+    sha256sum -c Okkhor-0.1.3-x86_64.flatpak.sha256
+    flatpak install --user --bundle ./Okkhor-0.1.3-x86_64.flatpak
+    flatpak run org.okkhor.keyboard
+
+To replace an existing local Flatpak, verify the new checksum, quit Okkhor and run `flatpak install --user --bundle --reinstall ./Okkhor-0.1.3-x86_64.flatpak` with the new filename.
+
+If the toolbar disappears around a button after a language switch, check for a forced `WEBKIT_DISABLE_DMABUF_RENDERER=1` setting. To use WebKit's default renderer for one launch, quit Okkhor and run `flatpak run --unset-env=WEBKIT_DISABLE_DMABUF_RENDERER org.okkhor.keyboard`.
+
+The desktop shares `$XDG_DATA_HOME/Okkhor` (normally `~/.local/share/Okkhor`) with the host Fcitx 5 plug-in. To type outside the scratchpad, install the host plug-in using the Linux instructions above and select Okkhor Phonetic in Fcitx. The Flatpak uses the desktop's Secret Service for optional cloud credentials and PulseAudio for microphone access. The native login-startup toggle is hidden in this build. Use `flatpak uninstall --user org.okkhor.keyboard` to remove the Flatpak.
+
+The [Linux workflow](.github/workflows/linux.yml) runs on pushes to main, pull requests and manual runs. It builds and tests the workspace, installs the Flatpak, checks its Whisper executable and exercises the toolbar in both packaged apps under Xvfb. Download **Okkhor-Linux-amd64** from a successful run for the DEB, portable archive, Flatpak and checksum. Distribute the bundle with its checksum for manual installation. For automatic updates, publish a signed [Flatpak repository](https://docs.flatpak.org/en/latest/hosting-a-repository.html) or submit a separate source manifest to Flathub.
 
 ## Checks and pull requests
 

@@ -32,9 +32,11 @@ fn state(app: AppHandle) -> R<Value> {
         .map_err(err)?
         .flatten()
         .collect::<Vec<_>>();
+    // The native autostart plug-in writes a host .desktop file, which Flatpak cannot install.
+    let startup = (!cfg!(feature = "flatpak")).then(|| app.autolaunch().is_enabled().unwrap_or(false));
     Ok(
         json!({"cfg":settings(&db),"words":words,"model":voice::model().is_file(),"cli":voice::cli().is_file(),
-        "startup":app.autolaunch().is_enabled().unwrap_or(false),"hasKey":voice::key().and_then(|k|k.get_password().map_err(err)).is_ok(),"mics":voice::devices()}),
+        "startup":startup,"hasKey":voice::key().and_then(|k|k.get_password().map_err(err)).is_ok(),"mics":voice::devices()}),
     )
 }
 // A native F12 switch is persisted outside this process. Hidden webviews can
@@ -265,8 +267,16 @@ fn main() {
             if cfg!(feature = "smoke") || std::env::args().any(|a| a == "--hidden") {
                 app.get_webview_window("main").unwrap().hide()?
             }
+            let bar = app.get_webview_window("bar").unwrap();
+            #[cfg(target_os = "linux")]
+            {
+                use gtk::prelude::WidgetExt;
+
+                // GTK falls back to 200 px for a fixed window with zero natural content height.
+                bar.default_vbox()?.set_size_request(-1, 1);
+            }
             if !cfg!(feature = "smoke") && cfg.bar {
-                app.get_webview_window("bar").unwrap().show()?;
+                bar.show()?;
             }
             voice::serve(app.handle().clone())?;
             watch_language(app.handle().clone());

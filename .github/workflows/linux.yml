@@ -17,7 +17,7 @@ jobs:
       - name: Install desktop and packaging dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake libfcitx5core-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev libdbus-1-dev libssl-dev dpkg-dev desktop-file-utils xvfb xauth xdotool dbus-x11
+          sudo apt-get install -y cmake libfcitx5core-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev libdbus-1-dev libssl-dev dpkg-dev desktop-file-utils xvfb xauth xdotool x11-utils dbus-x11 flatpak
       - name: Cache Rust builds
         uses: actions/cache@v4
         with:
@@ -43,21 +43,29 @@ jobs:
           install -m755 build/whisper-cli/bin/whisper-cli build/linux/whisper/whisper-cli
           WHISPER_LICENSE=build/whisper-src/LICENSE bash scripts/package-linux.sh
           sudo apt-get -s install ./build/linux/okkhor_*_amd64.deb
-      - name: Launch extracted portable desktop on X11
+      - name: Test the packaged toolbar on X11
         run: |
           mkdir -p build/unpacked
           tar -xzf build/linux/Okkhor-Linux-x86_64-portable.tar.gz -C build/unpacked
-          dbus-run-session -- xvfb-run -a bash -ec '
-            build/unpacked/okkhor/okkhor &
-            pid=$!
-            timeout 60 xdotool search --sync --onlyvisible --name "Okkhor"
-            kill -0 "$pid"
-            kill "$pid"
-          '
+          dbus-run-session -- xvfb-run -a python3 scripts/check-linux-toolbar.py build/unpacked/okkhor/okkhor
+      - name: Build and install the Flatpak bundle
+        run: |
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user --noninteractive flathub org.gnome.Platform//51
+          bash scripts/package-flatpak.sh
+          (cd build/linux && sha256sum -c Okkhor-*-x86_64.flatpak.sha256)
+          flatpak install --user --noninteractive --bundle build/linux/Okkhor-*-x86_64.flatpak
+      - name: Test the installed Flatpak and its voice runtime
+        run: |
+          dbus-run-session -- flatpak run --command=/app/bin/whisper/whisper-cli org.okkhor.keyboard --help
+          dbus-run-session -- xvfb-run -a python3 scripts/check-linux-toolbar.py \
+            flatpak run --nosocket=wayland --socket=x11 --env=GDK_BACKEND=x11 org.okkhor.keyboard
       - uses: actions/upload-artifact@v4
         with:
           name: Okkhor-Linux-amd64
           path: |
             build/linux/okkhor_*_amd64.deb
             build/linux/Okkhor-Linux-x86_64-portable.tar.gz
+            build/linux/Okkhor-*-x86_64.flatpak
+            build/linux/Okkhor-*-x86_64.flatpak.sha256
           if-no-files-found: error

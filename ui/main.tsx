@@ -56,7 +56,7 @@ type Info = {
   words: string[][];
   model: boolean;
   cli: boolean;
-  startup: boolean;
+  startup: boolean | null;
   hasKey: boolean;
   mics: string[];
 };
@@ -941,16 +941,18 @@ function App() {
             <Row title="ভাসমান টুলবার">
               <Toggle on={c.bar} change={() => edit({ bar: !c.bar })} />
             </Row>
-            <Row title="কম্পিউটার চালুর সঙ্গে অক্ষর খুলুন">
-              <Toggle
-                on={info.startup}
-                change={() =>
-                  invoke("startup", { enabled: !info.startup })
-                    .then(refresh)
-                    .catch(notice)
-                }
-              />
-            </Row>
+            {info.startup !== null && (
+              <Row title="কম্পিউটার চালুর সঙ্গে অক্ষর খুলুন">
+                <Toggle
+                  on={info.startup}
+                  change={() =>
+                    invoke("startup", { enabled: !info.startup })
+                      .then(refresh)
+                      .catch(notice)
+                  }
+                />
+              </Row>
+            )}
           </section>
         )}
       </main>

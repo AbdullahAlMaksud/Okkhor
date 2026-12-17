@@ -15,6 +15,17 @@ pub fn folder() -> PathBuf {
 
 #[cfg(not(feature = "smoke"))]
 pub fn folder() -> PathBuf {
+    // The host Fcitx add-on and the Flatpak desktop need the same preferences and voice socket.
+    #[cfg(target_os = "linux")]
+    if std::env::var("FLATPAK_ID").as_deref() == Ok("org.okkhor.keyboard") {
+        let data = std::env::var_os("HOST_XDG_DATA_HOME")
+            .map(PathBuf::from)
+            .filter(|path| path.is_absolute())
+            .or_else(|| dirs::home_dir().map(|home| home.join(".local/share")));
+        if let Some(dir) = data {
+            return dir.join("Okkhor");
+        }
+    }
     dirs::data_local_dir()
         .expect("User data location")
         .join("Okkhor")

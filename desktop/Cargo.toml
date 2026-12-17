@@ -5,6 +5,7 @@ edition = "2021"
 
 [features]
 smoke = ["okkhor-engine/smoke"]
+flatpak = ["tauri/linux-ksni"]
 
 [build-dependencies]
 tauri-build = "2"
@@ -25,4 +26,5 @@ interprocess = "2.2"
 [target.'cfg(windows)'.dependencies]
 keyring = { version="3", features=["windows-native"] }
 [target.'cfg(target_os="linux")'.dependencies]
+gtk = "0.19"
 keyring = { version="3", features=["sync-secret-service","crypto-rust"] }
