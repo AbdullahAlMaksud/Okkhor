@@ -236,6 +236,16 @@ jobs:
           printf '%s\n' "$SIGNING_KEY" | bash scripts/import-flatpak-key.sh
           unset SIGNING_KEY
           bash scripts/publish-flatpak.sh packages/Okkhor-*-x86_64.flatpak docs
+      - name: Verify case-sensitive Pages and Flatpak URLs
+        run: |
+          set -euo pipefail
+          base="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}"
+          for file in docs/okkhor.flatpakref docs/okkhor.flatpakrepo; do
+            grep -Fxq "Url=$base/flatpak/" "$file"
+          done
+          for file in README.md Okkhor-BN.md docs/index.html; do
+            grep -Fq "$base/okkhor.flatpakref" "$file"
+          done
       - id: site_name
         run: echo "name=github-pages-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - id: upload

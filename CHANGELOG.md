@@ -2,10 +2,11 @@
 
 ## 0.1.8
 
-- Use the renamed lowercase GitHub Pages path for downloads, package metadata and signed updates. The Linux guide includes a one-time remote URL fix for previous installs.
+- Check the signed installer and update repository against the current GitHub Pages address before deployment. Local desktop and plug-in builds now report 0.1.8.
 
 ## 0.1.7
 
+- Use the renamed lowercase GitHub Pages path for downloads, package metadata and signed updates. The Linux guide includes a one-time remote URL fix for previous installs.
 - Publish the signed Flatpak repository and Linux guide in a separate deployment job after GitHub lists the uploaded site. A deployment retry can reuse the verified artifact.
 
 ## 0.1.6

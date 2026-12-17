@@ -59,11 +59,11 @@ After generating the portable archive, run the following on x86-64 Linux. The pa
 
 The bundle, its SHA-256 file and the local `flatpak-repo` directory are in `build/linux`. Exit Okkhor from its tray menu and run these commands from the directory containing the bundle and checksum. Use the version printed by the packaging script.
 
-    sha256sum -c Okkhor-0.1.4-x86_64.flatpak.sha256
-    flatpak install --user --bundle ./Okkhor-0.1.4-x86_64.flatpak
+    sha256sum -c Okkhor-0.1.8-x86_64.flatpak.sha256
+    flatpak install --user --bundle ./Okkhor-0.1.8-x86_64.flatpak
     flatpak run org.okkhor.keyboard
 
-To replace an existing local Flatpak, verify the new checksum, quit Okkhor and run `flatpak install --user --bundle --reinstall ./Okkhor-0.1.4-x86_64.flatpak` with the new filename.
+To replace an existing local Flatpak, verify the new checksum, quit Okkhor and run `flatpak install --user --bundle --reinstall ./Okkhor-0.1.8-x86_64.flatpak` with the new filename.
 
 If the toolbar disappears around a button after a language switch, check for a forced `WEBKIT_DISABLE_DMABUF_RENDERER=1` setting. To use WebKit's default renderer for one launch, quit Okkhor and run `flatpak run --unset-env=WEBKIT_DISABLE_DMABUF_RENDERER org.okkhor.keyboard`.
 
