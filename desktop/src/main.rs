@@ -37,9 +37,69 @@ fn state(app: AppHandle) -> R<Value> {
         "startup":app.autolaunch().is_enabled().unwrap_or(false),"hasKey":voice::key().and_then(|k|k.get_password().map_err(err)).is_ok(),"mics":voice::devices()}),
     )
 }
-#[tauri::command]
-fn config() -> Settings {
+// A native F12 switch is persisted outside this process. Hidden webviews can
+// suspend timers, so watch SQLite from one thread shared by both windows.
+fn watch_language(app: AppHandle) {
+    std::thread::spawn(move || {
+        let Some(db) = open() else { return };
+        let mut last = -1_i64;
+        loop {
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            let Ok(version) = db.query_row("PRAGMA data_version", [], |row| row.get::<_, i64>(0))
+            else {
+                continue;
+            };
+            if version == last {
+                continue;
+            }
+            last = version;
+            let latest = app.clone();
+            if app
+                .run_on_main_thread(move || {
+                    let cfg = read_config();
+                    sync_tray(&latest, cfg.bangla);
+                    let _ = latest.emit("config", &cfg);
+                })
+                .is_err()
+            {
+                break;
+            }
+        }
+    });
+}
+fn read_config() -> Settings {
     open().as_ref().map(settings).unwrap_or_default()
+}
+static TRAY_BANGLA: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+fn tray_icon(bangla: bool) -> tauri::Result<tauri::image::Image<'static>> {
+    let bytes: &[u8] = if bangla {
+        include_bytes!("../icons/okkhor-tray.png")
+    } else {
+        include_bytes!("../icons/english-tray.png")
+    };
+    tauri::image::Image::from_bytes(bytes)
+}
+fn tray_title(bangla: bool) -> &'static str {
+    if bangla {
+        "অক্ষর • বাংলা"
+    } else {
+        "Okkhor • English"
+    }
+}
+fn sync_tray(app: &AppHandle, bangla: bool) {
+    use std::sync::atomic::Ordering::Relaxed;
+    if TRAY_BANGLA.load(Relaxed) == bangla {
+        return;
+    }
+    if let Some(tray) = app.tray_by_id("language") {
+        if tray_icon(bangla)
+            .and_then(|icon| tray.set_icon(Some(icon)))
+            .is_ok()
+        {
+            TRAY_BANGLA.store(bangla, Relaxed);
+            let _ = tray.set_tooltip(Some(tray_title(bangla)));
+        }
+    }
 }
 #[tauri::command]
 fn configure(app: AppHandle, cfg: Settings) -> R<()> {
@@ -50,6 +110,7 @@ fn configure(app: AppHandle, cfg: Settings) -> R<()> {
     if let Some(bar) = app.get_webview_window("bar") {
         if cfg.bar { bar.show() } else { bar.hide() }.map_err(err)?;
     }
+    sync_tray(&app, cfg.bangla);
     app.emit("config", &cfg).map_err(err)
 }
 #[tauri::command]
@@ -139,6 +200,10 @@ fn show(app: AppHandle) {
     }
 }
 #[tauri::command]
+fn test_tray(bangla: bool) -> bool {
+    cfg!(feature = "smoke") && TRAY_BANGLA.load(std::sync::atomic::Ordering::Relaxed) == bangla
+}
+#[tauri::command]
 fn test_finish(app: AppHandle, success: bool, message: String) {
     if cfg!(feature = "smoke") {
         if !success {
@@ -148,7 +213,12 @@ fn test_finish(app: AppHandle, success: bool, message: String) {
     }
 }
 fn main() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(not(feature = "smoke"))]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _, _| {
+        show(app.clone())
+    }));
+    builder
         .on_page_load(|w, p| {
             if cfg!(feature = "smoke")
                 && w.label() == "main"
@@ -157,20 +227,17 @@ fn main() {
                 let _ = w.eval(include_str!("smoke.js"));
             }
         })
-        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
-            show(app.clone())
-        }))
         .plugin(
             tauri_plugin_autostart::Builder::new()
                 .args(["--hidden"])
                 .build(),
         )
         .invoke_handler(tauri::generate_handler![
+            test_tray,
             test_finish,
             phonetic::input_available,
             state,
             configure,
-            config,
             startup,
             credential,
             suggest,
@@ -183,9 +250,11 @@ fn main() {
             let open = MenuItem::with_id(app, "open", "অক্ষর খুলুন", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "বন্ধ করুন", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&open, &quit])?;
-            TrayIconBuilder::new()
-                .icon(app.default_window_icon().unwrap().clone())
-                .tooltip("অক্ষর • Okkhor")
+            let cfg = read_config();
+            TRAY_BANGLA.store(cfg.bangla, std::sync::atomic::Ordering::Relaxed);
+            TrayIconBuilder::with_id("language")
+                .icon(tray_icon(cfg.bangla)?)
+                .tooltip(tray_title(cfg.bangla))
                 .menu(&menu)
                 .on_menu_event(|a, e| match e.id.as_ref() {
                     "open" => show(a.clone()),
@@ -196,10 +265,11 @@ fn main() {
             if cfg!(feature = "smoke") || std::env::args().any(|a| a == "--hidden") {
                 app.get_webview_window("main").unwrap().hide()?
             }
-            if !cfg!(feature = "smoke") && config().bar {
+            if !cfg!(feature = "smoke") && cfg.bar {
                 app.get_webview_window("bar").unwrap().show()?;
             }
             voice::serve(app.handle().clone())?;
+            watch_language(app.handle().clone());
             phonetic::start();
             Ok(())
         })

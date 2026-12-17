@@ -30,7 +30,10 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/noto-serif";
 import "@fontsource-variable/noto-serif-bengali";
+import { Choice } from "./Choice";
 import "./style.css";
+import "./choice.css";
+const englishLogo = new URL("./english.svg", import.meta.url).href;
 import { KeyMap } from "./KeyMap";
 const logo = new URL("./okkhor.svg", import.meta.url).href;
 
@@ -184,17 +187,9 @@ function App() {
       if (dictating.current) cancel();
     };
     window.addEventListener("blur", blur);
-    const id = setInterval(
-      () =>
-        invoke<Config>("config")
-          .then(sync)
-          .catch(() => {}),
-      350,
-    );
     return () => {
       window.removeEventListener("blur", blur);
       clearInterval(health);
-      clearInterval(id);
       events.forEach((f) => f.then((off) => off()));
     };
   }, []);
@@ -448,7 +443,12 @@ function App() {
             aria-label="অক্ষর খুলুন"
             onClick={() => openPage("open-voice")}
           >
-            <img className="app-logo" src={logo} alt="" draggable={false} />
+            <img
+              className="app-logo"
+              src={c.bangla ? logo : englishLogo}
+              alt={c.bangla ? "বাংলা" : "English"}
+              draggable={false}
+            />
           </button>
           <div className="lang-switch">
             <button
@@ -566,7 +566,7 @@ function App() {
             <ChevronRight />
           </button>
           <div className="version">
-            Okkhor 0.1.2
+            Okkhor 0.1.3
             {themeSwitch(true)}
           </div>
         </div>
@@ -817,15 +817,17 @@ function App() {
                 <Toggle on={c.mixed} change={() => edit({ mixed: !c.mixed })} />
               </Row>
               <Row title="মাইক্রোফোন" desc="একবারে সর্বোচ্চ ৬০ সেকেন্ড">
-                <select
+                <Choice
+                  label="মাইক্রোফোন"
                   value={c.mic}
-                  onChange={(e) => edit({ mic: e.target.value })}
-                >
-                  <option value="">সিস্টেম ডিফল্ট</option>
-                  {info.mics.map((x, i) => (
-                    <option key={i}>{x}</option>
-                  ))}
-                </select>
+                  options={[
+                    { value: "", label: "সিস্টেম ডিফল্ট" },
+                    ...Array.from(new Set(info.mics.filter(Boolean))).map(
+                      (value) => ({ value, label: value }),
+                    ),
+                  ]}
+                  onChange={(value) => edit({ mic: value })}
+                />
               </Row>
             </section>
           </>
@@ -904,28 +906,28 @@ function App() {
               </Row>
             )}
             <Row title="ভাষা বদল">
-              <select
+              <Choice
+                shortcut
+                label="ভাষা বদল"
                 value={c.toggle}
-                onChange={(e) => edit({ toggle: +e.target.value })}
-              >
-                {[123, 120, 119].map((n) => (
-                  <option value={n} key={n}>
-                    {shortcuts[n]}
-                  </option>
-                ))}
-              </select>
+                options={[123, 120, 119].map((value) => ({
+                  value,
+                  label: shortcuts[value],
+                }))}
+                onChange={(value) => edit({ toggle: value })}
+              />
             </Row>
             <Row title="ভয়েস টাইপিং">
-              <select
+              <Choice
+                shortcut
+                label="ভয়েস টাইপিং"
                 value={c.voice}
-                onChange={(e) => edit({ voice: +e.target.value })}
-              >
-                {[800, 854, 844].map((n) => (
-                  <option value={n} key={n}>
-                    {shortcuts[n]}
-                  </option>
-                ))}
-              </select>
+                options={[800, 854, 844].map((value) => ({
+                  value,
+                  label: shortcuts[value],
+                }))}
+                onChange={(value) => edit({ voice: value })}
+              />
             </Row>
             <Row
               title="বানান মনে রাখুন"

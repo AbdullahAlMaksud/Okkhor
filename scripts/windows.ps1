@@ -61,4 +61,5 @@ Install-WhisperRuntime 'whisper-bin-x64' 'B1514EBC099765E39FA37EB780B92A140A94C8
 if($Cuda){
     Install-WhisperRuntime 'whisper-cublas-12.4.0-bin-x64' '54A3C012E6C567E2E8BED874CDF49C55F018EC8D90BB5D5271568AA573291B2D' "$env:LOCALAPPDATA\Okkhor\cuda"
 }
-Write-Output 'Build ready in build\Okkhor.exe'
+& "$PSScriptRoot\portable.ps1"
+Write-Output 'Build ready in build\Okkhor.exe and build\Okkhor-Windows-x64.zip'

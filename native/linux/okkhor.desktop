@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Okkhor
+Name[bn]=অক্ষর
+Comment=Bengali phonetic keyboard and voice typing
+Comment[bn]=বাংলা ফোনেটিক কীবোর্ড ও ভয়েস টাইপিং
+Exec=okkhor
+Icon=okkhor
+Terminal=false
+Categories=Utility;Accessibility;
+Keywords=Bengali;Bangla;Keyboard;Phonetic;Voice;
+StartupNotify=true

@@ -1,0 +1,118 @@
+.choice,
+.choice-list [role="option"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 11px;
+  min-height: 40px;
+  cursor: pointer;
+  color: var(--ink);
+  border-radius: 10px;
+}
+.choice {
+  border: 1px solid var(--line);
+  background: var(--dim);
+  min-width: 110px;
+  max-width: min(32vw, 280px);
+}
+.choice:hover,
+.choice[aria-expanded="true"] {
+  background: var(--paper);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.choice[aria-expanded="true"] {
+  box-shadow: 0 0 0 3px var(--tint);
+  outline: none;
+}
+.choice > svg,
+.choice-list [role="option"] > svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+  stroke-width: 2.4;
+}
+.choice[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+.choice-list {
+  position: fixed;
+  z-index: 20;
+  overflow: auto;
+  overscroll-behavior: contain;
+  width: 234px;
+  padding: 5px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow:
+    0 14px 36px #13223c21,
+    0 2px 5px #13223c0a;
+}
+.choice-list.devices {
+  width: min(370px, 52vw);
+}
+.choice-list [role="option"] {
+  padding: 10px;
+  min-height: 44px;
+}
+.choice-list [role="option"] + [role="option"] {
+  margin-top: 2px;
+}
+.choice-list [aria-selected="true"] {
+  background: var(--tint);
+  color: var(--accent);
+}
+.choice-list .pointed:not([aria-selected="true"]) {
+  background: var(--dim);
+}
+.choice-list:has(.pointed:not([aria-selected="true"])) [aria-selected="true"] {
+  background: transparent;
+}
+.chord,
+.chord > span {
+  gap: 5px;
+}
+.chord small {
+  font: 500 12px var(--text-face);
+  color: var(--muted);
+  margin: 0;
+}
+.chord kbd {
+  color: inherit;
+  line-height: 1.35;
+  padding: 3px 7px;
+  font-size: 13px;
+  border-radius: 6px;
+  background: var(--paper);
+}
+.choice-list kbd {
+  background: var(--bg);
+}
+.choice-list [aria-selected="true"] kbd {
+  background: var(--paper);
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--paper));
+}
+.mic-label {
+  min-width: 0;
+  font-size: 14px;
+  gap: 8px;
+}
+.mic-label svg {
+  height: 16px;
+  width: 16px;
+}
+.mic-label span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.devices .mic-label span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.dark .choice-list {
+  box-shadow: 0 14px 38px #000a;
+}

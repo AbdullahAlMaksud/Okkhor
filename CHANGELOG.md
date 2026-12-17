@@ -1,5 +1,12 @@
 # Okkhor release notes
 
+## 0.1.3
+
+- The toolbar and tray display a green অ for Bengali and a blue A for English.
+- Shortcut and microphone menus follow the active theme and support keyboard selection.
+- Added a full Ubuntu 24.04 amd64 DEB with Fcitx 5, a portable Linux desktop archive and a repeatable Windows ZIP build.
+- Voice downloads the speech model separately. The Windows ZIP is unsigned.
+
 ## 0.1.2 · Preview
 
 - Live phonetic composition in the scratchpad and supported Windows edit fields. Backspace revises a draft and Space commits it once.

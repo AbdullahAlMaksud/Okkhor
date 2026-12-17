@@ -38,6 +38,16 @@ On Debian 12 or Ubuntu 24.04 install dependencies, then build the local speech r
 
 For an existing /usr/bin/whisper-cli, omit WHISPER_CLI. Configure a Linux Secret Service provider for cloud credentials. Install the add-on using **sudo cmake --install build/fcitx** or use the packaged plug-in. Avoid mixing the two installations. The Fcitx module and desktop app share local preferences.
 
+## Build distributable files
+
+On Windows, scripts/windows.ps1 creates build/Okkhor-Windows-x64.zip. To package an existing build, use **./scripts/portable.ps1**. Keep the extracted directory together.
+
+For Ubuntu 24.04 amd64 install dpkg-dev and desktop-file-utils. Use the CPU-only whisper.cpp build flags from [.github/workflows/linux.yml](.github/workflows/linux.yml) for a redistributable build. After scripts/linux.sh, with the compiled runtime in build/linux/whisper, run the packaging script.
+
+    WHISPER_LICENSE=build/whisper-src/LICENSE bash scripts/package-linux.sh
+
+The DEB stages the desktop, CPU runtime and Fcitx plug-in. The portable tarball contains only the desktop and CPU runtime plus documentation and licenses. The workflow validates dependencies, opens the extracted desktop on a virtual X11 display and stores both files as **Okkhor-Linux-amd64** under GitHub Actions. An authenticated maintainer can also start it from the Actions tab. Publish the tested files with the Windows ZIP and SHA256SUMS.txt in GitHub Releases.
+
 ## Checks and pull requests
 
 - Run **npm ci**, **npm run build** and **cargo test --workspace --locked**. The frontend build regenerates desktop icons from ui/okkhor.svg. The smoke feature uses test storage and simulated dictation. Never distribute a smoke build.

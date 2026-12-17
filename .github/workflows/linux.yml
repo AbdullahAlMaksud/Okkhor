@@ -1,5 +1,9 @@
 name: Linux desktop and input method
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -10,8 +14,50 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: |
+      - name: Install desktop and packaging dependencies
+        run: |
           sudo apt-get update
-          sudo apt-get install -y cmake libfcitx5core-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev libdbus-1-dev libssl-dev
-      - run: bash scripts/linux.sh
+          sudo apt-get install -y cmake libfcitx5core-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev libdbus-1-dev libssl-dev dpkg-dev desktop-file-utils xvfb xauth xdotool dbus-x11
+      - name: Cache Rust builds
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: linux-24.04-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: linux-24.04-${{ hashFiles('Cargo.lock') }}-
+      - name: Build desktop and input method
+        run: bash scripts/linux.sh
       - run: cargo test --workspace --locked --release
+      - name: Build whisper.cpp v1.8.2 CPU runtime
+        uses: actions/checkout@v4
+        with:
+          repository: ggml-org/whisper.cpp
+          ref: 4979e04f5dcaccb36057e059bbaed8a2f5288315
+          path: build/whisper-src
+          persist-credentials: false
+      - name: Generate DEB and portable desktop
+        run: |
+          cmake -S build/whisper-src -B build/whisper-cli -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_AVX=OFF -DGGML_AVX2=OFF -DGGML_FMA=OFF -DGGML_F16C=OFF
+          cmake --build build/whisper-cli --target whisper-cli -j 4
+          install -m755 build/whisper-cli/bin/whisper-cli build/linux/whisper/whisper-cli
+          WHISPER_LICENSE=build/whisper-src/LICENSE bash scripts/package-linux.sh
+          sudo apt-get -s install ./build/linux/okkhor_*_amd64.deb
+      - name: Launch extracted portable desktop on X11
+        run: |
+          mkdir -p build/unpacked
+          tar -xzf build/linux/Okkhor-Linux-x86_64-portable.tar.gz -C build/unpacked
+          dbus-run-session -- xvfb-run -a bash -ec '
+            build/unpacked/okkhor/okkhor &
+            pid=$!
+            timeout 60 xdotool search --sync --onlyvisible --name "Okkhor"
+            kill -0 "$pid"
+            kill "$pid"
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Okkhor-Linux-amd64
+          path: |
+            build/linux/okkhor_*_amd64.deb
+            build/linux/Okkhor-Linux-x86_64-portable.tar.gz
+          if-no-files-found: error

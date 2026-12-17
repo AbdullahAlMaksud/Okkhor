@@ -10,6 +10,16 @@ const frames = sizes.map((width) =>
 );
 writeFileSync(new URL("icon.png", dir), frames[0]);
 
+for (const name of ["okkhor", "english"]) {
+  const source = readFileSync(
+    new URL("../ui/" + name + ".svg", import.meta.url),
+  );
+  const image = new Resvg(source, {
+    fitTo: { mode: "width", value: 64 },
+  }).render();
+  writeFileSync(new URL(name + "-tray.png", dir), image.asPng());
+}
+
 // ICO stores square 256px images with both size bytes set to zero.
 const header = Buffer.alloc(6 + sizes.length * 16);
 header.writeUInt16LE(1, 2);

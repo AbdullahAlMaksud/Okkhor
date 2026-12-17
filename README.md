@@ -2,13 +2,13 @@
 
 A Bengali phonetic keyboard for Windows and Linux. Type **ami** and the active word changes from **আ** to **আম** to **আমি**. The desktop companion includes a scratchpad, an editable dictionary and optional voice typing.
 
-[Website](https://abdullahalmaksud.github.io/Okkhor/) · [Windows x64 ZIP](https://github.com/AbdullahAlMaksud/Okkhor/releases/download/v0.1.2/Okkhor-Windows-x64.zip) · [Linux Fcitx 5 plug-in](https://github.com/AbdullahAlMaksud/Okkhor/releases/download/v0.1.2/fcitx5-okkhor_0.1.2-1_amd64.deb) · [বাংলা নির্দেশিকা](Okkhor-BN.md) · [Contributing](CONTRIBUTING.md)
+[Website](https://abdullahalmaksud.github.io/Okkhor/) · [Windows x64 ZIP](https://github.com/AbdullahAlMaksud/Okkhor/releases/download/v0.1.3/Okkhor-Windows-x64.zip) · [Linux desktop DEB](https://github.com/AbdullahAlMaksud/Okkhor/releases/download/v0.1.3/okkhor_0.1.3-1_amd64.deb) · [Linux portable](https://github.com/AbdullahAlMaksud/Okkhor/releases/download/v0.1.3/Okkhor-Linux-x86_64-portable.tar.gz) · [বাংলা নির্দেশিকা](Okkhor-BN.md) · [Contributing](CONTRIBUTING.md)
 
 ![Okkhor desktop preview with the Color theme and sample text](docs/assets/app-color.png)
 
 ## Windows quick start
 
-1. Download and extract the **entire** ZIP. Keep OkkhorPhonetic.exe and the other files next to Okkhor.exe. The Windows 11 x64 preview needs WebView2 Runtime. The binaries are unsigned. Compare the output of the command below with [SHA256SUMS.txt](https://github.com/AbdullahAlMaksud/Okkhor/releases/download/v0.1.2/SHA256SUMS.txt).
+1. Download and extract the **entire** ZIP. Keep OkkhorPhonetic.exe and the other files next to Okkhor.exe. The Windows 11 x64 preview needs WebView2 Runtime. The binaries are unsigned. Compare the output of the command below with [SHA256SUMS.txt](https://github.com/AbdullahAlMaksud/Okkhor/releases/download/v0.1.3/SHA256SUMS.txt).
 2. Start Okkhor.exe. Choose an English Windows keyboard layout and select বাংলা in Okkhor. Try typing **ami banglay gan gai** in the scratchpad or a supported text field.
 3. Use Settings → ভাসমান টুলবার to show the floating toolbar. Drag the dots to move it, click বাংলা or EN to switch, and click the minus to hide it. Settings → থিম offers White, Color and Black.
 4. Copy any scratchpad text you want to keep before quitting. The window close button hides the app. To stop the helper and exit fully, use the tray menu. Exit before replacing or deleting the application folder.
@@ -16,6 +16,12 @@ A Bengali phonetic keyboard for Windows and Linux. Type **ami** and the active w
     Get-FileHash .\Okkhor-Windows-x64.zip -Algorithm SHA256
 
 The portable helper starts with the app. No DLL registration is required. The optional Windows TSF implementation is experimental, requires separate developer setup and has not passed registration testing. Never activate two phonetic input methods simultaneously.
+
+## Language indicator and shortcuts
+
+The toolbar and tray use a green **অ** in Bengali and a blue **A** in English. The application launcher keeps the Okkhor logo. Choose a shortcut or microphone in the settings menu with a click or the arrow keys. Enter accepts a choice and Esc closes the list.
+
+![Bengali toolbar](docs/assets/toolbar-white.png) ![English toolbar](docs/assets/toolbar-english.png)
 
 ## Keyboard reference
 
@@ -35,11 +41,19 @@ Search 119 examples in **ফোনেটিক কী-ম্যাপ** or [look
 
 ## Linux
 
-The amd64 Debian package contains the **Fcitx 5 input method**. It was cross-built against Debian 12 libraries. Runtime validation on X11 and Wayland is pending.
+**Ubuntu 24.04 x86-64** is the build target for both downloads. The desktop package includes the editor, tray, toolbar, whisper.cpp CPU runtime and Fcitx 5 plug-in. Install the downloaded file with apt to resolve dependencies.
 
-    sudo apt install ./fcitx5-okkhor_0.1.2-1_amd64.deb
+    sudo apt install ./okkhor_0.1.3-1_amd64.deb
+    okkhor
 
-Choose Fcitx 5 as the desktop input method, sign out and back in, then add **Okkhor Phonetic** in Fcitx Configuration. Inline composition depends on client preedit support. Remove it with **sudo apt remove fcitx5-okkhor**. Build the separate desktop companion for voice using the [build instructions](CONTRIBUTING.md).
+This replaces the older fcitx5-okkhor plug-in package. Select Fcitx 5 in your desktop settings, sign out and back in and add **Okkhor Phonetic** in Fcitx Configuration. Inline composition depends on client preedit support. Uninstall with **sudo apt remove okkhor**.
+
+**Portable desktop** runs from an extracted directory. It includes the editor and CPU voice runtime. It leaves system input methods unchanged. For typing across applications install the DEB. The host needs compatible GTK 3, WebKitGTK 4.1, Ayatana AppIndicator, ALSA and D-Bus libraries.
+
+    tar -xzf Okkhor-Linux-x86_64-portable.tar.gz
+    ./okkhor/okkhor
+
+Both portable editions keep preferences and models in the user data directory. They do not include the offline speech model. The older [Debian 12 Fcitx-only package](https://github.com/AbdullahAlMaksud/Okkhor/releases/tag/v0.1.2) remains available. See the [build instructions](CONTRIBUTING.md) for other systems.
 
 ## Speech and privacy
 

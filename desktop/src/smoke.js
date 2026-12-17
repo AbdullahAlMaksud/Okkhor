@@ -53,13 +53,29 @@
     await check(() => voice.classList.contains("live"));
     voice.click();
     await check(() => pad.value.endsWith("আমার Zoom meeting"));
+    const language = document.querySelectorAll(".segments button");
+    for (const index of [1, 0]) {
+      language[index].click();
+      await check(() => language[index].classList.contains("on"));
+      if (
+        !(await window.__TAURI_INTERNALS__.invoke("test_tray", {
+          bangla: index === 0,
+        }))
+      )
+        throw Error("Tray language mismatch");
+    }
     const nav = document.querySelectorAll("nav button");
     nav[1].click();
     await check(() => document.querySelector(".modes"));
     nav[2].click();
     await check(() => document.querySelector(".filter"));
     nav[3].click();
-    await check(() => document.querySelectorAll(".toggle").length >= 4);
+    // The smoke build intentionally has no external keyboard helper.
+    await check(
+      () =>
+        document.querySelectorAll("main .toggle").length === 3 &&
+        document.querySelectorAll('main [role="combobox"]').length === 2,
+    );
     await check(
       () => document.querySelectorAll("main .theme-switch button").length === 3,
     );
@@ -75,6 +91,27 @@
           : document.documentElement.classList.contains(theme),
       );
     }
+    const shortcut = document.querySelectorAll('main [role="combobox"]')[1];
+    shortcut.click();
+    await check(
+      () => document.querySelectorAll('[role="option"]').length === 3,
+    );
+    const key = (key) =>
+      shortcut.dispatchEvent(
+        new KeyboardEvent("keydown", { key, bubbles: true }),
+      );
+    key("ArrowDown");
+    await check(() =>
+      document
+        .querySelectorAll('[role="option"]')[1]
+        .classList.contains("pointed"),
+    );
+    key("Enter");
+    await check(() => shortcut.title === "Ctrl + Alt + V");
+    shortcut.click();
+    await check(() => shortcut.getAttribute("aria-expanded") === "true");
+    key("Escape");
+    await check(() => !document.querySelector('[role="listbox"]'));
     nav[4].click();
     await check(() => document.querySelectorAll(".key-pair").length > 100);
     const search = document.querySelector(".key-search input");
