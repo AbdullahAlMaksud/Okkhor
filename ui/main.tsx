@@ -637,11 +637,13 @@ function App() {
                 spellCheck={false}
                 placeholder={c.bangla ? "এখানে লিখুন…" : "Start typing…"}
                 onKeyDown={key}
-                onChange={(e) => {
+                // setRangeText changes the DOM without firing input. React's change
+                // tracker can then miss a native edit back to the previous value.
+                onInput={(e) => {
                   epoch.current++;
                   pending.current = 0;
                   clearDraft();
-                  write(e.target.value);
+                  write(e.currentTarget.value);
                 }}
                 onMouseDown={finish}
                 onBlur={finish}

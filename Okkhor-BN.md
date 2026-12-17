@@ -60,7 +60,15 @@ Okkhor.exe ও OkkhorPhonetic.exe একই ফোল্ডারে রাখ�
 
 ### Flatpak
 
-একই রিলিজের [Flatpak](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Linux-x86_64.flatpak) ও [SHA-256](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Linux-x86_64.flatpak.sha256) ডাউনলোড করে সেই ফোল্ডারে চালান।
+[অক্ষরের সাইন করা Flatpak রিপোজিটরি](https://abdullahalmaksud.github.io/Okkhor/okkhor.flatpakref) থেকে ইনস্টল করলে পরের সংস্করণে আপডেট করা যাবে।
+
+    flatpak install --user --from https://abdullahalmaksud.github.io/Okkhor/okkhor.flatpakref
+    flatpak run org.okkhor.keyboard
+    flatpak update --user org.okkhor.keyboard
+
+আগে বান্ডল থেকে ইনস্টল করে থাকলে অ্যাপ বন্ধ করে প্রথম কমান্ডে `--reinstall` যোগ করুন। অন্য অ্যাপে বাংলা লিখতে হোস্টে Fcitx 5 ও Okkhor Phonetic চালু রাখুন।
+
+আলাদা বান্ডল ব্যবহার করতে একই রিলিজের [Flatpak](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Linux-x86_64.flatpak) ও [SHA-256](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Linux-x86_64.flatpak.sha256) ডাউনলোড করে সেই ফোল্ডারে চালান।
 
     sha256sum -c Okkhor-Linux-x86_64.flatpak.sha256
     flatpak install --user --bundle ./Okkhor-Linux-x86_64.flatpak

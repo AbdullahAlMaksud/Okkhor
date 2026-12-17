@@ -1,5 +1,11 @@
 # Okkhor release notes
 
+## 0.1.5
+
+- Fixed deleted phonetic text returning when switching to English in the scratchpad.
+- Added a signed Flatpak repository with an install link and updates via GitHub Pages.
+- Added Linux typing tests for the packaged Fcitx plug-in and Flatpak editor.
+
 ## 0.1.4
 
 - Fixed excess vertical space around the Linux floating toolbar. It stays at 314 × 68 when switching languages.

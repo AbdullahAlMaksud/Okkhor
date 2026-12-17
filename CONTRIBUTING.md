@@ -69,7 +69,18 @@ If the toolbar disappears around a button after a language switch, check for a f
 
 The desktop shares `$XDG_DATA_HOME/Okkhor` (normally `~/.local/share/Okkhor`) with the host Fcitx 5 plug-in. To type outside the scratchpad, install the host plug-in using the Linux instructions above and select Okkhor Phonetic in Fcitx. The Flatpak uses the desktop's Secret Service for optional cloud credentials and PulseAudio for microphone access. The native login-startup toggle is hidden in this build. Use `flatpak uninstall --user org.okkhor.keyboard` to remove the Flatpak.
 
-The [desktop workflow](.github/workflows/linux.yml) runs on pushes to main, pull requests and manual runs. It builds and tests the workspace, installs the Flatpak, checks its Whisper executable and exercises the toolbar in both packaged apps under Xvfb. Download **Okkhor-Linux-amd64** from a successful run for the DEB, portable archive, Flatpak and checksum. Distribute the bundle with its checksum for manual installation. For automatic updates, publish a signed [Flatpak repository](https://docs.flatpak.org/en/latest/hosting-a-repository.html) or submit a separate source manifest to Flathub.
+The [desktop workflow](.github/workflows/linux.yml) runs on pushes to main, pull requests and manual runs. It builds and tests the workspace, installs the Flatpak, checks its Whisper executable and exercises the toolbar in both packaged apps under Xvfb. Download **Okkhor-Linux-amd64** from a successful run for the DEB, portable archive, Flatpak and checksum. Distribute the bundle with its checksum for manual installation. The Pages job imports this same tested bundle into a signed [Flatpak repository](https://docs.flatpak.org/en/latest/hosting-a-repository.html). It signs the commit and metadata, then verifies a fresh install before publishing. Okkhor hosts the application. Flathub supplies its GNOME runtime.
+
+    flatpak remote-add --user --if-not-exists okkhor https://abdullahalmaksud.github.io/Okkhor/okkhor.flatpakrepo
+    flatpak install --user okkhor org.okkhor.keyboard
+    flatpak update --user org.okkhor.keyboard
+
+The public signing certificate is [okkhor-signing-public.asc](native/linux/okkhor-signing-public.asc), fingerprint `2C43 6544 B59C 678E 7A3D 4A31 6555 578F 7203 DD6A`. The signing key is provided only to the Pages job by the `OKKHOR_FLATPAK_SIGNING_KEY` Actions secret. Keep its offline backup outside Git. The original certificate was issued with an incorrect clock. The import helper attaches the corrected public certificate to the same private key. Signing and client verification use the current time.
+
+To test the keyboard in isolated displays, install Xvfb, xauth, xclip, xdotool, dbus-x11, libglib2.0-bin, fcitx5, fcitx5-frontend-gtk4 and gnome-text-editor. Run the first command with the DEB path and the second after installing the Flatpak.
+
+    python3 scripts/check-linux-input.py --fcitx build/linux/okkhor_*_amd64.deb
+    python3 scripts/check-linux-input.py
 
 ## Automatic releases
 

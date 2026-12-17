@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<components version="0.16" origin="okkhor">
+  <component type="desktop-application">
+    <id>org.okkhor.keyboard</id>
+    <name>Okkhor</name>
+    <name xml:lang="bn">অক্ষর</name>
+    <summary>Type Bengali phonetically or dictate in a scratchpad</summary>
+    <summary xml:lang="bn">ইংরেজি কীবোর্ডে বাংলা টাইপ করুন অথবা মুখে বলে লিখুন</summary>
+    <description>
+      <p>Write Bengali with live phonetic suggestions, a personal dictionary and a floating language switch. Voice typing supports a separately downloaded offline model.</p>
+      <p>To type in other apps, install the Okkhor Fcitx 5 plug-in on the host and select Okkhor Phonetic.</p>
+    </description>
+    <launchable type="desktop-id">org.okkhor.keyboard.desktop</launchable>
+    <icon type="cached" width="64" height="64">org.okkhor.keyboard.png</icon>
+    <icon type="cached" width="128" height="128">org.okkhor.keyboard.png</icon>
+    <categories><category>Utility</category><category>Accessibility</category></categories>
+    <url type="homepage">https://abdullahalmaksud.github.io/Okkhor/</url>
+    <url type="bugtracker">https://github.com/AbdullahAlMaksud/Okkhor/issues</url>
+    <releases><release version="@VERSION@" date="@DATE@"/></releases>
+  </component>
+</components>

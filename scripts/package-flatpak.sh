@@ -31,6 +31,24 @@ desktop="$files/share/applications/$app_id.desktop"
 sed "s/^Icon=okkhor$/Icon=$app_id/" native/linux/okkhor.desktop > "$desktop"
 desktop-file-validate "$desktop"
 
+# Flatpak reads the installed catalog when generating a remote's AppStream data.
+info="$files/share/app-info"
+mkdir -p "$info/xmls"
+sed -e "s/@VERSION@/$version/g" -e "s/@DATE@/$(date -u +%F)/g" native/linux/okkhor-catalog.xml.in \
+  | gzip -n > "$info/xmls/$app_id.xml.gz"
+node --input-type=module - "$info" "$app_id" <<'JS'
+import { Resvg } from "@resvg/resvg-js";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+const [, , info, id] = process.argv;
+const icon = readFileSync("ui/okkhor.svg");
+for (const width of [64, 128]) {
+  const dir = `${info}/icons/flatpak/${width}x${width}`;
+  mkdirSync(dir, { recursive: true });
+  const png = new Resvg(icon, { fitTo: { mode: "width", value: width } }).render().asPng();
+  writeFileSync(`${dir}/${id}.png`, png);
+}
+JS
+
 # Share only Okkhor's data with the host Fcitx add-on. Voice uses audio, HTTPS and Secret Service.
 flatpak build-finish "$stage" --command=okkhor --sdk="org.gnome.Sdk/x86_64/$branch" \
   --socket=wayland --socket=fallback-x11 --share=ipc --device=dri \

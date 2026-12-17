@@ -2,7 +2,7 @@
 
 A Bengali phonetic keyboard for Windows and Linux. Type **ami** and the active word changes from **আ** to **আম** to **আমি**. The desktop companion includes a scratchpad, an editable dictionary and optional voice typing.
 
-[Website](https://abdullahalmaksud.github.io/Okkhor/) · [Windows x64 ZIP](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Windows-x64.zip) · [Linux desktop DEB](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/okkhor_amd64.deb) · [Flatpak](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Linux-x86_64.flatpak) · [Linux portable](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Linux-x86_64-portable.tar.gz) · [বাংলা নির্দেশিকা](Okkhor-BN.md) · [Contributing](CONTRIBUTING.md)
+[Website](https://abdullahalmaksud.github.io/Okkhor/) · [Windows x64 ZIP](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Windows-x64.zip) · [Linux desktop DEB](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/okkhor_amd64.deb) · [Flatpak](https://abdullahalmaksud.github.io/Okkhor/okkhor.flatpakref) · [Linux portable](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Linux-x86_64-portable.tar.gz) · [বাংলা নির্দেশিকা](Okkhor-BN.md) · [Contributing](CONTRIBUTING.md)
 
 ![Okkhor desktop preview with the Color theme and sample text](docs/assets/app-color.png)
 
@@ -53,7 +53,13 @@ This replaces the older fcitx5-okkhor plug-in package. Select Fcitx 5 in your de
     tar -xzf Okkhor-Linux-x86_64-portable.tar.gz
     ./okkhor/okkhor
 
-**Flatpak x86-64** bundles the desktop and CPU voice runtime. Download the [bundle](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Linux-x86_64.flatpak) and [checksum](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Linux-x86_64.flatpak.sha256) from the same release. For system-wide typing, install the Fcitx 5 add-on on the host. See the [Flatpak build and installation instructions](CONTRIBUTING.md#flatpak-build-and-installation).
+**Flatpak x86-64** bundles the desktop and CPU voice runtime. Install the [signed Flatpak](https://abdullahalmaksud.github.io/Okkhor/okkhor.flatpakref) from Okkhor’s own repository for updates. Install the Fcitx 5 plug-in on the host for typing in other apps.
+
+    flatpak install --user --from https://abdullahalmaksud.github.io/Okkhor/okkhor.flatpakref
+    flatpak run org.okkhor.keyboard
+    flatpak update --user org.okkhor.keyboard
+
+For a standalone install, download the [bundle](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Linux-x86_64.flatpak) and [checksum](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Linux-x86_64.flatpak.sha256) from the same release. For system-wide typing, install the Fcitx 5 add-on on the host. See the [Flatpak build and installation instructions](CONTRIBUTING.md#flatpak-build-and-installation).
 
     sha256sum -c Okkhor-Linux-x86_64.flatpak.sha256
     flatpak install --user --bundle ./Okkhor-Linux-x86_64.flatpak
