@@ -407,3 +407,79 @@ details p {
     scroll-behavior: auto;
   }
 }
+#linux {
+  max-width: 950px;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--line);
+}
+.linux-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.linux-title img {
+  width: min(100%, 375px);
+  height: auto;
+}
+#linux h3 {
+  margin: 36px 0 16px;
+  color: var(--green);
+}
+#linux .verify {
+  margin-top: 24px;
+  max-width: 80ch;
+}
+#linux pre {
+  position: relative;
+  background: #132f2a;
+  color: #e7f9f3;
+  border-radius: 12px;
+  padding: 16px 94px 16px 18px;
+  white-space: pre-wrap;
+  font: 14px/1.8 ui-monospace, monospace;
+}
+#linux pre button {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  border-radius: 7px;
+  font: 14px Okkhor;
+  background: #295248;
+}
+#linux pre button:hover {
+  background: var(--green);
+}
+#linux .addon {
+  background: #f1f7f4;
+  padding: 18px;
+  border-radius: 14px;
+  margin: 18px 0;
+}
+#linux .addon pre {
+  margin-bottom: 0;
+}
+#linux ol {
+  max-width: 78ch;
+  padding-left: 1.4em;
+}
+#linux li {
+  padding: 5px 0 5px 8px;
+}
+#linux li::marker {
+  color: var(--green);
+  font-weight: bold;
+}
+@media (max-width: 840px) {
+  .linux-title {
+    flex-direction: column;
+    align-items: start;
+    gap: 10px;
+  }
+  #linux pre {
+    padding: 52px 14px 14px;
+  }
+  nav {
+    gap: 15px;
+  }
+}

@@ -64,6 +64,35 @@ Description: Bengali phonetic keyboard and voice typing
  Okkhor desktop editor, Fcitx 5 integration and Whisper CPU runtime.
  Download the optional offline model in the voice settings.
 EOF
+# A Flatpak or portable user needs only the host input method, not a second desktop.
+addon="$work/addon"
+mkdir -p "$addon/DEBIAN"
+DESTDIR="$addon" cmake --install build/fcitx
+install -Dm644 "$pkg/usr/share/doc/okkhor/copyright" "$addon/usr/share/doc/fcitx5-okkhor/copyright"
+plugin_deps=$(cd "$work" && dpkg-shlibdeps -O -e"$module")
+plugin_deps=${plugin_deps#shlibs:Depends=}
+test -n "$plugin_deps"
+cat > "$addon/DEBIAN/control" <<EOF
+Package: fcitx5-okkhor
+Version: $version-1
+Architecture: $arch
+Section: utils
+Priority: optional
+Maintainer: AbdullahAlMaksud <AbdullahAlMaksud@users.noreply.github.com>
+Homepage: https://abdullahalmaksud.github.io/Okkhor/
+Depends: fcitx5, $plugin_deps
+Recommends: fonts-noto-core
+Conflicts: okkhor
+Description: Okkhor Bengali phonetic input method and themes for Fcitx 5
+ Host keyboard integration for use with the Flatpak or portable desktop.
+EOF
+plugin_deb="$out/fcitx5-okkhor_amd64.deb"
+dpkg-deb --root-owner-group --build "$addon" "$plugin_deb"
+dpkg-deb -x "$plugin_deb" "$work/check-addon"
+cmp "$module" "$work/check-addon/${module#"$pkg/"}"
+test -s "$work/check-addon/usr/share/fcitx5/themes/okkhor/theme.conf"
+test ! -e "$work/check-addon/usr/bin/okkhor"
+
 deb="$out/okkhor_${version}-1_${arch}.deb"
 tarball="$out/Okkhor-Linux-x86_64-portable.tar.gz"
 dpkg-deb --root-owner-group --build "$pkg" "$deb"
@@ -75,4 +104,4 @@ dpkg-deb -x "$deb" "$work/check"
 test -x "$work/check/usr/bin/okkhor"
 test -f "$work/check/usr/share/fcitx5/inputmethod/okkhor.conf"
 cmp "$bin/okkhor" "$work/check/usr/bin/okkhor"
-sha256sum "$deb" "$tarball"
+sha256sum "$deb" "$tarball" "$plugin_deb"

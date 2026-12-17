@@ -46,7 +46,7 @@ For Ubuntu 24.04 amd64 install dpkg-dev and desktop-file-utils. Use the CPU-only
 
     WHISPER_LICENSE=build/whisper-src/LICENSE bash scripts/package-linux.sh
 
-The DEB stages the desktop, CPU runtime and Fcitx plug-in. The portable tarball contains the desktop and CPU runtime plus documentation and licenses. Build on Ubuntu 24.04 for the published DEB and portable target. Building on a newer host can raise their minimum glibc and Fcitx versions.
+The full DEB stages the desktop, CPU runtime and Fcitx plug-in. The separate `fcitx5-okkhor_amd64.deb` stages only the plug-in and its themes. Both packages install the same CMake target and conflict with each other. CMake renders the theme assets using Node and the project’s installed resvg dependency. The portable tarball contains the desktop and CPU runtime plus documentation and licenses. Build on Ubuntu 24.04 for the published DEB and portable target. Building on a newer host can raise their minimum glibc and Fcitx versions.
 
 ## Flatpak build and installation
 
@@ -77,9 +77,10 @@ The [desktop workflow](.github/workflows/linux.yml) runs on pushes to main, pull
 
 The public signing certificate is [okkhor-signing-public.asc](native/linux/okkhor-signing-public.asc), fingerprint `2C43 6544 B59C 678E 7A3D 4A31 6555 578F 7203 DD6A`. The signing key is provided only to the Pages job by the `OKKHOR_FLATPAK_SIGNING_KEY` Actions secret. Keep its offline backup outside Git. The original certificate was issued with an incorrect clock. The import helper attaches the corrected public certificate to the same private key. Signing and client verification use the current time.
 
-To test the keyboard in isolated displays, install Xvfb, xauth, xclip, xdotool, dbus-x11, libglib2.0-bin, fcitx5, fcitx5-frontend-gtk4 and gnome-text-editor. Run the first command with the DEB path and the second after installing the Flatpak.
+To test the keyboard in isolated displays, install Xvfb, xauth, xclip, xdotool, dbus-x11, libglib2.0-bin, fcitx5, fcitx5-frontend-gtk4 and gnome-text-editor. Test each DEB separately. Run the last command after installing the Flatpak.
 
     python3 scripts/check-linux-input.py --fcitx build/linux/okkhor_*_amd64.deb
+    python3 scripts/check-linux-input.py --fcitx build/linux/fcitx5-okkhor_amd64.deb
     python3 scripts/check-linux-input.py
 
 ## Automatic releases

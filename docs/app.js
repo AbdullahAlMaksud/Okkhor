@@ -84,5 +84,38 @@ fetch("assets/keymap.json")
   .then((data) => {
     groups = data;
     renderKeys();
+    // The key map above the guide grows after the browser handles a deep link.
+    if (location.hash === "#linux") {
+      document.fonts.ready.then(() => {
+        if (location.hash === "#linux")
+          $("#linux").scrollIntoView({ behavior: "instant" });
+      });
+    }
   })
   .catch(() => ($("#count").textContent = "Key map unavailable"));
+
+for (const block of document.querySelectorAll("#linux pre")) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.dataset.bn = "কপি";
+  button.dataset.en = "Copy";
+  button.textContent = button.dataset.bn;
+  button.setAttribute("aria-live", "polite");
+  texts.push(button);
+  const code = block.querySelector("code");
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent = english ? "Copied" : "কপি হয়েছে";
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = "Ctrl + C";
+    }
+    setTimeout(() => (button.textContent = english ? "Copy" : "কপি"), 1800);
+  };
+  block.append(button);
+}

@@ -128,6 +128,7 @@ function App() {
     [raw, setRaw] = useState("");
   const [external, setExternal] = useState<boolean | null>(null);
   const pad = useRef<HTMLTextAreaElement>(null),
+    activeChoice = useRef<HTMLButtonElement>(null),
     toast = useRef(0),
     dictating = useRef(false);
   const inline = useRef<{
@@ -150,6 +151,9 @@ function App() {
     invoke("configure", { cfg: { ...info!.cfg, ...patch } }).catch(notice);
   const recording = status === "recording",
     busy = status === "processing";
+  useEffect(() => {
+    activeChoice.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [selected, choices]);
   useEffect(() => {
     refresh();
     const checkExternal = () =>
@@ -648,23 +652,22 @@ function App() {
                 onMouseDown={finish}
                 onBlur={finish}
               />
-              <div className="suggestions">
+              <div className="suggestions" role="group" aria-label="বানানের সাজেশন">
                 {raw ? (
-                  <>
-                    <code>{raw}</code>
-                    {choices.map((w, i) => (
-                      <button
-                        className={i === selected ? "chosen" : ""}
-                        key={w}
-                        onMouseDown={(e) => {
-                          e.preventDefault();
-                          commit("", i);
-                        }}
-                      >
-                        {w}
-                      </button>
-                    ))}
-                  </>
+                  choices.map((w, i) => (
+                    <button
+                      ref={i === selected ? activeChoice : null}
+                      aria-pressed={i === selected}
+                      className={i === selected ? "chosen" : ""}
+                      key={w}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        commit("", i);
+                      }}
+                    >
+                      {w}
+                    </button>
+                  ))
                 ) : (
                   <span>
                     {bn(counts)} শব্দ <em>·</em> {bn(Array.from(text).length)}{" "}

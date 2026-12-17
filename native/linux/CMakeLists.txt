@@ -9,3 +9,10 @@ set_target_properties(okkhor PROPERTIES PREFIX "")
 install(TARGETS okkhor LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}/fcitx5")
 install(FILES addon.conf DESTINATION share/fcitx5/addon RENAME okkhor.conf)
 install(FILES input.conf DESTINATION share/fcitx5/inputmethod RENAME okkhor.conf)
+find_program(NODE_EXECUTABLE node REQUIRED)
+set(THEME_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/../../scripts/fcitx-theme.mjs")
+add_custom_command(OUTPUT themes/okkhor/theme.conf themes/okkhor-dark/theme.conf
+  COMMAND "${NODE_EXECUTABLE}" "${THEME_SCRIPT}" "${CMAKE_CURRENT_BINARY_DIR}/themes"
+  DEPENDS "${THEME_SCRIPT}" VERBATIM)
+add_custom_target(okkhor_themes ALL DEPENDS themes/okkhor/theme.conf themes/okkhor-dark/theme.conf)
+install(DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/themes/" DESTINATION share/fcitx5/themes)

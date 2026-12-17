@@ -1,4 +1,5 @@
 #pragma once
+#include <cstddef>
 struct Input;
 extern "C" {
 Input *ok_create();
@@ -9,6 +10,9 @@ bool ok_pending(Input *);
 bool ok_recording(Input *);
 const char *ok_preedit(Input *);
 bool ok_dark(Input *);
+const char *ok_candidate(Input *, std::size_t index);
+std::size_t ok_selected(Input *);
+bool ok_select(Input *, std::size_t index);
 const char *ok_label(Input *);
 const char *ok_commit(Input *);
 int ok_shortcut(Input *, int combo);

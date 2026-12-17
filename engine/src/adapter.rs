@@ -78,7 +78,7 @@ pub struct Input {
     cfg: Settings,
     updated: Instant,
     raw: String,
-    words: Vec<String>,
+    words: Vec<CString>,
     pos: usize,
     voice: Option<Voice>,
     commit: CString,
@@ -119,7 +119,7 @@ impl Input {
         self.commit = CString::default();
     }
     fn choose(&mut self, suffix: &str) {
-        let word = self.words[self.pos].clone();
+        let word = self.words[self.pos].to_string_lossy().into_owned();
         if self.cfg.learning && self.pos > 0 {
             if let Some(db) = &self.db {
                 let _ = remember(db, &self.raw, &word);
@@ -129,17 +129,17 @@ impl Input {
         self.commit = CString::new(word + suffix).unwrap_or_default();
     }
     fn show(&mut self) {
-        self.preedit =
-            CString::new(self.words.get(self.pos).cloned().unwrap_or_default()).unwrap_or_default();
+        self.preedit = self.words.get(self.pos).cloned().unwrap_or_default();
         self.label = CString::new(
             self.words
                 .iter()
                 .enumerate()
                 .map(|(i, w)| {
+                    let w = w.to_string_lossy();
                     if i == self.pos {
                         format!("【{w}】")
                     } else {
-                        w.clone()
+                        w.into_owned()
                     }
                 })
                 .collect::<Vec<_>>()
@@ -206,7 +206,10 @@ impl Input {
                 }
                 self.raw.push(ch)
             }
-            self.words = candidates(self.db.as_ref(), &self.raw);
+            self.words = candidates(self.db.as_ref(), &self.raw)
+                .into_iter()
+                .filter_map(|w| CString::new(w).ok())
+                .collect();
             self.pos = 0;
             self.show();
         } else {
@@ -267,6 +270,24 @@ pub extern "C" fn ok_pending(i: &Input) -> bool {
 pub extern "C" fn ok_recording(i: &Input) -> bool {
     i.voice.is_some()
 }
+/// Borrowed until the next mutation. A null pointer marks the end of the list.
+#[no_mangle]
+pub extern "C" fn ok_candidate(i: &Input, index: usize) -> *const c_char {
+    i.words.get(index).map_or(std::ptr::null(), |w| w.as_ptr())
+}
+#[no_mangle]
+pub extern "C" fn ok_selected(i: &Input) -> usize {
+    i.pos
+}
+#[no_mangle]
+pub extern "C" fn ok_select(i: &mut Input, index: usize) -> bool {
+    if index >= i.words.len() {
+        return false;
+    }
+    i.pos = index;
+    i.choose("");
+    true
+}
 /// Current candidate, separate from final text and from the decorated display label.
 #[no_mangle]
 pub extern "C" fn ok_preedit(i: &Input) -> *const c_char {
@@ -320,6 +341,24 @@ pub extern "C" fn ok_poll(i: &mut Input) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn candidate_selection() {
+        let mut i = Input::new(None);
+        for &k in b"hobe" {
+            i.key(k as i32, true);
+        }
+        assert_eq!(i.words[0].to_str().unwrap(), "হবে");
+        assert_eq!(ok_selected(&i), 0);
+        assert!(ok_candidate(&i, i.words.len()).is_null());
+        assert!(!ok_select(&mut i, usize::MAX));
+        i.key(256, true);
+        let last = ok_selected(&i);
+        assert_eq!(i.words[last].to_str().unwrap(), "hobe");
+        assert!(ok_select(&mut i, 0));
+        assert_eq!(i.commit.to_str().unwrap(), "হবে");
+        assert!(!ok_select(&mut i, last));
+        assert!(ok_candidate(&i, 0).is_null());
+    }
     #[test]
     fn typing() {
         let mut i = Input::new(None);

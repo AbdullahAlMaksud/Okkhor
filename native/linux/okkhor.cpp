@@ -3,6 +3,7 @@
 #include <fcitx-utils/key.h>
 #include <fcitx/addonfactory.h>
 #include <fcitx/addonmanager.h>
+#include <fcitx/candidatelist.h>
 #include <fcitx/inputcontext.h>
 #include <fcitx/inputmethodengine.h>
 #include <fcitx/inputpanel.h>
@@ -20,6 +21,19 @@ class Okkhor final : public InputMethodEngine {
            !ic->capabilityFlags().test(CapabilityFlag::Password) &&
            !ic->capabilityFlags().test(CapabilityFlag::Sensitive);
   }
+  class Suggestion final : public CandidateWord {
+    Okkhor &engine;
+    std::size_t index;
+
+  public:
+    Suggestion(Okkhor &engine, std::size_t index, const char *word)
+        : CandidateWord(Text(word)), engine(engine), index(index) {}
+    void select(InputContext *ic) const override {
+      if (safe(ic) && engine.target.get() == ic &&
+          ok_select(engine.input, index))
+        engine.render(ic);
+    }
+  };
   void render(InputContext *ic) {
     if (*ok_commit(input))
       ic->commitString(ok_commit(input));
@@ -28,7 +42,19 @@ class Okkhor final : public InputMethodEngine {
     draft.setCursor(static_cast<int>(draft.toString().size()));
     ic->inputPanel().setClientPreedit(draft);
     ic->updatePreedit();
-    ic->inputPanel().setAuxUp(Text(ok_label(input)));
+    if (ok_pending(input)) {
+      auto list = std::make_unique<CommonCandidateList>();
+      list->setLayoutHint(CandidateLayoutHint::Horizontal);
+      list->setLabels();
+      for (std::size_t i = 0; const char *word = ok_candidate(input, i); ++i)
+        list->append<Suggestion>(*this, i, word);
+      list->setPageSize(list->totalSize());
+      list->setGlobalCursorIndex(static_cast<int>(ok_selected(input)));
+      ic->inputPanel().setCandidateList(std::move(list));
+    } else {
+      // Voice status is informational, never a selectable spelling.
+      ic->inputPanel().setAuxUp(Text(ok_label(input)));
+    }
     ic->updateUserInterface(UserInterfaceComponent::InputPanel);
   }
   void clear() {

@@ -68,6 +68,7 @@ jobs:
           install -m755 build/whisper-cli/bin/whisper-cli build/linux/whisper/whisper-cli
           WHISPER_LICENSE=build/whisper-src/LICENSE bash scripts/package-linux.sh
           sudo apt-get -s install ./build/linux/okkhor_*_amd64.deb
+          sudo apt-get -s install ./build/linux/fcitx5-okkhor_amd64.deb
       - name: Test the packaged toolbar on X11
         run: |
           mkdir -p build/unpacked
@@ -75,6 +76,8 @@ jobs:
           xvfb-run -a dbus-run-session -- python3 scripts/check-linux-toolbar.py build/unpacked/okkhor/okkhor
       - name: Exercise the packaged Fcitx keyboard in GNOME Text Editor
         run: python3 scripts/check-linux-input.py --fcitx build/linux/okkhor_*_amd64.deb
+      - name: Test the standalone Fcitx add-on and its suggestion panel
+        run: python3 scripts/check-linux-input.py --fcitx build/linux/fcitx5-okkhor_amd64.deb
       - name: Build and install the Flatpak bundle
         run: |
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
@@ -100,6 +103,7 @@ jobs:
           name: Okkhor-Linux-amd64
           path: |
             build/linux/okkhor_*_amd64.deb
+            build/linux/fcitx5-okkhor_amd64.deb
             build/linux/Okkhor-Linux-x86_64-portable.tar.gz
             build/linux/Okkhor-*-x86_64.flatpak
             build/linux/Okkhor-*-x86_64.flatpak.sha256
@@ -174,7 +178,7 @@ jobs:
           unzip -tq Okkhor-Windows-x64.zip
           tar -tzf Okkhor-Linux-x86_64-portable.tar.gz okkhor/okkhor
           sha256sum Okkhor-Linux-x86_64.flatpak > Okkhor-Linux-x86_64.flatpak.sha256
-          sha256sum okkhor_amd64.deb Okkhor-Linux-x86_64-portable.tar.gz Okkhor-Linux-x86_64.flatpak Okkhor-Windows-x64.zip > SHA256SUMS.txt
+          sha256sum okkhor_amd64.deb fcitx5-okkhor_amd64.deb Okkhor-Linux-x86_64-portable.tar.gz Okkhor-Linux-x86_64.flatpak Okkhor-Windows-x64.zip > SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
       - name: Publish the tested commit to GitHub Releases
         working-directory: packages
@@ -192,6 +196,7 @@ jobs:
           **অক্ষর ডাউনলোড** · [বাংলা নির্দেশিকা](https://github.com/AbdullahAlMaksud/Okkhor/blob/main/Okkhor-BN.md) · [Change log](https://github.com/AbdullahAlMaksud/Okkhor/blob/main/CHANGELOG.md)
 
           - **Ubuntu 24.04 x64** — Run `sudo apt install ./okkhor_amd64.deb` for the app and Fcitx 5 input method.
+          - **Linux keyboard for Flatpak / portable** — Install only `fcitx5-okkhor_amd64.deb` alongside the app. The full DEB already includes this plug-in. [Set up US + Okkhor and the suggestion theme](https://abdullahalmaksud.github.io/Okkhor/#linux).
           - **Flatpak x64** — [Install with signed updates](https://abdullahalmaksud.github.io/Okkhor/okkhor.flatpakref) or verify the standalone bundle and install it with `flatpak install --user --bundle ./Okkhor-Linux-x86_64.flatpak`. System-wide typing requires the host Fcitx add-on.
           - **Linux portable** — Extract the tarball and run `./okkhor/okkhor`.
           - **Windows x64** — Extract the entire unsigned ZIP and run `Okkhor.exe` with WebView2 installed.
@@ -199,7 +204,7 @@ jobs:
           Check downloads against `SHA256SUMS.txt`. Offline voice models download separately.
           NOTES
           gh release create "$tag" --target "$GITHUB_SHA" --latest --title "Okkhor $VERSION · অক্ষর" \
-            --generate-notes --notes-file notes.md okkhor_amd64.deb Okkhor-Linux-x86_64-portable.tar.gz \
+            --generate-notes --notes-file notes.md okkhor_amd64.deb fcitx5-okkhor_amd64.deb Okkhor-Linux-x86_64-portable.tar.gz \
             Okkhor-Linux-x86_64.flatpak Okkhor-Linux-x86_64.flatpak.sha256 Okkhor-Windows-x64.zip SHA256SUMS.txt
   pages:
     needs: release

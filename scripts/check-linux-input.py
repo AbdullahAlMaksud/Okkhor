@@ -41,6 +41,10 @@ def isolated_session():
                        XDG_DATA_DIRS=f"{usr}/share:/usr/local/share:/usr/share")
             cfg = root / "CONFIG_HOME/fcitx5"
             cfg.mkdir()
+            (cfg / "conf").mkdir()
+            (cfg / "conf/classicui.conf").write_text(
+                "Theme=okkhor\nDarkTheme=okkhor-dark\nFont=Sans 12\nUseAccentColor=False\n"
+            )
             (cfg / "profile").write_text(
                 "[Groups/0]\nName=Test\nDefault Layout=us\nDefaultIM=okkhor\n\n"
                 "[Groups/0/Items/0]\nName=keyboard-us\nLayout=\n\n"
@@ -84,6 +88,15 @@ def expect(expected):
 
 
 def exercise():
+    if args.fcitx:
+        # Move to the Latin alternative, then click the Bengali suggestion.
+        keys(*"hobe", "Down")
+        popup = run("xdotool", "search", "--onlyvisible", "--limit", "1",
+                    "--name", "Fcitx5 Input Window")
+        run("xdotool", "mousemove", "--window", popup, "22", "17", "click", "1")
+        time.sleep(0.3)
+        keys("period")
+        expect("হবে।")
     keys(*"ami", "space", *"banglay", "space", *"gan", "space", *"gai", "period")
     expect("আমি বাংলায় গান গাই।")
     keys(*"ami", "BackSpace", "i", "space", *"bangla", "period")

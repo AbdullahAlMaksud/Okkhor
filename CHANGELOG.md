@@ -1,5 +1,11 @@
 # Okkhor release notes
 
+## 0.1.6
+
+- Select individual Linux spelling suggestions with a click or the arrow keys. Both DEBs include optional Okkhor light and dark Fcitx themes.
+- Updated the scratchpad suggestion strip and kept the active spelling visible while navigating.
+- Added a separate Fcitx 5 keyboard DEB for Flatpak and portable users, with installation instructions in Bengali and English.
+
 ## 0.1.5
 
 - Fixed deleted phonetic text returning when switching to English in the scratchpad.
