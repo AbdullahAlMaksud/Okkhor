@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>অক্ষর · Okkhor | বাংলা ফোনেটিক কীবোর্ড</title>
+    <meta
+      name="description"
+      content="Okkhor is a Bengali phonetic keyboard for Windows and Linux. Type in Bangla, look up keys and dictate in the desktop editor."
+    />
+    <link rel="icon" href="assets/okkhor.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="#top"
+          ><img src="assets/okkhor.svg" width="39" height="39" alt="" />অক্ষর</a
+        >
+        <nav>
+          <a href="#map" data-en="Key map">কী-ম্যাপ</a
+          ><a href="#guide" data-en="Get started">ব্যবহারবিধি</a
+          ><a href="https://github.com/AbdullahAlMaksud/Okkhor">GitHub ↗</a>
+        </nav>
+        <button id="language" lang="en">English</button>
+      </div>
+    </header>
+    <main id="top">
+      <div class="hero">
+        <div class="wrap intro">
+          <div>
+            <a
+              class="tag"
+              href="https://github.com/AbdullahAlMaksud/Okkhor/releases/tag/v0.1.2"
+              ><i></i> Okkhor 0.1.2
+              <span data-en="Preview">পরীক্ষামূলক</span> ↗</a
+            >
+            <h1>
+              <span data-en="Your keys.">চেনা কীবোর্ডে</span><br /><em
+                data-en="Your Bangla."
+                >নিজের ভাষা।</em
+              >
+            </h1>
+            <p
+              data-en="Type ami and watch আ become আম, then আমি. Pick a spelling as you go, or dictate in the desktop editor."
+            >
+              ইংরেজি অক্ষরে ami লিখলে সঙ্গে সঙ্গে দেখবেন আ → আম → আমি। পছন্দের
+              বানান বেছে নিন, অথবা লেখার খাতায় মুখে বলে লিখুন।
+            </p>
+            <div class="downloads">
+              <a
+                class="cta"
+                href="https://github.com/AbdullahAlMaksud/Okkhor/releases/download/v0.1.2/Okkhor-Windows-x64.zip"
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></svg
+                >Windows x64</a
+              >
+              <a
+                class="cta alt"
+                href="https://github.com/AbdullahAlMaksud/Okkhor/releases/download/v0.1.2/fcitx5-okkhor_0.1.2-1_amd64.deb"
+                >Linux · Fcitx 5 ↓</a
+              >
+            </div>
+            <small data-en="Portable Windows ZIP · Linux input plug-in only"
+              >উইন্ডোজ পোর্টেবল ZIP · লিনাক্সে শুধু ইনপুট প্লাগইন</small
+            >
+          </div>
+          <div class="preview">
+            <div class="scene">
+              <img
+                alt="Okkhor"
+                id="app"
+                width="960"
+                height="682"
+                src="assets/app-white.png"
+              /><img
+                alt="Toolbar"
+                id="bar"
+                width="314"
+                height="68"
+                src="assets/toolbar-white.png"
+              />
+            </div>
+            <div class="choices" aria-label="Theme preview">
+              <button aria-pressed="true" data-theme="white">White</button
+              ><button aria-pressed="false" data-theme="color">Color</button
+              ><button aria-pressed="false" data-theme="dark">Black</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <section class="wrap" id="map">
+        <div class="row">
+          <div>
+            <h2 data-en="Phonetic key map">ফোনেটিক কী-ম্যাপ</h2>
+            <p data-en="Look up a letter or a key sequence. Case matters.">
+              বাংলা অক্ষর বা ইংরেজি কী লিখে খুঁজুন। ছোট ও বড় হাতের অক্ষর আলাদা।
+            </p>
+          </div>
+          <input
+            type="search"
+            placeholder="খ, kh, ক্ষ, kSh…"
+            aria-label="Search 119 phonetic mappings"
+          />
+        </div>
+        <div id="filters"></div>
+        <div id="keys"></div>
+        <small aria-live="polite" id="count"></small>
+      </section>
+      <div class="guide">
+        <section class="wrap" id="guide">
+          <h2 data-en="Your first words">লেখা শুরু করুন</h2>
+          <div class="steps">
+            <article>
+              <b>01</b>
+              <h3 data-en="Open Okkhor">অক্ষর খুলুন</h3>
+              <p
+                data-en="Unzip the entire Windows package. Open Okkhor.exe and select বাংলা. Press F12 to switch back to English."
+              >
+                উইন্ডোজের ZIP ফাইলটি পুরোটা খুলুন। Okkhor.exe চালিয়ে বাংলা
+                বাছুন। F12 চাপলে ইংরেজিতে ফিরবেন।
+              </p>
+            </article>
+            <article>
+              <b>02</b>
+              <h3 data-en="Type phonetically">ফোনেটিকে লিখুন</h3>
+              <p
+                data-en="Type bangla to get বাংলা. Use ↑ or ↓ to choose a spelling. Space adds a gap, Enter accepts, and Esc cancels the current word."
+              >
+                bangla লিখলে বাংলা দেখবেন। ↑ ↓ দিয়ে বানান বেছে নিন। Space দিলে
+                ফাঁক বসবে। Enter শব্দটি নেবে, Esc বাতিল করবে।
+              </p>
+            </article>
+            <article>
+              <b>03</b>
+              <h3 data-en="Try voice typing">মুখে বলে লিখুন</h3>
+              <p
+                data-en="Download the offline model in Voice Typing. In the editor, press Ctrl + Alt + Space to start and again to stop."
+              >
+                ভয়েস টাইপিং থেকে অফলাইন মডেল নামান। খাতায় Ctrl + Alt + Space
+                চেপে রেকর্ডিং শুরু করুন। থামাতে আবার চাপুন।
+              </p>
+            </article>
+          </div>
+          <a
+            id="manual"
+            class="more"
+            href="https://github.com/AbdullahAlMaksud/Okkhor/blob/main/Okkhor-BN.md"
+            data-en="Read the complete guide ↗"
+            >বিস্তারিত নির্দেশিকা পড়ুন ↗</a
+          >
+        </section>
+      </div>
+      <section class="wrap faq">
+        <h2 data-en="Common questions">সাধারণ প্রশ্ন</h2>
+        <details>
+          <summary data-en="Where does typing work?">
+            কোথায় বাংলা লিখতে পারব?
+          </summary>
+          <p
+            data-en="Use the editor or supported Windows text fields. Some custom editors and elevated windows may not work. Avoid password fields. Save your text elsewhere before quitting."
+          >
+            অক্ষরের খাতা ও উইন্ডোজের সমর্থিত টেক্সট বক্সে লিখতে পারবেন। কিছু
+            কাস্টম এডিটর বা অ্যাডমিন উইন্ডোতে কাজ নাও করতে পারে। পাসওয়ার্ডের ঘরে
+            ব্যবহার এড়িয়ে চলুন। অ্যাপ বন্ধের আগে লেখা অন্যত্র রেখে দিন।
+          </p>
+        </details>
+        <details>
+          <summary data-en="What is included for Linux?">
+            লিনাক্সের প্যাকেজে কী আছে?
+          </summary>
+          <p
+            data-en="The Debian amd64 package provides the Fcitx 5 input method. Add Okkhor Phonetic in Fcitx Configuration. The desktop companion for voice requires a separate build. Linux runtime tests are pending."
+          >
+            Debian amd64 প্যাকেজে Fcitx 5 ইনপুট মেথড রয়েছে। Fcitx
+            Configuration-এ Okkhor Phonetic যোগ করুন। ভয়েসের জন্য আলাদা করে
+            ডেস্কটপ অ্যাপ বিল্ড করতে হবে। লিনাক্সে ব্যবহারিক পরীক্ষা বাকি।
+          </p>
+        </details>
+        <details>
+          <summary data-en="Does audio leave my computer?">
+            অডিও কি কম্পিউটারের বাইরে যায়?
+          </summary>
+          <p
+            data-en="Offline mode processes speech locally after a one-time model download. Optional Groq mode sends recorded audio to Groq with your API key."
+          >
+            একবার মডেল নামানোর পর অফলাইন মোডে অডিও আপনার কম্পিউটারেই প্রক্রিয়া
+            হয়। ঐচ্ছিক Groq মোডে আপনার API কী ব্যবহার করে রেকর্ড করা অডিও Groq-এ
+            পাঠানো হয়।
+          </p>
+        </details>
+        <details>
+          <summary data-en="How can I verify the download?">
+            ডাউনলোড যাচাই করব কীভাবে?
+          </summary>
+          <p
+            data-en="The Windows app is unsigned. Compare the SHA-256 hash with SHA256SUMS.txt in the release before running it."
+          >
+            উইন্ডোজ অ্যাপটি ডিজিটালি সই করা হয়নি। চালানোর আগে ডাউনলোডের SHA-256
+            হ্যাশ রিলিজের SHA256SUMS.txt ফাইলের সঙ্গে মিলিয়ে নিন।
+          </p>
+          <a
+            class="more"
+            href="https://github.com/AbdullahAlMaksud/Okkhor/releases/download/v0.1.2/SHA256SUMS.txt"
+            >SHA256SUMS.txt ↓</a
+          >
+        </details>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <a class="brand" href="#top"
+          ><img width="30" height="30" src="assets/okkhor.svg" alt="" />অক্ষর</a
+        ><a href="https://github.com/AbdullahAlMaksud/Okkhor/releases"
+          >Releases</a
+        ><a href="https://github.com/AbdullahAlMaksud/Okkhor/issues"
+          >Issues ↗</a
+        >
+      </div>
+    </footer>
+  </body>
+</html>

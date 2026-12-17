@@ -1,0 +1,214 @@
+#![cfg_attr(not(test), windows_subsystem = "windows")]
+mod mixed;
+mod phonetic;
+mod voice;
+use okkhor_engine::*;
+use serde_json::{json, Value};
+use std::{
+    io::{Read, Write},
+    sync::Mutex,
+};
+use tauri::{
+    menu::{Menu, MenuItem},
+    tray::TrayIconBuilder,
+    AppHandle, Emitter, Manager,
+};
+use tauri_plugin_autostart::ManagerExt;
+type R<T> = Result<T, String>;
+static CLIENT: Mutex<Option<Voice>> = Mutex::new(None);
+fn err(e: impl ToString) -> String {
+    e.to_string()
+}
+#[tauri::command]
+fn state(app: AppHandle) -> R<Value> {
+    let db = open().ok_or("ডেটাবেস খোলা যায়নি")?;
+    let mut q = db
+        .prepare("SELECT roman,word FROM words ORDER BY rowid DESC")
+        .map_err(err)?;
+    let words = q
+        .query_map([], |row| {
+            Ok([row.get::<_, String>(0)?, row.get::<_, String>(1)?])
+        })
+        .map_err(err)?
+        .flatten()
+        .collect::<Vec<_>>();
+    Ok(
+        json!({"cfg":settings(&db),"words":words,"model":voice::model().is_file(),"cli":voice::cli().is_file(),
+        "startup":app.autolaunch().is_enabled().unwrap_or(false),"hasKey":voice::key().and_then(|k|k.get_password().map_err(err)).is_ok(),"mics":voice::devices()}),
+    )
+}
+#[tauri::command]
+fn config() -> Settings {
+    open().as_ref().map(settings).unwrap_or_default()
+}
+#[tauri::command]
+fn configure(app: AppHandle, cfg: Settings) -> R<()> {
+    if cfg.voice == cfg.toggle {
+        return Err("দুটি ভিন্ন শর্টকাট দিন".into());
+    }
+    save(&open().ok_or("ডেটাবেস খোলা যায়নি")?, &cfg).map_err(err)?;
+    if let Some(bar) = app.get_webview_window("bar") {
+        if cfg.bar { bar.show() } else { bar.hide() }.map_err(err)?;
+    }
+    app.emit("config", &cfg).map_err(err)
+}
+#[tauri::command]
+fn startup(app: AppHandle, enabled: bool) -> R<()> {
+    let a = app.autolaunch();
+    if enabled { a.enable() } else { a.disable() }.map_err(err)
+}
+#[tauri::command]
+fn credential(value: String) -> R<()> {
+    let k = voice::key()?;
+    if value.is_empty() {
+        k.delete_credential()
+    } else {
+        k.set_password(value.trim())
+    }
+    .map_err(err)
+}
+#[tauri::command]
+fn suggest(raw: String) -> Vec<String> {
+    candidates(open().as_ref(), &raw)
+}
+#[tauri::command]
+fn dictionary(raw: String, word: String) -> R<()> {
+    let db = open().ok_or("ডেটাবেস খোলা যায়নি")?;
+    if raw.is_empty() || raw.len() > 64 || !raw.is_ascii() || word.len() > 512 {
+        return Err("শব্দটি যাচাই করুন".into());
+    }
+    if word.is_empty() {
+        db.execute("DELETE FROM words WHERE roman=?", [raw])
+    } else {
+        remember(&db, &raw, &word)
+    }
+    .map_err(err)?;
+    Ok(())
+}
+#[tauri::command]
+fn dictate(action: String) -> R<Option<String>> {
+    let mut c = CLIENT.lock().unwrap();
+    match action.as_str() {
+        "start" => {
+            *c = Some(Voice::start(&open().ok_or("Database")?).map_err(err)?);
+        }
+        "stop" => {
+            if let Some(v) = c.as_mut() {
+                v.stop().map_err(err)?
+            }
+        }
+        "poll" => {
+            if let Some(v) = c.as_mut() {
+                let result = v.poll();
+                if !matches!(result, Ok(None)) {
+                    *c = None;
+                }
+                return result.map_err(err);
+            }
+        }
+        _ => *c = None,
+    }
+    Ok(None)
+}
+#[tauri::command]
+async fn download(app: AppHandle) -> R<()> {
+    tauri::async_runtime::spawn_blocking(move ||->R<()>{
+        use sha2::{Sha256,Digest};
+        if voice::model().exists(){return Ok(())}
+        let mut response=reqwest::blocking::Client::builder().timeout(std::time::Duration::from_secs(1800)).build().map_err(err)?
+            .get("https://huggingface.co/tastudioby0mf99/tas-bangla-whisper/resolve/main/ggml-bangla-small-q5.bin").send().and_then(|r|r.error_for_status()).map_err(err)?;
+        let mut dest=tempfile::NamedTempFile::new_in(folder()).map_err(err)?;
+        let mut hash=Sha256::new();let mut buf=[0;65536];let mut total=0;let mut last=0;
+        loop{
+            let n=response.read(&mut buf).map_err(err)?;if n==0{break}
+            total+=n;if total>175209680{return Err("Invalid model size".into())}
+            hash.update(&buf[..n]);dest.write_all(&buf[..n]).map_err(err)?;
+            let pct=total*100/175209680;if pct>last{let _=app.emit("progress",pct);last=pct;}
+        }
+        if format!("{:x}",hash.finalize())!=voice::HASH{return Err("মডেলের হ্যাশ মেলেনি".into())}
+        dest.persist_noclobber(voice::model()).map_err(err)?;
+        Ok(())
+    }).await.map_err(err)?
+}
+#[tauri::command]
+fn show(app: AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.show();
+        let _ = w.unminimize();
+        let _ = w.set_focus();
+    }
+}
+#[tauri::command]
+fn test_finish(app: AppHandle, success: bool, message: String) {
+    if cfg!(feature = "smoke") {
+        if !success {
+            eprintln!("WebView smoke error {message}");
+        }
+        app.exit(if success { 0 } else { 12 })
+    }
+}
+fn main() {
+    tauri::Builder::default()
+        .on_page_load(|w, p| {
+            if cfg!(feature = "smoke")
+                && w.label() == "main"
+                && matches!(p.event(), tauri::webview::PageLoadEvent::Finished)
+            {
+                let _ = w.eval(include_str!("smoke.js"));
+            }
+        })
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            show(app.clone())
+        }))
+        .plugin(
+            tauri_plugin_autostart::Builder::new()
+                .args(["--hidden"])
+                .build(),
+        )
+        .invoke_handler(tauri::generate_handler![
+            test_finish,
+            phonetic::input_available,
+            state,
+            configure,
+            config,
+            startup,
+            credential,
+            suggest,
+            dictionary,
+            dictate,
+            download,
+            show
+        ])
+        .setup(|app| {
+            let open = MenuItem::with_id(app, "open", "অক্ষর খুলুন", true, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", "বন্ধ করুন", true, None::<&str>)?;
+            let menu = Menu::with_items(app, &[&open, &quit])?;
+            TrayIconBuilder::new()
+                .icon(app.default_window_icon().unwrap().clone())
+                .tooltip("অক্ষর • Okkhor")
+                .menu(&menu)
+                .on_menu_event(|a, e| match e.id.as_ref() {
+                    "open" => show(a.clone()),
+                    "quit" => a.exit(0),
+                    _ => {}
+                })
+                .build(app)?;
+            if cfg!(feature = "smoke") || std::env::args().any(|a| a == "--hidden") {
+                app.get_webview_window("main").unwrap().hide()?
+            }
+            if !cfg!(feature = "smoke") && config().bar {
+                app.get_webview_window("bar").unwrap().show()?;
+            }
+            voice::serve(app.handle().clone())?;
+            phonetic::start();
+            Ok(())
+        })
+        .on_window_event(|w, e| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = e {
+                api.prevent_close();
+                let _ = w.hide();
+            }
+        })
+        .run(tauri::generate_context!())
+        .expect("Okkhor desktop failed");
+}

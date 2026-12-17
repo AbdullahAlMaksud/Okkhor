@@ -1,0 +1,17 @@
+#pragma once
+struct Input;
+extern "C" {
+Input *ok_create();
+void ok_destroy(Input *);
+void ok_reset(Input *);
+int ok_mode(Input *);
+bool ok_pending(Input *);
+bool ok_recording(Input *);
+const char *ok_preedit(Input *);
+bool ok_dark(Input *);
+const char *ok_label(Input *);
+const char *ok_commit(Input *);
+int ok_shortcut(Input *, int combo);
+bool ok_key(Input *, int key, bool apply);
+bool ok_poll(Input *);
+}

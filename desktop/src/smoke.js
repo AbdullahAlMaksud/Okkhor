@@ -1,0 +1,95 @@
+(async () => {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const check = async (f) => {
+    for (let i = 0; i < 100; i++) {
+      if (f()) return;
+      await sleep(50);
+    }
+    throw new Error(String(f));
+  };
+  let success = false,
+    message = "";
+  try {
+    await check(() => document.querySelector("textarea"));
+    const pad = document.querySelector("textarea");
+    await check(() => document.querySelector(".brand img")?.naturalWidth > 0);
+    for (const [family, sample] of [
+      ["Noto Serif Bengali Variable", "অক্ষর"],
+      ["Noto Serif Variable", "EN"],
+    ]) {
+      const faces = await document.fonts.load('16px "' + family + '"', sample);
+      if (!faces.length || !getComputedStyle(pad).fontFamily.includes(family))
+        throw Error("Missing " + family);
+    }
+    pad.focus();
+    const keydown = (key) =>
+      pad.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key }));
+    for (const [key, value] of [
+      ["a", "আ"],
+      ["m", "আম"],
+      ["i", "আমি"],
+      ["Backspace", "আম"],
+      ["i", "আমি"],
+      ["ArrowUp", "ami"],
+      ["ArrowDown", "আমি"],
+      ["Escape", ""],
+      ["k", "ক"],
+      ["h", "খ"],
+      [" ", "খ "],
+    ]) {
+      keydown(key);
+      await check(() => pad.value === value).catch(() => {
+        throw Error("Key " + key + " expected " + value + " got " + pad.value);
+      });
+    }
+    pad.setSelectionRange(0, pad.value.length);
+    for (const key of "ami banglay gan gai ") {
+      pad.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key }));
+    }
+    await check(() => pad.value.trim() === "আমি বাংলায় গান গাই");
+    if (pad.value !== "আমি বাংলায় গান গাই ") throw Error("duplicate commit");
+    const voice = document.querySelector("#voice-toggle");
+    voice.click();
+    await check(() => voice.classList.contains("live"));
+    voice.click();
+    await check(() => pad.value.endsWith("আমার Zoom meeting"));
+    const nav = document.querySelectorAll("nav button");
+    nav[1].click();
+    await check(() => document.querySelector(".modes"));
+    nav[2].click();
+    await check(() => document.querySelector(".filter"));
+    nav[3].click();
+    await check(() => document.querySelectorAll(".toggle").length >= 4);
+    await check(
+      () => document.querySelectorAll("main .theme-switch button").length === 3,
+    );
+    for (const [index, theme] of [
+      [1, "color"],
+      [2, "dark"],
+      [0, "white"],
+    ]) {
+      document.querySelectorAll("main .theme-switch button")[index].click();
+      await check(() =>
+        theme === "white"
+          ? !document.documentElement.matches(".color,.dark")
+          : document.documentElement.classList.contains(theme),
+      );
+    }
+    nav[4].click();
+    await check(() => document.querySelectorAll(".key-pair").length > 100);
+    const search = document.querySelector(".key-search input");
+    Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    ).set.call(search, "kSh");
+    search.dispatchEvent(new Event("input", { bubbles: true }));
+    await check(
+      () => document.querySelector(".key-pair strong")?.textContent === "ক্ষ",
+    );
+    success = true;
+  } catch (error) {
+    message = String(error);
+    console.error(error);
+  }
+  await window.__TAURI_INTERNALS__.invoke("test_finish", { success, message });
+})();

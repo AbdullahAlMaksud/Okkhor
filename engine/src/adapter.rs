@@ -1,0 +1,341 @@
+use super::*;
+use interprocess::local_socket::{prelude::*, GenericNamespaced, Stream};
+use std::{
+    ffi::{c_char, CString},
+    io::{self, Read, Write},
+    time::Instant,
+};
+
+pub struct Voice {
+    socket: Stream,
+    received: Vec<u8>,
+    stopped: bool,
+    started: Instant,
+    heartbeat: Instant,
+}
+impl Voice {
+    pub fn start(db: &Connection) -> io::Result<Self> {
+        let address = read(db, "socket");
+        let proof = read(db, "proof");
+        if address.is_empty() || proof.len() != 32 {
+            return Err(io::ErrorKind::NotConnected.into());
+        }
+        let mut socket = Stream::connect(address.to_ns_name::<GenericNamespaced>()?)?;
+        socket.set_nonblocking(true)?;
+        socket.write_all(proof.as_bytes())?;
+        Ok(Self {
+            socket,
+            received: Vec::new(),
+            stopped: false,
+            started: Instant::now(),
+            heartbeat: Instant::now(),
+        })
+    }
+    pub fn stop(&mut self) -> io::Result<()> {
+        if !self.stopped {
+            self.socket.write_all(b"S")?;
+            self.stopped = true;
+        }
+        Ok(())
+    }
+    pub fn poll(&mut self) -> io::Result<Option<String>> {
+        if self.started.elapsed() > Duration::from_secs(190) {
+            return Err(io::ErrorKind::TimedOut.into());
+        }
+        if !self.stopped && self.heartbeat.elapsed() > Duration::from_millis(500) {
+            self.socket.write_all(b".")?;
+            self.heartbeat = Instant::now();
+        }
+        let mut buf = [0; 4096];
+        match self.socket.read(&mut buf) {
+            // Nonblocking Windows byte pipes report a zero read while empty.
+            Ok(0) if cfg!(windows) => Ok(None),
+            Ok(0) => Err(io::ErrorKind::UnexpectedEof.into()),
+            Ok(n) => {
+                self.received.extend_from_slice(&buf[..n]);
+                if self.received.len() > 65536 {
+                    return Err(io::ErrorKind::InvalidData.into());
+                }
+                if self.received.last() == Some(&0) {
+                    self.received.pop();
+                    return Ok(Some(String::from_utf8_lossy(&self.received).into_owned()));
+                }
+                Ok(None)
+            }
+            Err(e) if e.kind() == io::ErrorKind::WouldBlock => Ok(None),
+            Err(e) => Err(e),
+        }
+    }
+}
+impl Drop for Voice {
+    fn drop(&mut self) {
+        let _ = self.socket.write(b"X");
+    }
+}
+
+pub struct Input {
+    db: Option<Connection>,
+    cfg: Settings,
+    updated: Instant,
+    raw: String,
+    words: Vec<String>,
+    pos: usize,
+    voice: Option<Voice>,
+    commit: CString,
+    label: CString,
+    preedit: CString,
+}
+impl Input {
+    fn new(db: Option<Connection>) -> Self {
+        let cfg = db.as_ref().map(settings).unwrap_or_default();
+        Self {
+            db,
+            cfg,
+            updated: Instant::now(),
+            raw: String::new(),
+            words: vec![],
+            pos: 0,
+            voice: None,
+            commit: CString::default(),
+            label: CString::default(),
+            preedit: CString::default(),
+        }
+    }
+    fn refresh(&mut self) {
+        if self.updated.elapsed() > Duration::from_millis(300) {
+            if let Some(db) = &self.db {
+                self.cfg = settings(db);
+            }
+            self.updated = Instant::now();
+        }
+    }
+    fn clear(&mut self) {
+        self.raw.clear();
+        self.words.clear();
+        self.pos = 0;
+        self.voice = None;
+        self.label = CString::default();
+        self.preedit = CString::default();
+        self.commit = CString::default();
+    }
+    fn choose(&mut self, suffix: &str) {
+        let word = self.words[self.pos].clone();
+        if self.cfg.learning && self.pos > 0 {
+            if let Some(db) = &self.db {
+                let _ = remember(db, &self.raw, &word);
+            }
+        }
+        self.clear();
+        self.commit = CString::new(word + suffix).unwrap_or_default();
+    }
+    fn show(&mut self) {
+        self.preedit =
+            CString::new(self.words.get(self.pos).cloned().unwrap_or_default()).unwrap_or_default();
+        self.label = CString::new(
+            self.words
+                .iter()
+                .enumerate()
+                .map(|(i, w)| {
+                    if i == self.pos {
+                        format!("【{w}】")
+                    } else {
+                        w.clone()
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join("  "),
+        )
+        .unwrap_or_default();
+    }
+    // 256..259 are previous, next, toggle and dictate. 260 flushes before navigation.
+    fn key(&mut self, k: i32, apply: bool) -> bool {
+        self.refresh();
+        let active = !self.words.is_empty();
+        let printable = (32..127).contains(&k);
+        let ch = k as u8 as char;
+        let word = printable && (ch.is_ascii_alphanumeric() || "^:~".contains(ch) || k == 96);
+        let eat = matches!(k, 258 | 259)
+            || (k == 27 && self.voice.is_some())
+            || (self.cfg.bangla
+                && (word
+                    || (active && (printable || matches!(k, 8 | 13 | 27 | 256 | 257 | 260)))
+                    || k == 46));
+        if !apply || !eat {
+            return eat;
+        }
+        self.commit = CString::default();
+        if k == 258 {
+            if active {
+                self.choose("")
+            } else {
+                self.clear()
+            }
+            self.cfg.bangla = !self.cfg.bangla;
+            if let Some(db) = &self.db {
+                let _ = save(db, &self.cfg);
+            }
+        } else if k == 259 {
+            if let Some(v) = &mut self.voice {
+                let _ = v.stop();
+                self.label = CString::new("লেখা তৈরি হচ্ছে…").unwrap();
+            } else {
+                if active {
+                    self.choose("")
+                }
+                self.voice = self.db.as_ref().and_then(|c| Voice::start(c).ok());
+                self.label = CString::new(if self.voice.is_some() {
+                    "শুনছি…"
+                } else {
+                    "অক্ষর অ্যাপটি চালু করুন"
+                })
+                .unwrap();
+            }
+        } else if k == 27 {
+            self.clear()
+        } else if matches!(k, 256 | 257) {
+            self.pos =
+                (self.pos + if k == 256 { self.words.len() - 1 } else { 1 }) % self.words.len();
+            self.show();
+        } else if word || k == 8 {
+            self.voice = None;
+            if k == 8 {
+                self.raw.pop();
+            } else {
+                if self.raw.len() >= 64 {
+                    self.choose("");
+                }
+                self.raw.push(ch)
+            }
+            self.words = candidates(self.db.as_ref(), &self.raw);
+            self.pos = 0;
+            self.show();
+        } else {
+            let suffix = match k {
+                13 | 260 => String::new(),
+                46 => "।".to_owned(),
+                _ => ch.to_string(),
+            };
+            if active {
+                self.choose(&suffix)
+            } else {
+                self.commit = CString::new(suffix).unwrap_or_default();
+            }
+        }
+        true
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn ok_preview() -> *mut Input {
+    Box::into_raw(Box::new(Input::new(None)))
+}
+#[no_mangle]
+pub extern "C" fn ok_create() -> *mut Input {
+    Box::into_raw(Box::new(Input::new(open())))
+}
+#[no_mangle]
+pub unsafe extern "C" fn ok_destroy(i: *mut Input) {
+    drop(Box::from_raw(i))
+}
+#[no_mangle]
+pub extern "C" fn ok_reset(i: &mut Input) {
+    i.clear()
+}
+// Refresh outside the Windows keyboard callback, which must return promptly.
+#[no_mangle]
+pub extern "C" fn ok_mode(i: &mut Input) -> i32 {
+    if let Some(db) = &i.db {
+        let raw = read(db, "settings");
+        if let Ok(cfg) = serde_json::from_str::<Settings>(&raw) {
+            if i.cfg.bangla != cfg.bangla {
+                i.clear();
+            }
+            i.cfg = cfg;
+        }
+        i.updated = Instant::now();
+    }
+    if !i.cfg.system_phonetic {
+        return 0;
+    }
+    i.cfg.toggle | if i.cfg.bangla { 0x10000 } else { 0 }
+}
+#[no_mangle]
+pub extern "C" fn ok_pending(i: &Input) -> bool {
+    !i.words.is_empty()
+}
+#[no_mangle]
+pub extern "C" fn ok_recording(i: &Input) -> bool {
+    i.voice.is_some()
+}
+/// Current candidate, separate from final text and from the decorated display label.
+#[no_mangle]
+pub extern "C" fn ok_preedit(i: &Input) -> *const c_char {
+    i.preedit.as_ptr()
+}
+#[no_mangle]
+pub extern "C" fn ok_dark(i: &Input) -> bool {
+    i.cfg.dark
+}
+#[no_mangle]
+pub extern "C" fn ok_label(i: &Input) -> *const c_char {
+    i.label.as_ptr()
+}
+#[no_mangle]
+pub extern "C" fn ok_commit(i: &Input) -> *const c_char {
+    i.commit.as_ptr()
+}
+#[no_mangle]
+pub extern "C" fn ok_shortcut(i: &mut Input, combo: i32) -> i32 {
+    i.refresh();
+    if combo == i.cfg.toggle {
+        258
+    } else if combo == i.cfg.voice {
+        259
+    } else {
+        0
+    }
+}
+#[no_mangle]
+pub extern "C" fn ok_key(i: &mut Input, k: i32, apply: bool) -> bool {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| i.key(k, apply))).unwrap_or_else(
+        |_| {
+            i.clear();
+            false
+        },
+    )
+}
+#[no_mangle]
+pub extern "C" fn ok_poll(i: &mut Input) -> bool {
+    let Some(v) = &mut i.voice else { return false };
+    match v.poll() {
+        Ok(None) => false,
+        end => {
+            i.clear();
+            i.commit = CString::new(end.ok().flatten().unwrap_or_default()).unwrap_or_default();
+            true
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn typing() {
+        let mut i = Input::new(None);
+        for k in b"ami" {
+            assert!(i.key(*k as i32, false));
+            assert!(i.key(*k as i32, true));
+        }
+        assert_eq!(i.raw, "ami");
+        i.key(8, true);
+        i.key(105, true);
+        i.key(32, true);
+        assert_eq!(i.commit.to_str().unwrap(), "আমি ");
+        i.key(97, true);
+        i.key(27, true);
+        assert!(!ok_pending(&i));
+        i.key(258, true);
+        assert!(!i.key(97, true));
+    }
+}

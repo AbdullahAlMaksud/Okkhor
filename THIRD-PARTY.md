@@ -1,0 +1,10 @@
+# Third-party notices
+
+The repository contains original application code and third-party materials. Each third-party project retains its own license.
+
+- [okkhor](https://github.com/gulshan/okkhor) powers phonetic conversion. The parser regression examples in engine/tests/upstream.rs retain the [upstream MIT notice](engine/tests/LICENSE-okkhor.txt).
+- [upodesh](https://github.com/OpenBangla/upodesh) supplies suggestions. Its MIT notice is included in the packages.
+- [whisper.cpp](https://github.com/ggml-org/whisper.cpp) provides the Windows CPU transcription runtime. Its MIT notice is included in the Windows ZIP.
+- The [Bangla Whisper model](https://huggingface.co/tastudioby0mf99/tas-bangla-whisper) is downloaded separately when requested. Refer to the provider for model terms and attribution.
+- [Noto Serif Bengali](docs/assets/noto.txt) and [Noto Serif](docs/assets/noto-serif.txt) are distributed under the SIL Open Font License. The website serves local WOFF2 subsets.
+- The desktop uses [Tauri](https://github.com/tauri-apps/tauri), [React](https://github.com/facebook/react), [Lucide](https://lucide.dev/) and the [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) loader on Windows. See Cargo.lock and package-lock.json for dependency versions.

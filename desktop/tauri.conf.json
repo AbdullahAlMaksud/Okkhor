@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Okkhor",
+  "identifier": "org.okkhor.keyboard",
+  "version": "0.1.2",
+  "build": { "frontendDist": "../dist", "beforeBuildCommand": "npm run build" },
+  "app": {
+    "windows": [
+      {
+        "devtools": false,
+        "label": "main",
+        "title": "অক্ষর • Okkhor",
+        "width": 960,
+        "height": 682,
+        "minWidth": 745,
+        "minHeight": 560,
+        "center": true
+      },
+      {
+        "devtools": false,
+        "label": "bar",
+        "url": "index.html#bar",
+        "title": "Okkhor toolbar",
+        "width": 314,
+        "transparent": true,
+        "shadow": false,
+        "height": 68,
+        "resizable": false,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "focus": false,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' customprotocol: asset:; connect-src ipc: http://ipc.localhost; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "icon": ["icons/icon.ico", "icons/icon.png"],
+    "targets": ["nsis", "deb"]
+  }
+}
