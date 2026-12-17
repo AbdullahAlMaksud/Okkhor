@@ -55,7 +55,7 @@ Architecture: $arch
 Section: utils
 Priority: optional
 Maintainer: AbdullahAlMaksud <AbdullahAlMaksud@users.noreply.github.com>
-Homepage: https://abdullahalmaksud.github.io/Okkhor/
+Homepage: https://abdullahalmaksud.github.io/okkhor/
 Depends: fcitx5, libayatana-appindicator3-1, $deps
 Recommends: fonts-noto-core
 Conflicts: fcitx5-okkhor
@@ -79,7 +79,7 @@ Architecture: $arch
 Section: utils
 Priority: optional
 Maintainer: AbdullahAlMaksud <AbdullahAlMaksud@users.noreply.github.com>
-Homepage: https://abdullahalmaksud.github.io/Okkhor/
+Homepage: https://abdullahalmaksud.github.io/okkhor/
 Depends: fcitx5, $plugin_deps
 Recommends: fonts-noto-core
 Conflicts: okkhor

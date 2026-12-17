@@ -22,7 +22,7 @@
           <a href="#map" data-en="Key map">কী-ম্যাপ</a
           ><a href="#linux" data-en="Linux setup">লিনাক্স সেটআপ</a
           ><a href="#guide" data-en="Get started">ব্যবহারবিধি</a
-          ><a href="https://github.com/AbdullahAlMaksud/Okkhor">GitHub ↗</a>
+          ><a href="https://github.com/AbdullahAlMaksud/okkhor">GitHub ↗</a>
         </nav>
         <button id="language" lang="en">English</button>
       </div>
@@ -33,7 +33,7 @@
           <div>
             <a
               class="tag"
-              href="https://github.com/AbdullahAlMaksud/Okkhor/releases/latest"
+              href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest"
               ><i></i> Okkhor
               <span data-en="Preview">পরীক্ষামূলক</span> ↗</a
             >
@@ -52,25 +52,25 @@
             <div class="downloads">
               <a
                 class="cta"
-                href="https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Windows-x64.zip"
+                href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Windows-x64.zip"
                 ><svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></svg
                 >Windows x64 ZIP</a
               >
               <a
                 class="cta alt"
-                href="https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/okkhor_amd64.deb"
+                href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor_amd64.deb"
                 >Linux .deb ↓</a
               >
               <a
                 class="cta alt"
-                href="https://abdullahalmaksud.github.io/Okkhor/okkhor.flatpakref" download="okkhor.flatpakref"
+                href="https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref" download="okkhor.flatpakref"
                 >Flatpak ↓</a
               >
             </div>
             <a
               class="portable"
-              href="https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Linux-x86_64-portable.tar.gz"
+              href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Linux-x86_64-portable.tar.gz"
               data-en="Download portable Linux desktop (.tar.gz) ↓"
               >লিনাক্স পোর্টেবল ডাউনলোড (.tar.gz) ↓</a
             >
@@ -161,7 +161,7 @@
           <a
             id="manual"
             class="more"
-            href="https://github.com/AbdullahAlMaksud/Okkhor/blob/main/Okkhor-BN.md"
+            href="https://github.com/AbdullahAlMaksud/okkhor/blob/main/Okkhor-BN.md"
             data-en="Read the complete guide ↗"
             >বিস্তারিত নির্দেশিকা পড়ুন ↗</a
           >
@@ -179,7 +179,7 @@
             alt="আমাদের দেশে হবে · Fcitx — হবে / hobe" />
         </div>
         <p class="verify">
-          <a class="more" href="https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt ↓</a>
+          <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt ↓</a>
           <span data-en="Download this file alongside the DEB or archive. In that folder, run the command below and check for OK next to each file you will use. Stop on any mismatch.">DEB বা আর্কাইভের সঙ্গে এই ফাইলটি নামান। একই ফোল্ডারে টার্মিনাল খুলে নিচের কমান্ড দিন। আপনার ফাইলের পাশে OK না এলে ইনস্টল করবেন না।</span>
         </p>
         <pre><code>sha256sum -c SHA256SUMS.txt --ignore-missing</code></pre>
@@ -187,7 +187,7 @@
         <details open>
           <summary data-en="Ubuntu DEB · Desktop and keyboard together">Ubuntu DEB · খাতা ও কীবোর্ড একসঙ্গে</summary>
           <p data-en="Check that dpkg --print-architecture prints amd64. Download and verify the full DEB. In its folder run these commands, then go to step 2.">dpkg --print-architecture চালিয়ে amd64 দেখাচ্ছে কি না দেখুন। পূর্ণ DEB নামিয়ে যাচাই করুন। সেই ফোল্ডারে নিচের কমান্ড চালিয়ে ২ নম্বর ধাপে যান।</p>
-          <a class="more" href="https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/okkhor_amd64.deb">okkhor_amd64.deb ↓</a>
+          <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor_amd64.deb">okkhor_amd64.deb ↓</a>
           <pre><code>sudo apt update
 sudo apt install ./okkhor_amd64.deb
 okkhor</code></pre>
@@ -198,13 +198,13 @@ okkhor</code></pre>
           <pre><code>sudo apt update
 sudo apt install flatpak
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak install --user --from https://abdullahalmaksud.github.io/Okkhor/okkhor.flatpakref
+flatpak install --user --from https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref
 flatpak run org.okkhor.keyboard</code></pre>
           <p data-en="For the scratchpad alone, you’re done. To type across apps on Ubuntu, add the keyboard in step 2.">শুধু খাতায় লিখলে সেটআপ শেষ। Ubuntu-তে অন্য অ্যাপেও লিখতে ২ নম্বর ধাপে কীবোর্ড যোগ করুন।</p>
         </details>
         <details>
           <summary data-en="Portable · Run from a folder">পোর্টেবল · ফোল্ডার থেকেই চালান</summary>
-          <a class="more" href="https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Linux-x86_64-portable.tar.gz">Okkhor-Linux-x86_64-portable.tar.gz ↓</a>
+          <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Linux-x86_64-portable.tar.gz">Okkhor-Linux-x86_64-portable.tar.gz ↓</a>
           <p data-en="Verify the archive, extract it and keep the files together. Requires GTK 3, WebKitGTK 4.1, Ayatana AppIndicator, ALSA and D-Bus.">আর্কাইভ যাচাই করে খুলুন। ফাইলগুলো একসঙ্গে রাখুন। GTK 3, WebKitGTK 4.1, Ayatana AppIndicator, ALSA ও D-Bus লাগবে।</p>
           <pre><code>tar -xzf Okkhor-Linux-x86_64-portable.tar.gz
 ./okkhor/okkhor</code></pre>
@@ -215,7 +215,7 @@ flatpak run org.okkhor.keyboard</code></pre>
           <div class="addon">
             <b data-en="Only for Flatpak or portable users">শুধু Flatpak বা পোর্টেবল ব্যবহারকারীদের জন্য</b>
             <p data-en="Download and verify the plug-in below. Skip this box if you installed the full DEB. The two DEBs cannot be installed together.">নিচের প্লাগইনটি নামিয়ে যাচাই করুন। পূর্ণ DEB ইনস্টল করলে এই বাক্সের ধাপটি বাদ দিন। দুটি DEB একসঙ্গে ইনস্টল করা যায় না।</p>
-            <a class="more" href="https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/fcitx5-okkhor_amd64.deb">fcitx5-okkhor_amd64.deb ↓</a>
+            <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/fcitx5-okkhor_amd64.deb">fcitx5-okkhor_amd64.deb ↓</a>
             <pre><code>sudo apt install ./fcitx5-okkhor_amd64.deb</code></pre>
           </div>
           <p data-en="For either DEB, note your current setup with im-config -m, then enable Fcitx 5 for your next login.">যে DEB-ই নিন, im-config -m চালিয়ে আগের সেটিং লিখে রাখুন। তারপর পরের লগইনের জন্য Fcitx 5 চালু করুন।</p>
@@ -231,6 +231,8 @@ im-config -n fcitx5</code></pre>
         <details>
           <summary data-en="Troubleshooting, updates and removal">সমস্যার সমাধান, আপডেট ও আনইনস্টল</summary>
           <p data-en="Check the current input method with fcitx5-remote -n and the shortcut under Global Options → Trigger Input Method. If only one app fails, restart it after login and compare with Text Editor.">fcitx5-remote -n দিয়ে বর্তমান কীবোর্ড এবং Global Options → Trigger Input Method থেকে শর্টকাট দেখুন। শুধু একটি অ্যাপে সমস্যা হলে আবার লগইন করে অ্যাপটি খুলুন ও Text Editor-এর সঙ্গে মিলিয়ে দেখুন।</p>
+          <p data-en="Already installed from the old site? Check flatpak remotes --user --columns=name,url. If the remote named okkhor still uses an uppercase O in the URL, switch it once before updating.">আগের সাইট থেকে ইনস্টল করে থাকলে flatpak remotes --user --columns=name,url চালান। okkhor রিমোটের ঠিকানায় বড় হাতের O থাকলে আপডেটের আগে একবার ঠিকানা বদলান।</p>
+          <pre><code>flatpak remote-modify --user --url=https://abdullahalmaksud.github.io/okkhor/flatpak/ okkhor</code></pre>
           <p data-en="Update Flatpak with the command below. Update the plug-in or full DEB separately by downloading the newer file, checking its checksum and repeating its apt install command. Sign in again.">Flatpak আপডেট করতে নিচের কমান্ড দিন। প্লাগইন বা পূর্ণ DEB আলাদা করে আপডেট করুন। নতুন ফাইল নামিয়ে যাচাই করে আগের apt install কমান্ড দিন। আবার লগইন করুন।</p>
           <pre><code>flatpak update --user org.okkhor.keyboard</code></pre>
           <p data-en="Save your work and quit from the tray. Switch to US and remove Okkhor in Fcitx Configuration. Use sudo apt remove okkhor for the full DEB, sudo apt remove fcitx5-okkhor for the plug-in, or flatpak uninstall --user org.okkhor.keyboard for Flatpak. For portable, remove the extracted folder. Use im-config to restore your previous input framework.">লেখা সেভ করে ট্রে থেকে অ্যাপ বন্ধ করুন। US-এ ফিরে Fcitx Configuration থেকে Okkhor সরান। পূর্ণ DEB-এর জন্য sudo apt remove okkhor, প্লাগইনের জন্য sudo apt remove fcitx5-okkhor অথবা Flatpak-এর জন্য flatpak uninstall --user org.okkhor.keyboard চালান। পোর্টেবলের ফোল্ডারটি সরান। im-config দিয়ে আগের ইনপুট পদ্ধতি ফিরিয়ে নিতে পারবেন।</p>
@@ -286,7 +288,7 @@ im-config -n fcitx5</code></pre>
           </p>
           <a
             class="more"
-            href="https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/SHA256SUMS.txt"
+            href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt"
             >SHA256SUMS.txt ↓</a
           >
         </details>
@@ -296,9 +298,9 @@ im-config -n fcitx5</code></pre>
       <div class="wrap">
         <a class="brand" href="#top"
           ><img width="30" height="30" src="assets/okkhor.svg" alt="" />অক্ষর</a
-        ><a href="https://github.com/AbdullahAlMaksud/Okkhor/releases"
+        ><a href="https://github.com/AbdullahAlMaksud/okkhor/releases"
           >Releases</a
-        ><a href="https://github.com/AbdullahAlMaksud/Okkhor/issues"
+        ><a href="https://github.com/AbdullahAlMaksud/okkhor/issues"
           >Issues ↗</a
         >
       </div>

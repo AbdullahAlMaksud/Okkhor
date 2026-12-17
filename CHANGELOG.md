@@ -1,5 +1,9 @@
 # Okkhor release notes
 
+## 0.1.8
+
+- Use the renamed lowercase GitHub Pages path for downloads, package metadata and signed updates. The Linux guide includes a one-time remote URL fix for previous installs.
+
 ## 0.1.7
 
 - Publish the signed Flatpak repository and Linux guide in a separate deployment job after GitHub lists the uploaded site. A deployment retry can reuse the verified artifact.

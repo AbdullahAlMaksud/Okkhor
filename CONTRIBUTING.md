@@ -71,7 +71,7 @@ The desktop shares `$XDG_DATA_HOME/Okkhor` (normally `~/.local/share/Okkhor`) wi
 
 The [desktop workflow](.github/workflows/linux.yml) runs on pushes to main, pull requests and manual runs. It builds and tests the workspace, installs the Flatpak, checks its Whisper executable and exercises the toolbar in both packaged apps under Xvfb. Download **Okkhor-Linux-amd64** from a successful run for the DEB, portable archive, Flatpak and checksum. Distribute the bundle with its checksum for manual installation. The site job imports this same tested bundle into a signed [Flatpak repository](https://docs.flatpak.org/en/latest/hosting-a-repository.html). It signs the commit and metadata, then verifies a fresh install before publishing. Okkhor hosts the application. Flathub supplies its GNOME runtime.
 
-    flatpak remote-add --user --if-not-exists okkhor https://abdullahalmaksud.github.io/Okkhor/okkhor.flatpakrepo
+    flatpak remote-add --user --if-not-exists okkhor https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakrepo
     flatpak install --user okkhor org.okkhor.keyboard
     flatpak update --user org.okkhor.keyboard
 

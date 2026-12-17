@@ -2,13 +2,13 @@
 
 A Bengali phonetic keyboard for Windows and Linux. Type **ami** and the active word changes from **আ** to **আম** to **আমি**. The desktop companion includes a scratchpad, an editable dictionary and optional voice typing.
 
-[Linux setup](#linux) · [Website](https://abdullahalmaksud.github.io/Okkhor/) · [Windows x64 ZIP](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Windows-x64.zip) · [Linux desktop DEB](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/okkhor_amd64.deb) · [Flatpak](https://abdullahalmaksud.github.io/Okkhor/okkhor.flatpakref) · [Linux portable](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Linux-x86_64-portable.tar.gz) · [বাংলা নির্দেশিকা](Okkhor-BN.md) · [Contributing](CONTRIBUTING.md)
+[Linux setup](#linux) · [Website](https://abdullahalmaksud.github.io/okkhor/) · [Windows x64 ZIP](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Windows-x64.zip) · [Linux desktop DEB](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor_amd64.deb) · [Flatpak](https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref) · [Linux portable](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Linux-x86_64-portable.tar.gz) · [বাংলা নির্দেশিকা](Okkhor-BN.md) · [Contributing](CONTRIBUTING.md)
 
 ![Okkhor desktop preview with the Color theme and sample text](docs/assets/app-color.png)
 
 ## Windows quick start
 
-1. Download and extract the **entire** ZIP. Keep OkkhorPhonetic.exe and the other files next to Okkhor.exe. The Windows 11 x64 preview needs WebView2 Runtime. The binaries are unsigned. Compare the output of the command below with [SHA256SUMS.txt](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/SHA256SUMS.txt).
+1. Download and extract the **entire** ZIP. Keep OkkhorPhonetic.exe and the other files next to Okkhor.exe. The Windows 11 x64 preview needs WebView2 Runtime. The binaries are unsigned. Compare the output of the command below with [SHA256SUMS.txt](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt).
 2. Start Okkhor.exe. Choose an English Windows keyboard layout and select বাংলা in Okkhor. Try typing **ami banglay gan gai** in the scratchpad or a supported text field.
 3. Use Settings → ভাসমান টুলবার to show the floating toolbar. Drag the dots to move it, click বাংলা or EN to switch, and click the minus to hide it. Settings → থিম offers White, Color and Black.
 4. Copy any scratchpad text you want to keep before quitting. The window close button hides the app. To stop the helper and exit fully, use the tray menu. Exit before replacing or deleting the application folder.
@@ -35,19 +35,19 @@ The toolbar and tray use a green **অ** in Bengali and a blue **A** in English.
 | Esc | Cancel composition or recording |
 | Ctrl + Alt + Space | Start or stop voice typing in the scratchpad |
 
-Search 119 examples in **ফোনেটিক কী-ম্যাপ** or [look up a key online](https://abdullahalmaksud.github.io/Okkhor/#map). Case matters. Try **t** for ত, **T** for ট, **kh** for খ, **kSh** for ক্ষ and **Ngk** for ঙ্ক. Custom dictionary entries take priority.
+Search 119 examples in **ফোনেটিক কী-ম্যাপ** or [look up a key online](https://abdullahalmaksud.github.io/okkhor/#map). Case matters. Try **t** for ত, **T** for ট, **kh** for খ, **kSh** for ক্ষ and **Ngk** for ঙ্ক. Custom dictionary entries take priority.
 
 ![Searchable phonetic map](docs/assets/app-map.png)
 
 ## Linux
 
-[বাংলায় ধাপে ধাপে ইনস্টলেশন](Okkhor-BN.md#linux) · [Interactive installation guide](https://abdullahalmaksud.github.io/Okkhor/#linux)
+[বাংলায় ধাপে ধাপে ইনস্টলেশন](Okkhor-BN.md#linux) · [Interactive installation guide](https://abdullahalmaksud.github.io/okkhor/#linux)
 
-The DEBs target **Ubuntu 24.04 amd64**. Check with `dpkg --print-architecture`. Choose **one** desktop below. For a DEB or archive, download it and [SHA256SUMS.txt](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/SHA256SUMS.txt) from the same release. Open a terminal in that folder and run `sha256sum -c SHA256SUMS.txt --ignore-missing`. Check for **OK** next to each file you intend to use. Stop on any mismatch.
+The DEBs target **Ubuntu 24.04 amd64**. Check with `dpkg --print-architecture`. Choose **one** desktop below. For a DEB or archive, download it and [SHA256SUMS.txt](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt) from the same release. Open a terminal in that folder and run `sha256sum -c SHA256SUMS.txt --ignore-missing`. Check for **OK** next to each file you intend to use. Stop on any mismatch.
 
 ### 1. Choose your desktop
 
-**Ubuntu desktop + keyboard.** Download [okkhor_amd64.deb](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/okkhor_amd64.deb). This includes the editor, toolbar, voice runtime, Fcitx 5 keyboard and themes. Continue to step 2 after installing.
+**Ubuntu desktop + keyboard.** Download [okkhor_amd64.deb](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor_amd64.deb). This includes the editor, toolbar, voice runtime, Fcitx 5 keyboard and themes. Continue to step 2 after installing.
 
 ```sh
 sudo apt update
@@ -61,11 +61,18 @@ okkhor
 sudo apt update
 sudo apt install flatpak
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak install --user --from https://abdullahalmaksud.github.io/Okkhor/okkhor.flatpakref
+flatpak install --user --from https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref
 flatpak run org.okkhor.keyboard
 ```
 
-**Portable desktop.** Extract the [archive](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Linux-x86_64-portable.tar.gz) and keep its files together. The host needs compatible GTK 3, WebKitGTK 4.1, Ayatana AppIndicator, ALSA and D-Bus libraries.
+**Already installed from the old site?** Check `flatpak remotes --user --columns=name,url`. If the Okkhor remote is named `okkhor` and its address still uses an uppercase O, change its URL once. This preserves the signing key.
+
+```sh
+flatpak remote-modify --user --url=https://abdullahalmaksud.github.io/okkhor/flatpak/ okkhor
+flatpak update --user org.okkhor.keyboard
+```
+
+**Portable desktop.** Extract the [archive](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Linux-x86_64-portable.tar.gz) and keep its files together. The host needs compatible GTK 3, WebKitGTK 4.1, Ayatana AppIndicator, ALSA and D-Bus libraries.
 
 ```sh
 tar -xzf Okkhor-Linux-x86_64-portable.tar.gz
@@ -76,7 +83,7 @@ The scratchpad works immediately. Download the optional offline voice model in V
 
 ### 2. Type in other apps on Ubuntu
 
-For **Flatpak or portable only**, download and verify [fcitx5-okkhor_amd64.deb](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/fcitx5-okkhor_amd64.deb) and run `sudo apt install ./fcitx5-okkhor_amd64.deb`. Skip this command for the full DEB. The two DEBs provide the same files and conflict with each other.
+For **Flatpak or portable only**, download and verify [fcitx5-okkhor_amd64.deb](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/fcitx5-okkhor_amd64.deb) and run `sudo apt install ./fcitx5-okkhor_amd64.deb`. Skip this command for the full DEB. The two DEBs provide the same files and conflict with each other.
 
 Install the configuration tool and input modules. `im-config` changes your user's input framework for the next login. Note your current choice with `im-config -m` first.
 

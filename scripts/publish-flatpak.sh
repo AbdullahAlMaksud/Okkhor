@@ -6,7 +6,7 @@ bundle=${1:?Pass the tested Flatpak bundle}
 site=${2:?Pass the website output directory}
 key=2C436544B59C678E7A3D4A316555578F7203DD6A
 app=org.okkhor.keyboard
-base=https://abdullahalmaksud.github.io/Okkhor
+base=https://abdullahalmaksud.github.io/okkhor
 repo="$site/flatpak"
 [[ ! -e "$repo" ]] || { echo "Use a fresh site directory" >&2; exit 1; }
 mkdir -p "$site"

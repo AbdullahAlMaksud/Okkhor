@@ -193,11 +193,11 @@ jobs:
             exit 0
           fi
           cat > notes.md <<'NOTES'
-          **অক্ষর ডাউনলোড** · [বাংলা নির্দেশিকা](https://github.com/AbdullahAlMaksud/Okkhor/blob/main/Okkhor-BN.md) · [Change log](https://github.com/AbdullahAlMaksud/Okkhor/blob/main/CHANGELOG.md)
+          **অক্ষর ডাউনলোড** · [বাংলা নির্দেশিকা](https://github.com/AbdullahAlMaksud/okkhor/blob/main/Okkhor-BN.md) · [Change log](https://github.com/AbdullahAlMaksud/okkhor/blob/main/CHANGELOG.md)
 
           - **Ubuntu 24.04 x64** — Run `sudo apt install ./okkhor_amd64.deb` for the app and Fcitx 5 input method.
-          - **Linux keyboard for Flatpak / portable** — Install only `fcitx5-okkhor_amd64.deb` alongside the app. The full DEB already includes this plug-in. [Set up US + Okkhor and the suggestion theme](https://abdullahalmaksud.github.io/Okkhor/#linux).
-          - **Flatpak x64** — [Install with signed updates](https://abdullahalmaksud.github.io/Okkhor/okkhor.flatpakref) or verify the standalone bundle and install it with `flatpak install --user --bundle ./Okkhor-Linux-x86_64.flatpak`. System-wide typing requires the host Fcitx add-on.
+          - **Linux keyboard for Flatpak / portable** — Install only `fcitx5-okkhor_amd64.deb` alongside the app. The full DEB already includes this plug-in. [Set up US + Okkhor and the suggestion theme](https://abdullahalmaksud.github.io/okkhor/#linux).
+          - **Flatpak x64** — [Install with signed updates](https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref) or verify the standalone bundle and install it with `flatpak install --user --bundle ./Okkhor-Linux-x86_64.flatpak`. System-wide typing requires the host Fcitx add-on.
           - **Linux portable** — Extract the tarball and run `./okkhor/okkhor`.
           - **Windows x64** — Extract the entire unsigned ZIP and run `Okkhor.exe` with WebView2 installed.
 

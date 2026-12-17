@@ -14,8 +14,8 @@
     <icon type="cached" width="64" height="64">org.okkhor.keyboard.png</icon>
     <icon type="cached" width="128" height="128">org.okkhor.keyboard.png</icon>
     <categories><category>Utility</category><category>Accessibility</category></categories>
-    <url type="homepage">https://abdullahalmaksud.github.io/Okkhor/</url>
-    <url type="bugtracker">https://github.com/AbdullahAlMaksud/Okkhor/issues</url>
+    <url type="homepage">https://abdullahalmaksud.github.io/okkhor/</url>
+    <url type="bugtracker">https://github.com/AbdullahAlMaksud/okkhor/issues</url>
     <releases><release version="@VERSION@" date="@DATE@"/></releases>
   </component>
 </components>

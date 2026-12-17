@@ -59,7 +59,7 @@ $("#language").onclick = () => {
   );
   $("#language").textContent = english ? "বাংলা" : "English";
   $("#manual").href =
-    "https://github.com/AbdullahAlMaksud/Okkhor" +
+    "https://github.com/AbdullahAlMaksud/okkhor" +
     (english ? "#readme" : "/blob/main/Okkhor-BN.md");
   updateToolbar();
   renderKeys();

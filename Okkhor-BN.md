@@ -2,7 +2,7 @@
 
 উইন্ডোজ ও লিনাক্সের বাংলা ফোনেটিক কীবোর্ড, শব্দের সাজেশন ও ভয়েস টাইপিং। এটি পরীক্ষামূলক সংস্করণ। অ্যাপের লেখার খাতা ও টুলবারে Noto Serif Bengali এবং Noto Serif ফন্ট অন্তর্ভুক্ত আছে। Windows-এর ভাসমান সাজেশনে Noto Serif Bengali ইনস্টল থাকলে সেটি ব্যবহৃত হয়। অন্য অ্যাপের লেখায় সেই অ্যাপের নিজস্ব ফন্ট প্রযোজ্য।
 
-[ওয়েবসাইট](https://abdullahalmaksud.github.io/Okkhor/) · [ডাউনলোড ও SHA-256](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest) · [ইংরেজি নির্দেশিকা](https://github.com/AbdullahAlMaksud/Okkhor#readme)
+[ওয়েবসাইট](https://abdullahalmaksud.github.io/okkhor/) · [ডাউনলোড ও SHA-256](https://github.com/AbdullahAlMaksud/okkhor/releases/latest) · [ইংরেজি নির্দেশিকা](https://github.com/AbdullahAlMaksud/okkhor#readme)
 
 ## ফোনেটিক কী-ম্যাপ ও থিম
 
@@ -50,12 +50,12 @@ DEB প্যাকেজ দুটি Ubuntu 24.04-এর ৬৪-বিট Inte
 
 | প্রয়োজন | যা ইনস্টল করবেন |
 | --- | --- |
-| Ubuntu-তে খাতা ও অন্য অ্যাপে বাংলা | শুধু [পূর্ণ DEB](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/okkhor_amd64.deb) |
-| সাইন করা আপডেটসহ খাতা | [Flatpak](https://abdullahalmaksud.github.io/Okkhor/okkhor.flatpakref) |
-| ইনস্টল ছাড়াই খাতা | [পোর্টেবল আর্কাইভ](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Linux-x86_64-portable.tar.gz) |
-| Flatpak বা পোর্টেবলের সঙ্গে অন্য অ্যাপেও বাংলা | Ubuntu-তে আলাদা [Fcitx 5 প্লাগইন](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/fcitx5-okkhor_amd64.deb) |
+| Ubuntu-তে খাতা ও অন্য অ্যাপে বাংলা | শুধু [পূর্ণ DEB](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor_amd64.deb) |
+| সাইন করা আপডেটসহ খাতা | [Flatpak](https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref) |
+| ইনস্টল ছাড়াই খাতা | [পোর্টেবল আর্কাইভ](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Linux-x86_64-portable.tar.gz) |
+| Flatpak বা পোর্টেবলের সঙ্গে অন্য অ্যাপেও বাংলা | Ubuntu-তে আলাদা [Fcitx 5 প্লাগইন](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/fcitx5-okkhor_amd64.deb) |
 
-**ডাউনলোড যাচাই করুন।** DEB বা আর্কাইভের সঙ্গে একই রিলিজের [SHA256SUMS.txt](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/SHA256SUMS.txt) নামান। ফাইলগুলো যে ফোল্ডারে আছে সেখানে **Open in Terminal** বেছে নিয়ে `sha256sum -c SHA256SUMS.txt --ignore-missing` চালান। যে ফাইল ইনস্টল করবেন তার পাশে **OK** না দেখলে থামুন।
+**ডাউনলোড যাচাই করুন।** DEB বা আর্কাইভের সঙ্গে একই রিলিজের [SHA256SUMS.txt](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt) নামান। ফাইলগুলো যে ফোল্ডারে আছে সেখানে **Open in Terminal** বেছে নিয়ে `sha256sum -c SHA256SUMS.txt --ignore-missing` চালান। যে ফাইল ইনস্টল করবেন তার পাশে **OK** না দেখলে থামুন।
 
 ### ২. একটি ডেস্কটপ বেছে নিন
 
@@ -73,11 +73,18 @@ okkhor
 sudo apt update
 sudo apt install flatpak
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak install --user --from https://abdullahalmaksud.github.io/Okkhor/okkhor.flatpakref
+flatpak install --user --from https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref
 flatpak run org.okkhor.keyboard
 ```
 
 আগে একক বান্ডল ইনস্টল করে থাকলে অ্যাপ বন্ধ করে উপরের `flatpak install` কমান্ডে `--reinstall` যোগ করুন। [একক বান্ডল ইনস্টলের নিয়ম](CONTRIBUTING.md#flatpak-build-and-installation)।
+
+আগের সাইট থেকে ইনস্টল করলে `flatpak remotes --user --columns=name,url` চালান। `okkhor` রিমোটের ঠিকানায় বড় হাতের O থাকলে একবার নিচের কমান্ড দিন। আগের সাইনিং কী একই থাকবে।
+
+```sh
+flatpak remote-modify --user --url=https://abdullahalmaksud.github.io/okkhor/flatpak/ okkhor
+flatpak update --user org.okkhor.keyboard
+```
 
 **পোর্টেবল** চালাতে নিচের কমান্ড দিন। ফোল্ডারের ফাইলগুলো একসঙ্গে রাখুন। GTK 3, WebKitGTK 4.1, Ayatana AppIndicator, ALSA ও D-Bus লাইব্রেরি লাগবে।
 
