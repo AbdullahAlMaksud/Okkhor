@@ -206,16 +206,12 @@ jobs:
           gh release create "$tag" --target "$GITHUB_SHA" --latest --title "Okkhor $VERSION · অক্ষর" \
             --generate-notes --notes-file notes.md okkhor_amd64.deb fcitx5-okkhor_amd64.deb Okkhor-Linux-x86_64-portable.tar.gz \
             Okkhor-Linux-x86_64.flatpak Okkhor-Linux-x86_64.flatpak.sha256 Okkhor-Windows-x64.zip SHA256SUMS.txt
-  pages:
+  site:
     needs: release
     runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      artifact_name: ${{ steps.site_name.outputs.name }}
+      artifact_id: ${{ steps.upload.outputs.artifact_id }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -240,8 +236,45 @@ jobs:
           printf '%s\n' "$SIGNING_KEY" | bash scripts/import-flatpak-key.sh
           unset SIGNING_KEY
           bash scripts/publish-flatpak.sh packages/Okkhor-*-x86_64.flatpak docs
-      - uses: actions/upload-pages-artifact@v5
+      - id: site_name
+        run: echo "name=github-pages-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - id: upload
+        uses: actions/upload-pages-artifact@v5
         with:
+          name: ${{ steps.site_name.outputs.name }}
           path: docs
+  pages:
+    needs: site
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # An upload can finish before artifact listings include the new file.
+      # Use the producing job's name and ID, even when only deployment is retried.
+      - name: Wait for the signed site artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE_NAME: ${{ needs.site.outputs.artifact_name }}
+          SITE_ID: ${{ needs.site.outputs.artifact_id }}
+        run: |
+          set -euo pipefail
+          [[ "$SITE_ID" =~ ^[0-9]+$ && -n "$SITE_NAME" ]]
+          for delay in 2 4 8 12 20 30; do
+            sleep "$delay"
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$SITE_NAME" \
+              | jq -e --arg id "$SITE_ID" --arg name "$SITE_NAME" \
+                'any(.artifacts[]; (.id | tostring) == $id and .name == $name and .expired == false and .size_in_bytes > 0)' >/dev/null; then
+              exit 0
+            fi
+          done
+          echo "::error::Uploaded Pages artifact $SITE_NAME ($SITE_ID) is unavailable"
+          exit 1
       - id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.site.outputs.artifact_name }}

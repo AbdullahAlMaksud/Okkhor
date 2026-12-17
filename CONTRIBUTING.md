@@ -69,13 +69,13 @@ If the toolbar disappears around a button after a language switch, check for a f
 
 The desktop shares `$XDG_DATA_HOME/Okkhor` (normally `~/.local/share/Okkhor`) with the host Fcitx 5 plug-in. To type outside the scratchpad, install the host plug-in using the Linux instructions above and select Okkhor Phonetic in Fcitx. The Flatpak uses the desktop's Secret Service for optional cloud credentials and PulseAudio for microphone access. The native login-startup toggle is hidden in this build. Use `flatpak uninstall --user org.okkhor.keyboard` to remove the Flatpak.
 
-The [desktop workflow](.github/workflows/linux.yml) runs on pushes to main, pull requests and manual runs. It builds and tests the workspace, installs the Flatpak, checks its Whisper executable and exercises the toolbar in both packaged apps under Xvfb. Download **Okkhor-Linux-amd64** from a successful run for the DEB, portable archive, Flatpak and checksum. Distribute the bundle with its checksum for manual installation. The Pages job imports this same tested bundle into a signed [Flatpak repository](https://docs.flatpak.org/en/latest/hosting-a-repository.html). It signs the commit and metadata, then verifies a fresh install before publishing. Okkhor hosts the application. Flathub supplies its GNOME runtime.
+The [desktop workflow](.github/workflows/linux.yml) runs on pushes to main, pull requests and manual runs. It builds and tests the workspace, installs the Flatpak, checks its Whisper executable and exercises the toolbar in both packaged apps under Xvfb. Download **Okkhor-Linux-amd64** from a successful run for the DEB, portable archive, Flatpak and checksum. Distribute the bundle with its checksum for manual installation. The site job imports this same tested bundle into a signed [Flatpak repository](https://docs.flatpak.org/en/latest/hosting-a-repository.html). It signs the commit and metadata, then verifies a fresh install before publishing. Okkhor hosts the application. Flathub supplies its GNOME runtime.
 
     flatpak remote-add --user --if-not-exists okkhor https://abdullahalmaksud.github.io/Okkhor/okkhor.flatpakrepo
     flatpak install --user okkhor org.okkhor.keyboard
     flatpak update --user org.okkhor.keyboard
 
-The public signing certificate is [okkhor-signing-public.asc](native/linux/okkhor-signing-public.asc), fingerprint `2C43 6544 B59C 678E 7A3D 4A31 6555 578F 7203 DD6A`. The signing key is provided only to the Pages job by the `OKKHOR_FLATPAK_SIGNING_KEY` Actions secret. Keep its offline backup outside Git. The original certificate was issued with an incorrect clock. The import helper attaches the corrected public certificate to the same private key. Signing and client verification use the current time.
+The public signing certificate is [okkhor-signing-public.asc](native/linux/okkhor-signing-public.asc), fingerprint `2C43 6544 B59C 678E 7A3D 4A31 6555 578F 7203 DD6A`. The signing key is provided only to the site job by the `OKKHOR_FLATPAK_SIGNING_KEY` Actions secret. Keep its offline backup outside Git. The original certificate was issued with an incorrect clock. The import helper attaches the corrected public certificate to the same private key. Signing and client verification use the current time.
 
 To test the keyboard in isolated displays, install Xvfb, xauth, xclip, xdotool, dbus-x11, libglib2.0-bin, fcitx5, fcitx5-frontend-gtk4 and gnome-text-editor. Test each DEB separately. Run the last command after installing the Flatpak.
 
@@ -85,7 +85,7 @@ To test the keyboard in isolated displays, install Xvfb, xauth, xclip, xdotool, 
 
 ## Automatic releases
 
-Pushing to `main` queues a desktop build. Linux and Windows run in parallel. Pull requests and manual runs build and test without publishing. Only the release job has permission to write repository contents. It publishes the tested commit after both jobs succeed, then GitHub Pages deploys `docs` using the GitHub Actions source.
+Pushing to `main` queues a desktop build. Linux and Windows run in parallel. Pull requests and manual runs build and test without publishing. Only the release job has permission to write repository contents. It publishes the tested commit after both jobs succeed, then the site job uploads `docs` with the signed repository. A separate GitHub Pages job checks the uploaded artifact ID and name before deploying. If only deployment fails, re-run the failed job to reuse that upload while it is still available.
 
 The workflow uses the higher of the version in `package.json` and the next patch after the latest stable `vX.Y.Z` tag. It stamps both runners with the same version without pushing another commit. To reproduce a tagged build locally, run `node scripts/release-version.mjs X.Y.Z` before building. A rerun of an already published commit keeps its downloads. To start a new minor or major series, run that command with the intended version and commit the updated metadata.
 

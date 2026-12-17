@@ -1,5 +1,9 @@
 # Okkhor release notes
 
+## 0.1.7
+
+- Publish the signed Flatpak repository and Linux guide in a separate deployment job after GitHub lists the uploaded site. A deployment retry can reuse the verified artifact.
+
 ## 0.1.6
 
 - Select individual Linux spelling suggestions with a click or the arrow keys. Both DEBs include optional Okkhor light and dark Fcitx themes.
