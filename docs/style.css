@@ -170,6 +170,16 @@ p {
   font-weight: 630;
   font-size: 16px;
 }
+.portable {
+  display: block;
+  width: fit-content;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin: 0 0 6px;
+}
 .cta:hover {
   background: #045e4a;
   color: white;

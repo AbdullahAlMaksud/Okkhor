@@ -61,14 +61,21 @@ $("#language").onclick = () => {
   $("#manual").href =
     "https://github.com/AbdullahAlMaksud/Okkhor" +
     (english ? "#readme" : "/blob/main/Okkhor-BN.md");
+  updateToolbar();
   renderKeys();
 };
+function updateToolbar() {
+  const theme = document.querySelector("[data-theme][aria-pressed=true]")
+    .dataset.theme;
+  $("#bar").src =
+    "assets/toolbar-" + theme + (english ? "-english" : "") + ".png";
+}
 for (const button of document.querySelectorAll("[data-theme]")) {
   button.onclick = () => {
     for (const other of document.querySelectorAll("[data-theme]"))
       other.setAttribute("aria-pressed", String(other === button));
     $("#app").src = "assets/app-" + button.dataset.theme + ".png";
-    $("#bar").src = "assets/toolbar-" + button.dataset.theme + ".png";
+    updateToolbar();
   };
 }
 $("input").addEventListener("input", renderKeys);
