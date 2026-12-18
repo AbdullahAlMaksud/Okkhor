@@ -1,5 +1,11 @@
 # Okkhor release notes
 
+## 0.1.4
+
+- Fixed excess vertical space around the Linux floating toolbar. It stays at 314 × 68 when switching languages.
+- Added a Flatpak desktop bundle with the CPU voice runtime and shared preferences for the host Fcitx 5 plug-in.
+- Added automatic Windows and Linux builds, package tests, checksums, releases and website deployment on pushes to main.
+
 ## 0.1.3
 
 - The toolbar and tray display a green অ for Bengali and a blue A for English.

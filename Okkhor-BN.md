@@ -1,4 +1,4 @@
-# অক্ষর · Okkhor 0.1.3
+# অক্ষর · Okkhor
 
 উইন্ডোজ ও লিনাক্সের বাংলা ফোনেটিক কীবোর্ড, শব্দের সাজেশন ও ভয়েস টাইপিং। এটি পরীক্ষামূলক সংস্করণ। অ্যাপের লেখার খাতা ও টুলবারে Noto Serif Bengali এবং Noto Serif ফন্ট অন্তর্ভুক্ত আছে। Windows-এর ভাসমান সাজেশনে Noto Serif Bengali ইনস্টল থাকলে সেটি ব্যবহৃত হয়। অন্য অ্যাপের লেখায় সেই অ্যাপের নিজস্ব ফন্ট প্রযোজ্য।
 
@@ -44,19 +44,29 @@ Okkhor.exe ও OkkhorPhonetic.exe একই ফোল্ডারে রাখ�
 
 ## Linux · Ubuntu 24.04 x86-64
 
-[ডেস্কটপ DEB](https://github.com/AbdullahAlMaksud/Okkhor/releases/download/v0.1.3/okkhor_0.1.3-1_amd64.deb) ফাইলটি ডাউনলোড করে সেই ফোল্ডারে চালান।
+[ডেস্কটপ DEB](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/okkhor_amd64.deb) ফাইলটি ডাউনলোড করে সেই ফোল্ডারে চালান।
 
-    sudo apt install ./okkhor_0.1.3-1_amd64.deb
+    sudo apt install ./okkhor_amd64.deb
     okkhor
 
 এতে লেখার খাতা, টুলবার, ভয়েসের CPU রানটাইম ও Fcitx 5 প্লাগইন রয়েছে। পুরোনো fcitx5-okkhor প্যাকেজ থাকলে এটি তার জায়গা নেবে। ডেস্কটপের ইনপুট মেথড হিসেবে Fcitx 5 বাছুন। আবার লগইন করে Fcitx Configuration-এ Okkhor Phonetic যোগ করুন। সরাতে sudo apt remove okkhor চালান।
 
-[পোর্টেবল সংস্করণ](https://github.com/AbdullahAlMaksud/Okkhor/releases/download/v0.1.3/Okkhor-Linux-x86_64-portable.tar.gz) সরাসরি চালাতে নিচের কমান্ড ব্যবহার করুন।
+[পোর্টেবল সংস্করণ](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Linux-x86_64-portable.tar.gz) সরাসরি চালাতে নিচের কমান্ড ব্যবহার করুন।
 
     tar -xzf Okkhor-Linux-x86_64-portable.tar.gz
     ./okkhor/okkhor
 
 পোর্টেবলে খাতা ও ভয়েস পাওয়া যাবে। অন্য অ্যাপে ফোনেটিক ব্যবহারের জন্য DEB ইনস্টল করুন। পোর্টেবল অ্যাপের জন্যও GTK 3, WebKitGTK 4.1, Ayatana AppIndicator, ALSA ও D-Bus লাইব্রেরি দরকার। মডেল ও সেটিংস ব্যবহারকারীর ডেটা ফোল্ডারে থাকে। অফলাইন মডেল একবার আলাদা করে নামাতে হয়।
+
+### Flatpak
+
+একই রিলিজের [Flatpak](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Linux-x86_64.flatpak) ও [SHA-256](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Linux-x86_64.flatpak.sha256) ডাউনলোড করে সেই ফোল্ডারে চালান।
+
+    sha256sum -c Okkhor-Linux-x86_64.flatpak.sha256
+    flatpak install --user --bundle ./Okkhor-Linux-x86_64.flatpak
+    flatpak run org.okkhor.keyboard
+
+পুরোনো সংস্করণ আপডেট করতে অ্যাপ বন্ধ করে ইনস্টল কমান্ডে `--reinstall` যোগ করুন। অন্য অ্যাপে টাইপ করতে হোস্ট সিস্টেমে Fcitx 5 প্লাগইন লাগবে।
 
 ### সোর্স থেকে বিল্ড
 

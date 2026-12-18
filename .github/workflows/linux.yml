@@ -1,4 +1,4 @@
-name: Linux desktop and input method
+name: Desktop build and release
 on:
   push:
     branches: [main]
@@ -6,31 +6,56 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: desktop-${{ github.ref }}
+  queue: max
 jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      number: ${{ steps.version.outputs.number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: version
+        run: |
+          version=$(node scripts/release-version.mjs --next)
+          echo "number=$version" >> "$GITHUB_OUTPUT"
   linux:
+    needs: version
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
         with:
-          node-version: 22
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
       - name: Install desktop and packaging dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake libfcitx5core-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev libdbus-1-dev libssl-dev dpkg-dev desktop-file-utils xvfb xauth xdotool x11-utils dbus-x11 flatpak xdg-desktop-portal-gtk
       - name: Cache Rust builds
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
             target
           key: linux-24.04-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
           restore-keys: linux-24.04-${{ hashFiles('Cargo.lock') }}-
+      - name: Set package version
+        env:
+          VERSION: ${{ needs.version.outputs.number }}
+        shell: bash
+        run: node scripts/release-version.mjs "$VERSION"
       - name: Build desktop and input method
         run: bash scripts/linux.sh
       - run: cargo test --workspace --locked --release
       - name: Build whisper.cpp v1.8.2 CPU runtime
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: ggml-org/whisper.cpp
           ref: 4979e04f5dcaccb36057e059bbaed8a2f5288315
@@ -64,7 +89,7 @@ jobs:
           xvfb-run -a dbus-run-session -- python3 scripts/check-linux-toolbar.py \
             flatpak run --nosocket=wayland --socket=x11 --env=GDK_BACKEND=x11 \
               --env=WEBKIT_DISABLE_DMABUF_RENDERER=1 org.okkhor.keyboard
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Okkhor-Linux-amd64
           path: |
@@ -73,3 +98,119 @@ jobs:
             build/linux/Okkhor-*-x86_64.flatpak
             build/linux/Okkhor-*-x86_64.flatpak.sha256
           if-no-files-found: error
+  windows:
+    needs: version
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install GNU Rust and LLVM-MinGW
+        shell: pwsh
+        run: |
+          rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal --force-non-host
+          if ($LASTEXITCODE) { throw 'Rust installation failed' }
+          $name = 'llvm-mingw-20261215-ucrt-x86_64'
+          $zip = "$env:RUNNER_TEMP\llvm-mingw.zip"
+          curl.exe --fail --location --retry 3 "https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/$name.zip" -o $zip
+          if ((Get-FileHash $zip).Hash -ne '3a8a99a53ba23f48e8f9c41214e3170a97aeb1b0b7d9dd2eb4e2c514669a2797') {
+            throw 'LLVM-MinGW checksum mismatch'
+          }
+          tar.exe -xf $zip -C $env:RUNNER_TEMP
+          "$env:RUNNER_TEMP\$name\bin" >> $env:GITHUB_PATH
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/AppData/Local/OkkhorBuild/target
+          key: windows-gnu-20261215-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: windows-gnu-20261215-${{ hashFiles('Cargo.lock') }}-
+      - name: Set package version
+        env:
+          VERSION: ${{ needs.version.outputs.number }}
+        shell: bash
+        run: node scripts/release-version.mjs "$VERSION"
+      - name: Build and test the Windows portable app
+        env:
+          RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-gnu
+        run: ./scripts/windows.ps1 -TestUI
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Okkhor-Windows-x64
+          path: build/Okkhor-Windows-x64.zip
+          if-no-files-found: error
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [version, linux, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.number }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: Okkhor-*
+          merge-multiple: true
+          path: packages
+      - name: Verify packages and generate checksums for stable download names
+        working-directory: packages
+        run: |
+          set -euo pipefail
+          sha256sum -c "Okkhor-$VERSION-x86_64.flatpak.sha256"
+          test "$(dpkg-deb -f "okkhor_${VERSION}-1_amd64.deb" Version)" = "$VERSION-1"
+          mv "okkhor_${VERSION}-1_amd64.deb" okkhor_amd64.deb
+          mv "Okkhor-$VERSION-x86_64.flatpak" Okkhor-Linux-x86_64.flatpak
+          unzip -tq Okkhor-Windows-x64.zip
+          tar -tzf Okkhor-Linux-x86_64-portable.tar.gz okkhor/okkhor
+          sha256sum Okkhor-Linux-x86_64.flatpak > Okkhor-Linux-x86_64.flatpak.sha256
+          sha256sum okkhor_amd64.deb Okkhor-Linux-x86_64-portable.tar.gz Okkhor-Linux-x86_64.flatpak Okkhor-Windows-x64.zip > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: Publish the tested commit to GitHub Releases
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          if gh release view "$tag" --json isDraft --jq '.isDraft' | grep -qx false; then
+            echo "$tag is already published. Keeping the original downloads."
+            exit 0
+          fi
+          cat > notes.md <<'NOTES'
+          **অক্ষর ডাউনলোড** · [বাংলা নির্দেশিকা](https://github.com/AbdullahAlMaksud/Okkhor/blob/main/Okkhor-BN.md) · [Change log](https://github.com/AbdullahAlMaksud/Okkhor/blob/main/CHANGELOG.md)
+
+          - **Ubuntu 24.04 x64** — Run `sudo apt install ./okkhor_amd64.deb` for the app and Fcitx 5 input method.
+          - **Flatpak x64** — Verify the checksum, then run `flatpak install --user --bundle ./Okkhor-Linux-x86_64.flatpak` and `flatpak run org.okkhor.keyboard`. System-wide typing requires the host Fcitx add-on.
+          - **Linux portable** — Extract the tarball and run `./okkhor/okkhor`.
+          - **Windows x64** — Extract the entire unsigned ZIP and run `Okkhor.exe` with WebView2 installed.
+
+          Check downloads against `SHA256SUMS.txt`. Offline voice models download separately.
+          NOTES
+          gh release create "$tag" --target "$GITHUB_SHA" --latest --title "Okkhor $VERSION · অক্ষর" \
+            --generate-notes --notes-file notes.md okkhor_amd64.deb Okkhor-Linux-x86_64-portable.tar.gz \
+            Okkhor-Linux-x86_64.flatpak Okkhor-Linux-x86_64.flatpak.sha256 Okkhor-Windows-x64.zip SHA256SUMS.txt
+  pages:
+    needs: release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+      - id: deployment
+        uses: actions/deploy-pages@v5

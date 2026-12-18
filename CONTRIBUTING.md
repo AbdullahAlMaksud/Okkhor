@@ -59,23 +59,31 @@ After generating the portable archive, run the following on x86-64 Linux. The pa
 
 The bundle, its SHA-256 file and the local `flatpak-repo` directory are in `build/linux`. Exit Okkhor from its tray menu and run these commands from the directory containing the bundle and checksum. Use the version printed by the packaging script.
 
-    sha256sum -c Okkhor-0.1.3-x86_64.flatpak.sha256
-    flatpak install --user --bundle ./Okkhor-0.1.3-x86_64.flatpak
+    sha256sum -c Okkhor-0.1.4-x86_64.flatpak.sha256
+    flatpak install --user --bundle ./Okkhor-0.1.4-x86_64.flatpak
     flatpak run org.okkhor.keyboard
 
-To replace an existing local Flatpak, verify the new checksum, quit Okkhor and run `flatpak install --user --bundle --reinstall ./Okkhor-0.1.3-x86_64.flatpak` with the new filename.
+To replace an existing local Flatpak, verify the new checksum, quit Okkhor and run `flatpak install --user --bundle --reinstall ./Okkhor-0.1.4-x86_64.flatpak` with the new filename.
 
 If the toolbar disappears around a button after a language switch, check for a forced `WEBKIT_DISABLE_DMABUF_RENDERER=1` setting. To use WebKit's default renderer for one launch, quit Okkhor and run `flatpak run --unset-env=WEBKIT_DISABLE_DMABUF_RENDERER org.okkhor.keyboard`.
 
 The desktop shares `$XDG_DATA_HOME/Okkhor` (normally `~/.local/share/Okkhor`) with the host Fcitx 5 plug-in. To type outside the scratchpad, install the host plug-in using the Linux instructions above and select Okkhor Phonetic in Fcitx. The Flatpak uses the desktop's Secret Service for optional cloud credentials and PulseAudio for microphone access. The native login-startup toggle is hidden in this build. Use `flatpak uninstall --user org.okkhor.keyboard` to remove the Flatpak.
 
-The [Linux workflow](.github/workflows/linux.yml) runs on pushes to main, pull requests and manual runs. It builds and tests the workspace, installs the Flatpak, checks its Whisper executable and exercises the toolbar in both packaged apps under Xvfb. Download **Okkhor-Linux-amd64** from a successful run for the DEB, portable archive, Flatpak and checksum. Distribute the bundle with its checksum for manual installation. For automatic updates, publish a signed [Flatpak repository](https://docs.flatpak.org/en/latest/hosting-a-repository.html) or submit a separate source manifest to Flathub.
+The [desktop workflow](.github/workflows/linux.yml) runs on pushes to main, pull requests and manual runs. It builds and tests the workspace, installs the Flatpak, checks its Whisper executable and exercises the toolbar in both packaged apps under Xvfb. Download **Okkhor-Linux-amd64** from a successful run for the DEB, portable archive, Flatpak and checksum. Distribute the bundle with its checksum for manual installation. For automatic updates, publish a signed [Flatpak repository](https://docs.flatpak.org/en/latest/hosting-a-repository.html) or submit a separate source manifest to Flathub.
+
+## Automatic releases
+
+Pushing to `main` queues a desktop build. Linux and Windows run in parallel. Pull requests and manual runs build and test without publishing. Only the release job has permission to write repository contents. It publishes the tested commit after both jobs succeed, then GitHub Pages deploys `docs` using the GitHub Actions source.
+
+The workflow uses the higher of the version in `package.json` and the next patch after the latest stable `vX.Y.Z` tag. It stamps both runners with the same version without pushing another commit. To reproduce a tagged build locally, run `node scripts/release-version.mjs X.Y.Z` before building. A rerun of an already published commit keeps its downloads. To start a new minor or major series, run that command with the intended version and commit the updated metadata.
+
+GitHub Releases uses stable names for the DEB (`okkhor_amd64.deb`) and Flatpak (`Okkhor-Linux-x86_64.flatpak`). The Actions artifacts keep versioned filenames. Check the release downloads with `SHA256SUMS.txt` or use the individual Flatpak checksum. The release job uses the automatically provided GitHub token.
 
 ## Checks and pull requests
 
 - Run **npm ci**, **npm run build** and **cargo test --workspace --locked**. The frontend build regenerates desktop icons from ui/okkhor.svg. The smoke feature uses test storage and simulated dictation. Never distribute a smoke build.
 - Test a short word one key at a time, then test fast typing, candidate switching, Backspace, Escape, clicking between fields, password exclusion and a language change. Report the target application and OS version. Never attach private text, API keys or personal recordings.
 - Changes to ui/keymap.json must pass the parser test in engine/tests/keymap.rs. Sync docs/assets/keymap.json and check the site in English and Bengali. For new icons also copy ui/okkhor.svg to docs/assets.
-- Preview the site using **npx vite docs --host 127.0.0.1**. GitHub Pages serves **main /docs** without a build step. Release links and checksum filenames must match the published assets.
+- Preview the site using **npx vite docs --host 127.0.0.1**. The Pages job deploys **docs** after publication. Release links and checksum filenames must match the published assets.
 - For offline voice evaluation use **node scripts/benchmark.mjs CLI MODEL DEV_TSV WAV_DIRECTORY 100** with a local Bengali FLEURS dev set. Keep per-utterance JSONL output private. The two hardware-dependent audio tests are ignored by default.
 - In a pull request describe the change, test coverage and known limitations. Include synthetic UI screenshots when helpful. Use the issue tracker for reproducible problems without posting sensitive data.

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { version } from "../package.json";
 import { createRoot } from "react-dom/client";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -566,7 +567,7 @@ function App() {
             <ChevronRight />
           </button>
           <div className="version">
-            Okkhor 0.1.3
+            Okkhor {version}
             {themeSwitch(true)}
           </div>
         </div>
