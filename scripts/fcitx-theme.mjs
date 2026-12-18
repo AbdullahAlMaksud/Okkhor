@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 for (const [id, name, paper, ink, line, accent, selected] of [
+  ["okkhor-ink", "Okkhor Ink", "#101012", "#ffffff", "#303034", "#ffffff", "#09090b"],
   ["okkhor", "Okkhor", "#fbfefc", "#294641", "#bed6ce", "#087560", "#ffffff"],
   ["okkhor-dark", "Okkhor Dark", "#182624", "#d4e5e0", "#405b55", "#83e5c9", "#10362d"],
 ]) {

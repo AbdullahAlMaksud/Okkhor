@@ -1,6 +1,6 @@
-"""Type into the installed Flatpak or test a packaged Fcitx add-on in GNOME Text Editor.
+"""Type into the installed Flatpak or test a packaged IBus or Fcitx engine in GNOME Text Editor.
 
-Usage: python3 scripts/check-linux-input.py [--fcitx path/to/okkhor_amd64.deb]
+Usage: python3 scripts/check-linux-input.py [--ibus path/to/okkhor_amd64.deb | --fcitx path/to/fcitx5-okkhor_amd64.deb]
 All keyboard, clipboard and preference changes are confined to a temporary session.
 """
 
@@ -32,9 +32,22 @@ def isolated_session():
             directory = root / key
             directory.mkdir(mode=0o700)
             env["XDG_" + key] = str(directory)
-        if args.fcitx:
-            subprocess.run(["dpkg-deb", "-x", args.fcitx, root / "package"], check=True)
+        if args.ibus or args.fcitx:
+            subprocess.run(["dpkg-deb", "-x", args.ibus or args.fcitx, root / "package"], check=True)
             usr = root / "package/usr"
+        if args.ibus:
+            # Keep the packaged component metadata, redirecting its executable to the extracted DEB.
+            component = usr / "share/ibus/component/okkhor.xml"
+            binary = usr / "libexec/ibus-engine-okkhor"
+            xml = component.read_text()
+            if not binary.is_file() or "<exec>/usr/libexec/ibus-engine-okkhor</exec>" not in xml:
+                raise RuntimeError("Broken IBus component")
+            component.write_text(xml.replace("/usr/libexec/ibus-engine-okkhor", str(binary)))
+            env.update(GTK_IM_MODULE="ibus", XMODIFIERS="@im=ibus",
+                       IBUS_COMPONENT_PATH=f"{component.parent}:/usr/share/ibus/component")
+            env.pop("IBUS_ADDRESS", None)
+            env.pop("IBUS_ADDRESS_FILE", None)
+        if args.fcitx:
             lib = "lib/x86_64-linux-gnu/fcitx5"
             env.update(GTK_IM_MODULE="fcitx5", XMODIFIERS="@im=fcitx",
                        FCITX_ADDON_DIRS=f"{usr}/{lib}:/usr/{lib}",
@@ -43,7 +56,7 @@ def isolated_session():
             cfg.mkdir()
             (cfg / "conf").mkdir()
             (cfg / "conf/classicui.conf").write_text(
-                "Theme=okkhor\nDarkTheme=okkhor-dark\nFont=Sans 12\nUseAccentColor=False\n"
+                "Theme=okkhor-ink\nDarkTheme=okkhor-ink\nFont=Sans 12\nUseAccentColor=False\n"
             )
             (cfg / "profile").write_text(
                 "[Groups/0]\nName=Test\nDefault Layout=us\nDefaultIM=okkhor\n\n"
@@ -88,6 +101,9 @@ def expect(expected):
 
 
 def exercise():
+    if args.ibus:
+        keys(*"hobe", "Down", "Up", "period")
+        expect("হবে।")
     if args.fcitx:
         # Move to the Latin alternative, then click the Bengali suggestion.
         keys(*"hobe", "Down")
@@ -124,10 +140,23 @@ def test_session():
     db.close()
     processes = []
     try:
+        if args.ibus:
+            daemon = subprocess.Popen(["ibus-daemon", "--single", "--cache=none",
+                                       "--emoji-extension=disable"])
+            processes.append(daemon)
+            for _ in range(60):
+                result = subprocess.run(["ibus", "list-engine"], capture_output=True, text=True, timeout=5)
+                if "okkhor - Okkhor Phonetic" in result.stdout:
+                    break
+                time.sleep(0.2)
+            else:
+                raise RuntimeError("IBus did not discover the packaged Okkhor Phonetic engine")
+            print("Discovered Okkhor Phonetic in IBus", flush=True)
         if args.fcitx:
             fc = subprocess.Popen(["fcitx5", "-D", "--disable", "wayland,waylandim,notificationitem,notifications,clipboard"])
             processes.append(fc)
             run("gdbus", "wait", "--session", "--timeout", "15", "org.fcitx.Fcitx5", timeout=20)
+        if args.fcitx or args.ibus:
             editor = subprocess.Popen(["gnome-text-editor", "--standalone"])
             processes.append(editor)
             search = ("--pid", str(editor.pid))
@@ -136,10 +165,15 @@ def test_session():
                               "--env=GDK_BACKEND=x11", "org.okkhor.keyboard"]))
             search = ("--name", "অক্ষর • Okkhor")
         window = run("xdotool", "search", "--onlyvisible", "--sync", "--limit", "1", *search, timeout=35)
-        time.sleep(1 if args.fcitx else 15)
+        time.sleep(1 if args.fcitx or args.ibus else 15)
         run("xdotool", "windowraise", window, "windowfocus", "--sync", window,
             "mousemove", "--window", window, "405", "275", "click", "1")
         time.sleep(0.5)
+        if args.ibus:
+            run("ibus", "engine", "okkhor", timeout=20)
+            time.sleep(0.6)
+            if run("ibus", "engine") != "okkhor":
+                raise RuntimeError("IBus did not activate Okkhor")
         if args.fcitx:
             run("fcitx5-remote", "-o")
             run("fcitx5-remote", "-s", "okkhor")
@@ -164,7 +198,9 @@ def test_session():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--fcitx", metavar="DEB")
+    backend = parser.add_mutually_exclusive_group()
+    backend.add_argument("--fcitx", metavar="DEB")
+    backend.add_argument("--ibus", metavar="DEB")
     parser.add_argument("--session", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.session:

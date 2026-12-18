@@ -1,6 +1,6 @@
 # Working on Okkhor
 
-Start with Node.js 22 or newer, npm, stable Rust, Cargo, Git and a C++ compiler. The Linux Fcitx add-on uses C++20. Run commands from the repository root.
+Start with Node.js 22 or newer, npm, stable Rust, Cargo, Git and a C++ compiler. The Linux input methods use C++20. Run commands from the repository root.
 
 ## Project layout
 
@@ -10,7 +10,7 @@ Start with Node.js 22 or newer, npm, stable Rust, Cargo, Git and a C++ compiler.
 | engine | Phonetic parsing, suggestions, SQLite preferences, voice IPC client and native C interface |
 | desktop | Tauri windows, tray, credentials, audio capture and transcription |
 | native/windows | Portable helper, isolated input tests and experimental TSF service |
-| native/linux | Fcitx 5 add-on and configuration |
+| native/linux | IBus engine, GNOME extension and Fcitx 5 add-on |
 | docs | Static bilingual GitHub Pages site |
 
 ## Windows x64
@@ -24,19 +24,19 @@ Use PowerShell 7, LLVM-MinGW and the x86_64-pc-windows-gnu Rust toolchain. Ensur
 
 Run **build/Okkhor.exe** with its neighboring files intact. The optional -Cuda flag downloads an additional whisper.cpp runtime to the local Okkhor data folder. The standard ZIP includes the CPU runtime. The GCC warnings about dllexport redeclarations in the optional TSF implementation are known. See the [developer notes in Bengali](Okkhor-BN.md) before experimenting with registration on a test system.
 
-## Linux desktop and Fcitx 5
+## Linux desktop, IBus and Fcitx 5
 
 On Debian 12 or Ubuntu 24.04 install dependencies, then build the local speech runtime and app.
 
     sudo apt update
-    sudo apt install build-essential pkg-config cmake libfcitx5core-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev libdbus-1-dev libssl-dev
+    sudo apt install build-essential pkg-config cmake libibus-1.0-dev libfcitx5core-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev libdbus-1-dev libssl-dev
     git clone --depth 1 --branch v1.8.2 https://github.com/ggml-org/whisper.cpp.git build/whisper-src
     cmake -S build/whisper-src -B build/whisper-cli -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_AVX=OFF -DGGML_AVX2=OFF -DGGML_FMA=OFF -DGGML_F16C=OFF
     cmake --build build/whisper-cli --target whisper-cli -j 4
     WHISPER_CLI=build/whisper-cli/bin/whisper-cli bash scripts/linux.sh
     ./build/linux/okkhor
 
-For an existing /usr/bin/whisper-cli, omit WHISPER_CLI. Configure a Linux Secret Service provider for cloud credentials. Install the add-on using **sudo cmake --install build/fcitx** or use the packaged plug-in. Avoid mixing the two installations. The Fcitx module and desktop app share local preferences.
+For an existing /usr/bin/whisper-cli, omit WHISPER_CLI. Configure a Linux Secret Service provider for cloud credentials. For Fcitx only, install the add-on using **sudo cmake --install build/fcitx** or use the packaged plug-in. Avoid mixing the two installations. The Fcitx module and desktop app share local preferences.
 
 ## Build distributable files
 
@@ -46,7 +46,7 @@ For Ubuntu 24.04 amd64 install dpkg-dev and desktop-file-utils. Use the CPU-only
 
     WHISPER_LICENSE=build/whisper-src/LICENSE bash scripts/package-linux.sh
 
-The full DEB stages the desktop, CPU runtime and Fcitx plug-in. The separate `fcitx5-okkhor_amd64.deb` stages only the plug-in and its themes. Both packages install the same CMake target and conflict with each other. CMake renders the theme assets using Node and the project’s installed resvg dependency. The portable tarball contains the desktop and CPU runtime plus documentation and licenses. Build on Ubuntu 24.04 for the published DEB and portable target. Building on a newer host can raise their minimum glibc and Fcitx versions.
+The full DEB stages the desktop, CPU runtime, IBus engine and optional GNOME Shell extension. The extension loads its stylesheet only while Okkhor Phonetic is selected. The separate `fcitx5-okkhor_amd64.deb` stages only the plug-in and its themes. CMake renders the theme assets using Node and the project’s installed resvg dependency. The portable tarball contains the desktop and CPU runtime plus documentation and licenses. Build on Ubuntu 24.04 for the published DEB and portable target. Building on a newer host can raise their minimum glibc and Fcitx versions.
 
 ## Flatpak build and installation
 
@@ -59,11 +59,11 @@ After generating the portable archive, run the following on x86-64 Linux. The pa
 
 The bundle, its SHA-256 file and the local `flatpak-repo` directory are in `build/linux`. Exit Okkhor from its tray menu and run these commands from the directory containing the bundle and checksum. Use the version printed by the packaging script.
 
-    sha256sum -c Okkhor-0.1.8-x86_64.flatpak.sha256
-    flatpak install --user --bundle ./Okkhor-0.1.8-x86_64.flatpak
+    sha256sum -c Okkhor-0.2.0-x86_64.flatpak.sha256
+    flatpak install --user --bundle ./Okkhor-0.2.0-x86_64.flatpak
     flatpak run org.okkhor.keyboard
 
-To replace an existing local Flatpak, verify the new checksum, quit Okkhor and run `flatpak install --user --bundle --reinstall ./Okkhor-0.1.8-x86_64.flatpak` with the new filename.
+To replace an existing local Flatpak, verify the new checksum, quit Okkhor and run `flatpak install --user --bundle --reinstall ./Okkhor-0.2.0-x86_64.flatpak` with the new filename.
 
 If the toolbar disappears around a button after a language switch, check for a forced `WEBKIT_DISABLE_DMABUF_RENDERER=1` setting. To use WebKit's default renderer for one launch, quit Okkhor and run `flatpak run --unset-env=WEBKIT_DISABLE_DMABUF_RENDERER org.okkhor.keyboard`.
 
@@ -77,9 +77,9 @@ The [desktop workflow](.github/workflows/linux.yml) runs on pushes to main, pull
 
 The public signing certificate is [okkhor-signing-public.asc](native/linux/okkhor-signing-public.asc), fingerprint `2C43 6544 B59C 678E 7A3D 4A31 6555 578F 7203 DD6A`. The signing key is provided only to the site job by the `OKKHOR_FLATPAK_SIGNING_KEY` Actions secret. Keep its offline backup outside Git. The original certificate was issued with an incorrect clock. The import helper attaches the corrected public certificate to the same private key. Signing and client verification use the current time.
 
-To test the keyboard in isolated displays, install Xvfb, xauth, xclip, xdotool, dbus-x11, libglib2.0-bin, fcitx5, fcitx5-frontend-gtk4 and gnome-text-editor. Test each DEB separately. Run the last command after installing the Flatpak.
+To test the keyboard in isolated displays, install Xvfb, xauth, xclip, xdotool, dbus-x11, libglib2.0-bin, ibus, ibus-gtk4, fcitx5, fcitx5-frontend-gtk4 and gnome-text-editor. Test each DEB separately. Run the last command after installing the Flatpak.
 
-    python3 scripts/check-linux-input.py --fcitx build/linux/okkhor_*_amd64.deb
+    python3 scripts/check-linux-input.py --ibus build/linux/okkhor_*_amd64.deb
     python3 scripts/check-linux-input.py --fcitx build/linux/fcitx5-okkhor_amd64.deb
     python3 scripts/check-linux-input.py
 

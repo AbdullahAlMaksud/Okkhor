@@ -44,103 +44,147 @@ Okkhor.exe ও OkkhorPhonetic.exe একই ফোল্ডারে রাখ�
 
 ## Linux
 
-### ১. কোন প্যাকেজ নেবেন?
+[ওয়েবসাইটে ইনস্টল ও আপডেটের ধাপ দেখুন](https://abdullahalmaksud.github.io/okkhor/#linux)
 
-DEB প্যাকেজ দুটি Ubuntu 24.04-এর ৬৪-বিট Intel/AMD কম্পিউটারের জন্য তৈরি। টার্মিনালে `dpkg --print-architecture` চালিয়ে `amd64` দেখলে নিচের DEB ব্যবহার করতে পারবেন। অন্য ডিস্ট্রিবিউশনে x86-64 খাতার জন্য Flatpak নিন।
+Ubuntu GNOME-এ অন্য অ্যাপেও বাংলা লিখতে DEB নিন। সাইন করা আপডেটসহ লেখার খাতার জন্য Flatpak নিন। দুটোই ৬৪-বিট Intel ও AMD কম্পিউটারের জন্য।
 
-| প্রয়োজন | যা ইনস্টল করবেন |
-| --- | --- |
-| Ubuntu-তে খাতা ও অন্য অ্যাপে বাংলা | শুধু [পূর্ণ DEB](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor_amd64.deb) |
-| সাইন করা আপডেটসহ খাতা | [Flatpak](https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref) |
-| ইনস্টল ছাড়াই খাতা | [পোর্টেবল আর্কাইভ](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Linux-x86_64-portable.tar.gz) |
-| Flatpak বা পোর্টেবলের সঙ্গে অন্য অ্যাপেও বাংলা | Ubuntu-তে আলাদা [Fcitx 5 প্লাগইন](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/fcitx5-okkhor_amd64.deb) |
+![Okkhor Ink · হবে / hobe](docs/assets/linux-suggestions.png)
 
-**ডাউনলোড যাচাই করুন।** DEB বা আর্কাইভের সঙ্গে একই রিলিজের [SHA256SUMS.txt](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt) নামান। ফাইলগুলো যে ফোল্ডারে আছে সেখানে **Open in Terminal** বেছে নিয়ে `sha256sum -c SHA256SUMS.txt --ignore-missing` চালান। যে ফাইল ইনস্টল করবেন তার পাশে **OK** না দেখলে থামুন।
+### Ubuntu GNOME · ম্যানুয়াল ইনস্টল
 
-### ২. একটি ডেস্কটপ বেছে নিন
+[okkhor_amd64.deb ↓](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor_amd64.deb)
 
-**পূর্ণ DEB** ইনস্টল করলে খাতা, টুলবার, ভয়েস রানটাইম, কীবোর্ড ও থিম একসঙ্গে পাবেন। নিচের কমান্ড চালিয়ে ৩ নম্বর ধাপে যান।
+[SHA256SUMS.txt ↓](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt)
+
+1. একই রিলিজের ওপরের দুটি ফাইল নতুন একটি ফোল্ডারে নামান। DEB তৈরি হয়েছে Ubuntu 24.04 amd64-এ। ফোল্ডারের ভেতরে ডান ক্লিক করে **Open in Terminal** বাছুন।
+1. নিচের প্রথম কমান্ডে **okkhor_amd64.deb: OK** এলে DEB ফাইলটি App Center-এ খুলে **Install** চাপুন। টার্মিনাল থেকে ইনস্টল করতে দ্বিতীয় কমান্ড দিন।
 
 ```sh
-sudo apt update
-sudo apt install ./okkhor_amd64.deb
-okkhor
+sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
-**Flatpak** নিলে অ্যাপ আসবে অক্ষরের নিজস্ব সাইন করা রিপোজিটরি থেকে। GNOME রানটাইম আসবে Flathub থেকে। অনুমতি চাইলে প্যাকেজের নাম দেখে ইনস্টল করুন। Ubuntu-তে প্রথম দুই লাইন চালান। অন্য ডিস্ট্রিবিউশনে আগে [Flatpak সেটআপ](https://flathub.org/en/setup) করে নিন।
+```sh
+sudo apt install ./okkhor_amd64.deb
+```
+
+#### অন্য অ্যাপে বাংলা লিখুন
+
+1. কাজ সেভ করে **লগআউট করে আবার লগইন করুন**। **অক্ষর → সেটিংস → কীবোর্ড যোগ করুন** চাপুন। আগের কীবোর্ডগুলোর ক্রম ঠিক রেখে IBus-এ Okkhor Phonetic যোগ হবে।
+1. কালো পপআপের জন্য **কালো সাজেশন প্যানেল → চালু করুন** চাপুন। ঐচ্ছিক Okkhor Suggestions এক্সটেনশনটি GNOME 46–50-এ শুধু অক্ষরের জন্য কাজ করে। সাধারণ প্যানেলেও টাইপ করা যায়।
+1. Text Editor খুলে **Super + Space** চেপে Okkhor Phonetic বাছুন। `hobe` লিখলে **হবে** দেখাবে। ↑ বা ↓ দিয়ে বানান বেছে Enter চাপুন। আগের কীবোর্ডে ফিরতে আবার Super + Space চাপুন।
+
+### ম্যানুয়াল আপডেট · Ubuntu DEB
+
+লেখা সেভ করে ট্রে থেকে অক্ষর বন্ধ করুন। নতুন ফোল্ডারে সর্বশেষ DEB ও SHA256SUMS.txt নামান। ওপরের যাচাই ও apt install কমান্ড আবার চালান। লগআউট করে আবার লগইন করুন। পুরোনো অ্যাপ সরাতে হবে না। এই DEB-এর আপডেট নিজে ডাউনলোড করতে হয়।
+
+ইনস্টল করা ভার্সন দেখতে নিচের কমান্ড দিন। ০.১.x-এ Fcitx 5 ব্যবহার করলে আপডেটের আগে নিচে কীবোর্ড বদলের নিয়ম পড়ুন।
+
+```sh
+dpkg-query -W okkhor
+```
+
+### Flatpak · প্রথমবার ইনস্টল
+
+লেখার খাতা ও ভয়েস টাইপিংয়ের অ্যাপটি অক্ষরের নিজস্ব সাইন করা রিপোজিটরি থেকে আসবে। GNOME রানটাইম আসবে Flathub থেকে। Ubuntu-তে Flatpak না থাকলে একবার নিচের কমান্ড দিন। অন্য ডিস্ট্রিবিউশনে প্যাকেজ ম্যানেজার দিয়ে Flatpak ইনস্টল করুন।
 
 ```sh
 sudo apt update
 sudo apt install flatpak
+```
+
+নিচের ফাইলটি Flatpak সমর্থিত সফটওয়্যার সেন্টারে খুলুন অথবা কমান্ডগুলো চালান। অনুমতি চাইলে অ্যাপ ও রানটাইমের নাম দেখে সম্মতি দিন।
+
+[okkhor.flatpakref ↓](https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref)
+
+```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak install --user --from https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref
+```
+
+অক্ষর খুলে বাংলা মোডে `ami` লিখুন। Flatpak সিস্টেমের কীবোর্ড বদলায় না। Ubuntu-তে অন্য অ্যাপেও লিখতে ওপরের DEB অথবা নিচের Fcitx প্লাগইন ব্যবহার করুন।
+
+```sh
 flatpak run org.okkhor.keyboard
 ```
 
-আগে একক বান্ডল ইনস্টল করে থাকলে অ্যাপ বন্ধ করে উপরের `flatpak install` কমান্ডে `--reinstall` যোগ করুন। [একক বান্ডল ইনস্টলের নিয়ম](CONTRIBUTING.md#flatpak-build-and-installation)।
+### Flatpak · আপডেট
 
-আগের সাইট থেকে ইনস্টল করলে `flatpak remotes --user --columns=name,url` চালান। `okkhor` রিমোটের ঠিকানায় বড় হাতের O থাকলে একবার নিচের কমান্ড দিন। আগের সাইনিং কী একই থাকবে।
+লেখা সেভ করে ট্রে থেকে অক্ষর বন্ধ করুন। নিচের কমান্ড চালিয়ে আপডেট শেষ হলে আবার অ্যাপ খুলুন। আলাদা কীবোর্ড DEB থাকলে সেটি ম্যানুয়ালি আপডেট করুন।
 
 ```sh
-flatpak remote-modify --user --url=https://abdullahalmaksud.github.io/okkhor/flatpak/ okkhor
 flatpak update --user org.okkhor.keyboard
 ```
 
-**পোর্টেবল** চালাতে নিচের কমান্ড দিন। ফোল্ডারের ফাইলগুলো একসঙ্গে রাখুন। GTK 3, WebKitGTK 4.1, Ayatana AppIndicator, ALSA ও D-Bus লাইব্রেরি লাগবে।
+ভার্সন ও উৎস দেখতে নিচের কমান্ড দিন। আগে একক .flatpak বান্ডল ব্যবহার করলে সাইন করা উৎসে যেতে ইনস্টলের ধাপে `flatpak install`-এর পরে একবার `--reinstall` যোগ করে চালান।
 
 ```sh
-tar -xzf Okkhor-Linux-x86_64-portable.tar.gz
-./okkhor/okkhor
+flatpak info --user org.okkhor.keyboard
 ```
 
-শুধু খাতায় লিখলে এখানেই সেটআপ শেষ। বাংলা বেছে `ami` লিখুন। অফলাইন ভয়েসের মডেলটি **ভয়েস টাইপিং** থেকে একবার নামিয়ে নিন।
+### কীবোর্ড দেখাচ্ছে না বা Fcitx 5 থেকে বদলাতে চান?
 
-### ৩. অন্য অ্যাপে বাংলা লেখা
+পূর্ণ DEB ইনস্টলের পর আবার লগইন করুন। Ubuntu Settings → Keyboard → Input Sources → Add → Bangla-তে **Okkhor Phonetic** খুঁজুন। US ডিফল্ট রাখতে English (US) প্রথমে রাখুন। থিমের জন্য Extensions → Okkhor Suggestions দেখুন।
 
-**শুধু Flatpak বা পোর্টেবল ব্যবহারকারীরা** Ubuntu-তে আলাদা প্লাগইন DEB নামিয়ে যাচাই করে `sudo apt install ./fcitx5-okkhor_amd64.deb` চালান। পূর্ণ DEB-এ প্লাগইন আগেই আছে। দুটি DEB একসঙ্গে ইনস্টল করবেন না।
+আগে im-config দিয়ে Fcitx চালু করে থাকলে এবং এখন IBus চাইলে `im-config -n ibus` চালিয়ে লগআউট করে আবার লগইন করুন। DEB ইনস্টলে APT পুরোনো ০.১.x-এর fcitx5-okkhor প্লাগইন সরাতে চাইতে পারে। তালিকাটি দেখে সম্মতি দিন।
 
-বর্তমান ইনপুট মেথড জানতে `im-config -m` চালিয়ে ফলটি লিখে রাখুন। এরপর নিচের কমান্ড দিন।
+Fcitx রাখতে চাইলে নিচের আলাদা প্লাগইন নিন। ০.২.০ থেকে পূর্ণ DEB-এ IBus থাকে। পুরোনো পূর্ণ DEB আপডেট করেও Fcitx রাখতে চাইলে আগে পূর্ণ DEB আপডেট করুন। তারপর নতুন প্লাগইন ইনস্টল করে লগআউট করুন।
+
+### Fcitx 5 · ঐচ্ছিক কীবোর্ড ও থিম
+
+[fcitx5-okkhor_amd64.deb ↓](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/fcitx5-okkhor_amd64.deb)
+
+Ubuntu amd64-এ প্লাগইন ও একই রিলিজের SHA256SUMS.txt নামিয়ে ওপরের মতো যাচাই করুন। **fcitx5-okkhor_amd64.deb: OK** দেখে ইনস্টল করুন। আপডেটের জন্য নতুন ফাইল যাচাই করে একই ইনস্টল কমান্ড দিন।
+
+```sh
+sudo apt install ./fcitx5-okkhor_amd64.deb
+```
+
+প্রথমবার Fcitx সেটআপের সময় শুধু এই ধাপটি লাগবে। `im-config -m` দিয়ে আগের সেটিং লিখে রেখে কমান্ডগুলো চালান।
 
 ```sh
 sudo apt install im-config fcitx5-config-qt fcitx5-frontend-gtk3 fcitx5-frontend-gtk4 fonts-noto-core
 im-config -n fcitx5
 ```
 
-১. কাজ সেভ করে **লগআউট করে আবার লগইন করুন**। টার্মিনালে `fcitx5-configtool` চালান।
+লগআউট করে আবার লগইন করুন। `fcitx5-configtool` খুলে Keyboard – English (US) প্রথমে রাখুন। Only Show Current Language-এর টিক তুলে Okkhor Phonetic যোগ করে Apply চাপুন। Text Editor-এ **Ctrl + Space** চাপুন।
 
-২. **Input Method** তালিকার প্রথমে **Keyboard – English (US)** রাখুন। **Only Show Current Language** থেকে টিক সরিয়ে **Okkhor Phonetic** খুঁজুন। বর্তমান গ্রুপে যোগ করে **Apply** চাপুন।
+Addons → Classic User Interface → Configure থেকে Theme ও Dark Theme-এ **Okkhor Ink** বাছুন। এই থিম ক্লাসিক প্যানেলের সব Fcitx কীবোর্ডে প্রযোজ্য। কিছু অ্যাপ নিজস্ব পপআপ দেখায়।
 
-৩. গোল কোণ ও সবুজ হাইলাইটের জন্য **Addons → Classic User Interface → Configure → Theme** থেকে **Okkhor** বা **Okkhor Dark** বেছে **Apply** চাপুন। এটি ঐচ্ছিক। থিমটি Fcitx-এর সব ইনপুট মেথডে প্রযোজ্য। কিছু ডেস্কটপ বা অ্যাপ নিজস্ব প্যানেল দেখায়।
+### পোর্টেবল · ফোল্ডার থেকে চালানো ও আপডেট
 
-৪. Text Editor খুলে প্রথমে ইংরেজি লিখুন। **Ctrl + Space** চেপে `ami banglay gan gai.` লিখলে **আমি বাংলায় গান গাই।** পাবেন। `hobe` লিখে ↑ ↓ দিয়ে বানান বদলান। Enter বা মাউস ক্লিকে শব্দটি নিন। Space দিলে সঙ্গে ফাঁকও বসবে। Esc বাতিল করবে। আবার Ctrl + Space চাপলে US কীবোর্ডে ফিরবেন। অক্ষরের ভেতরে F12 বাংলা ও ইংরেজি বদলায়।
+[Okkhor-Linux-x86_64-portable.tar.gz ↓](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Linux-x86_64-portable.tar.gz)
 
-![GNOME Text Editor-এ অক্ষরের সাজেশন](docs/assets/linux-suggestions.png)
+ওপরের মতো আর্কাইভ যাচাই করে খালি ফোল্ডারে খুলুন। ফাইলগুলো একসঙ্গে রাখুন। আপডেট করতে অ্যাপ বন্ধ করে নতুন আর্কাইভ আলাদা ফোল্ডারে খুলুন। GTK 3, WebKitGTK 4.1, Ayatana AppIndicator, ALSA ও D-Bus লাগবে।
 
-### ৪. সমস্যা হলে
+```sh
+tar -xzf Okkhor-Linux-x86_64-portable.tar.gz
+./okkhor/okkhor
+```
 
-- তালিকায় অক্ষর না পেলে `dpkg -l okkhor fcitx5-okkhor` চালিয়ে যেকোনো একটি প্যাকেজের পাশে `ii` আছে কি না দেখুন। লগইনের পর Fcitx Configuration আবার খুলুন।
-- Ctrl + Space কাজ না করলে **Global Options → Trigger Input Method** দেখুন। `fcitx5-remote -n` দিয়ে বর্তমান ইনপুট মেথড দেখুন। অক্ষর সক্রিয় থাকলে `okkhor` দেখাবে।
-- শুধু একটি অ্যাপে সমস্যা হলে সেটি পুরোপুরি বন্ধ করে আবার খুলুন। Text Editor-এ মিলিয়ে দেখুন। Wayland ও বিভিন্ন অ্যাপের জন্য [Fcitx-এর নির্দেশিকা](https://fcitx-im.org/wiki/Setup_Fcitx_5) দেখুন।
+### পুরোনো Flatpak ঠিকানা ঠিক করুন
 
-### ৫. আপডেট ও আনইনস্টল
+`flatpak remotes --user --columns=name,url` চালান। শুধু okkhor রিমোটের ঠিকানায় বড় হাতের O দিয়ে /Okkhor/ থাকলে একবার এই কমান্ড দিয়ে আপডেট আবার চালান।
 
-- সাইন করা Flatpak আপডেটে `flatpak update --user org.okkhor.keyboard` চালান। প্লাগইন আলাদা আপডেট করতে হয়। যে DEB ব্যবহার করছেন তার নতুন সংস্করণ নামিয়ে যাচাই করে একই ইনস্টল কমান্ড চালান। আবার লগইন করুন।
-- সরানোর আগে খাতার লেখা সেভ করে ট্রে থেকে অ্যাপ বন্ধ করুন। US-এ ফিরুন, Fcitx Configuration থেকে Okkhor সরান এবং আগের থিম বেছে নিন।
-- পূর্ণ DEB সরাতে `sudo apt remove okkhor`, শুধু প্লাগইনের জন্য `sudo apt remove fcitx5-okkhor` আর Flatpak-এর জন্য `flatpak uninstall --user org.okkhor.keyboard` চালান। পোর্টেবলের ক্ষেত্রে খোলা ফোল্ডারটি সরান। দরকার হলে `im-config` দিয়ে আগের ইনপুট মেথড ফিরিয়ে আবার লগইন করুন।
-- সাধারণ আনইনস্টলে ব্যক্তিগত অভিধান, সেটিংস ও মডেল সাধারণত `~/.local/share/Okkhor`-এ থেকে যায়।
+```sh
+flatpak remote-modify --user --url=https://abdullahalmaksud.github.io/okkhor/flatpak/ okkhor
+```
+
+### অক্ষর সরান
+
+লেখা সেভ করে ট্রে থেকে অ্যাপ বন্ধ করুন। US বেছে Input Sources বা Fcitx থেকে অক্ষর সরান ও আগের থিম ফিরিয়ে নিন। DEB সরাতে `sudo apt remove okkhor`, প্লাগইনের জন্য `sudo apt remove fcitx5-okkhor` অথবা Flatpak-এর জন্য `flatpak uninstall --user org.okkhor.keyboard` চালান। পোর্টেবলের ফোল্ডার সরান। সেটিংস ও মডেল সাধারণত ~/.local/share/Okkhor-এ থাকে।
 
 ### সোর্স থেকে বিল্ড
 
 **ডেস্কটপ অ্যাপ ও ভয়েস** ব্যবহারের জন্য সোর্স থেকে বিল্ড করুন। Git, Node.js 22+, stable Rust ও C++ কম্পাইলার প্রয়োজন।
 
-    sudo apt install build-essential pkg-config cmake libfcitx5core-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev libdbus-1-dev libssl-dev
+    sudo apt install build-essential pkg-config cmake libibus-1.0-dev libfcitx5core-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev libdbus-1-dev libssl-dev
     git clone --depth 1 --branch v1.8.2 https://github.com/ggml-org/whisper.cpp.git build/whisper-src
     cmake -S build/whisper-src -B build/whisper-cli -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF
     cmake --build build/whisper-cli --target whisper-cli -j 4
     WHISPER_CLI=build/whisper-cli/bin/whisper-cli bash scripts/linux.sh
     ./build/linux/okkhor
 
-.deb ইনস্টল না করে সোর্স থেকে প্লাগইন বসাতে sudo cmake --install build/fcitx ব্যবহার করুন। ক্লাউডের কী রাখার জন্য Linux Secret Service প্রয়োজন।
+.deb ইনস্টল না করে সোর্স থেকে শুধু Fcitx প্লাগইন বসাতে sudo cmake --install build/fcitx ব্যবহার করুন। ক্লাউডের কী রাখার জন্য Linux Secret Service প্রয়োজন।
 
 ## গোপনীয়তা ও ভয়েস
 

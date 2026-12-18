@@ -36,7 +36,7 @@ fn state(app: AppHandle) -> R<Value> {
     let startup = (!cfg!(feature = "flatpak")).then(|| app.autolaunch().is_enabled().unwrap_or(false));
     Ok(
         json!({"cfg":settings(&db),"words":words,"model":voice::model().is_file(),"cli":voice::cli().is_file(),
-        "startup":startup,"hasKey":voice::key().and_then(|k|k.get_password().map_err(err)).is_ok(),"mics":voice::devices()}),
+        "gnomeSetup":phonetic::gnome_setup_available(),"startup":startup,"hasKey":voice::key().and_then(|k|k.get_password().map_err(err)).is_ok(),"mics":voice::devices()}),
     )
 }
 // A native F12 switch is persisted outside this process. Hidden webviews can
@@ -238,6 +238,7 @@ fn main() {
             test_tray,
             test_finish,
             phonetic::input_available,
+            phonetic::setup_keyboard,
             state,
             configure,
             startup,

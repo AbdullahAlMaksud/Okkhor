@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Run after scripts/linux.sh with WHISPER_CLI supplied.
 set -euo pipefail
+umask 022
 cd "$(dirname "$0")/.."
 version=$(node -p "require('./desktop/tauri.conf.json').version")
 arch=$(dpkg --print-architecture)
@@ -17,11 +18,15 @@ install -Dm644 desktop/icons/icon.png "$pkg/usr/share/icons/hicolor/256x256/apps
 install -Dm644 native/linux/okkhor.desktop "$pkg/usr/share/applications/okkhor.desktop"
 desktop-file-validate "$pkg/usr/share/applications/okkhor.desktop"
 ln -s ../lib/okkhor/okkhor "$pkg/usr/bin/okkhor"
-DESTDIR="$pkg" cmake --install build/fcitx
-module=$(find "$pkg/usr/lib" -name okkhor.so -print -quit)
-test -s "$module"
-ldd -r "$module" > "$work/plugin-check"
-if grep -E 'not found|undefined symbol' "$work/plugin-check"; then exit 1; fi
+ibus="$pkg/usr/libexec/ibus-engine-okkhor"
+install -Dm755 build/fcitx/ibus-engine-okkhor "$ibus"
+mkdir -p "$pkg/usr/share/ibus/component"
+sed "s/@VERSION@/$version/g" native/linux/ibus-okkhor.xml.in > "$pkg/usr/share/ibus/component/okkhor.xml"
+extension="$pkg/usr/share/gnome-shell/extensions/suggestions@okkhor.org"
+install -d "$extension"
+install -m644 native/linux/gnome/{extension.js,metadata.json,candidates.css} "$extension/"
+ldd -r "$ibus" > "$work/ibus-check"
+if grep -E 'not found|undefined symbol' "$work/ibus-check"; then exit 1; fi
 "$bin/whisper/whisper-cli" --help > /dev/null
 cp -a "$bin/." "$portable/"
 cp desktop/icons/icon.png "$portable/"
@@ -45,7 +50,7 @@ Package: okkhor
 Architecture: amd64
 Description: Okkhor Bengali keyboard
 EOF
-deps=$(cd "$work" && dpkg-shlibdeps -O -e"$bin/okkhor" -e"$bin/whisper/whisper-cli" -e"$module")
+deps=$(cd "$work" && dpkg-shlibdeps -O -e"$bin/okkhor" -e"$bin/whisper/whisper-cli" -e"$ibus")
 deps=${deps#shlibs:Depends=}
 test -n "$deps"
 cat > "$pkg/DEBIAN/control" <<EOF
@@ -56,18 +61,20 @@ Section: utils
 Priority: optional
 Maintainer: AbdullahAlMaksud <AbdullahAlMaksud@users.noreply.github.com>
 Homepage: https://abdullahalmaksud.github.io/okkhor/
-Depends: fcitx5, libayatana-appindicator3-1, $deps
+Depends: ibus, libayatana-appindicator3-1, $deps
 Recommends: fonts-noto-core
-Conflicts: fcitx5-okkhor
-Replaces: fcitx5-okkhor
 Description: Bengali phonetic keyboard and voice typing
- Okkhor desktop editor, Fcitx 5 integration and Whisper CPU runtime.
+ Okkhor desktop editor, IBus keyboard and Whisper CPU runtime.
  Download the optional offline model in the voice settings.
 EOF
 # A Flatpak or portable user needs only the host input method, not a second desktop.
 addon="$work/addon"
 mkdir -p "$addon/DEBIAN"
 DESTDIR="$addon" cmake --install build/fcitx
+module=$(find "$addon/usr/lib" -name okkhor.so -print -quit)
+test -s "$module"
+ldd -r "$module" > "$work/plugin-check"
+if grep -E 'not found|undefined symbol' "$work/plugin-check"; then exit 1; fi
 install -Dm644 "$pkg/usr/share/doc/okkhor/copyright" "$addon/usr/share/doc/fcitx5-okkhor/copyright"
 plugin_deps=$(cd "$work" && dpkg-shlibdeps -O -e"$module")
 plugin_deps=${plugin_deps#shlibs:Depends=}
@@ -82,15 +89,16 @@ Maintainer: AbdullahAlMaksud <AbdullahAlMaksud@users.noreply.github.com>
 Homepage: https://abdullahalmaksud.github.io/okkhor/
 Depends: fcitx5, $plugin_deps
 Recommends: fonts-noto-core
-Conflicts: okkhor
+Breaks: okkhor (<< 0.2.0)
+Replaces: okkhor (<< 0.2.0)
 Description: Okkhor Bengali phonetic input method and themes for Fcitx 5
  Host keyboard integration for use with the Flatpak or portable desktop.
 EOF
 plugin_deb="$out/fcitx5-okkhor_amd64.deb"
 dpkg-deb --root-owner-group --build "$addon" "$plugin_deb"
 dpkg-deb -x "$plugin_deb" "$work/check-addon"
-cmp "$module" "$work/check-addon/${module#"$pkg/"}"
-test -s "$work/check-addon/usr/share/fcitx5/themes/okkhor/theme.conf"
+cmp "$module" "$work/check-addon/${module#"$addon/"}"
+test -s "$work/check-addon/usr/share/fcitx5/themes/okkhor-ink/theme.conf"
 test ! -e "$work/check-addon/usr/bin/okkhor"
 
 deb="$out/okkhor_${version}-1_${arch}.deb"
@@ -102,6 +110,8 @@ cmp "$bin/okkhor" "$work/debian/okkhor/okkhor"
 dpkg-deb --info "$deb"
 dpkg-deb -x "$deb" "$work/check"
 test -x "$work/check/usr/bin/okkhor"
-test -f "$work/check/usr/share/fcitx5/inputmethod/okkhor.conf"
+test -s "$work/check/usr/share/ibus/component/okkhor.xml"
+test -x "$work/check/usr/libexec/ibus-engine-okkhor"
+test ! -e "$work/check/usr/share/fcitx5"
 cmp "$bin/okkhor" "$work/check/usr/bin/okkhor"
 sha256sum "$deb" "$tarball" "$plugin_deb"

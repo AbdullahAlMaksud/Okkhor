@@ -1,0 +1,7 @@
+{
+  "uuid": "suggestions@okkhor.org",
+  "name": "Okkhor Suggestions",
+  "description": "Show white dictionary suggestions on a black rounded panel while Okkhor Phonetic is active.",
+  "shell-version": ["46", "47", "48", "49", "50"],
+  "url": "https://github.com/AbdullahAlMaksud/okkhor"
+}

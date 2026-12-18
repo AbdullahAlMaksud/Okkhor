@@ -1,5 +1,12 @@
 # Okkhor release notes
 
+## 0.2.0
+
+- Install the desktop and IBus keyboard together on Ubuntu GNOME. Add Okkhor Phonetic from Settings and switch with Super + Space.
+- Show white suggestions on a rounded black panel with the selected spelling in black on white. The scratchpad uses this style on Linux. GNOME users can enable Okkhor Suggestions and Fcitx users can select Okkhor Ink.
+- The full DEB now uses IBus. To continue with Fcitx 5, install the separate keyboard plug-in. See the [Linux installation and update guide](https://abdullahalmaksud.github.io/okkhor/#linux).
+- Test both packaged input methods in GNOME Text Editor before publishing.
+
 ## 0.1.8
 
 - Check the signed installer and update repository against the current GitHub Pages address before deployment. Local desktop and plug-in builds now report 0.1.8.

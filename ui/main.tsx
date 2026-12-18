@@ -58,6 +58,7 @@ type Info = {
   model: boolean;
   cli: boolean;
   startup: boolean | null;
+  gnomeSetup: boolean;
   hasKey: boolean;
   mics: string[];
 };
@@ -76,6 +77,7 @@ const shortcuts: Record<number, string> = {
   854: "Ctrl + Alt + V",
   844: "Ctrl + Alt + L",
 };
+const linux = navigator.userAgent.includes("Linux");
 const mini = location.hash === "#bar";
 if (mini) document.documentElement.classList.add("floating-window");
 const bn = (n: number) => n.toLocaleString("bn-BD");
@@ -536,7 +538,7 @@ function App() {
       .catch(notice);
   };
   return (
-    <div className="shell">
+    <div className={linux ? "shell linux" : "shell"}>
       <aside>
         <div className="brand">
           <img className="app-logo" src={logo} alt="" draggable={false} />
@@ -896,6 +898,20 @@ function App() {
         {page === 3 && (
           <section>
             <Row title="থিম">{themeSwitch()}</Row>
+            {info.gnomeSetup && (
+              <>
+                <Row title="Okkhor Phonetic" desc="আগের কীবোর্ড রেখে Ubuntu-তে অক্ষর যোগ করুন। Super + Space দিয়ে ভাষা বদলান।">
+                  <button className="primary" onClick={() => invoke<string>("setup_keyboard", { theme: false }).then(notice).catch(notice)}>
+                    কীবোর্ড যোগ করুন
+                  </button>
+                </Row>
+                <Row title="কালো সাজেশন প্যানেল" desc="অক্ষরে কালো প্যানেল ও সাদা বাটনের জন্য Okkhor Suggestions এক্সটেনশন চালু করুন।">
+                  <button className="primary" onClick={() => invoke<string>("setup_keyboard", { theme: true }).then(notice).catch(notice)}>
+                    চালু করুন
+                  </button>
+                </Row>
+              </>
+            )}
             {external !== null && (
               <Row
                 title="অন্য অ্যাপে ফোনেটিক"

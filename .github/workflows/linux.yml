@@ -37,7 +37,7 @@ jobs:
       - name: Install desktop and packaging dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake libfcitx5core-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev libdbus-1-dev libssl-dev dpkg-dev desktop-file-utils xvfb xauth xdotool x11-utils dbus-x11 flatpak xdg-desktop-portal-gtk xclip fcitx5 fcitx5-frontend-gtk4 gnome-text-editor libglib2.0-bin
+          sudo apt-get install -y cmake libibus-1.0-dev ibus ibus-gtk4 libfcitx5core-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev libdbus-1-dev libssl-dev dpkg-dev desktop-file-utils xvfb xauth xdotool x11-utils dbus-x11 flatpak xdg-desktop-portal-gtk xclip fcitx5 fcitx5-frontend-gtk4 gnome-text-editor libglib2.0-bin
       - name: Cache Rust builds
         uses: actions/cache@v6
         with:
@@ -74,8 +74,8 @@ jobs:
           mkdir -p build/unpacked
           tar -xzf build/linux/Okkhor-Linux-x86_64-portable.tar.gz -C build/unpacked
           xvfb-run -a dbus-run-session -- python3 scripts/check-linux-toolbar.py build/unpacked/okkhor/okkhor
-      - name: Exercise the packaged Fcitx keyboard in GNOME Text Editor
-        run: python3 scripts/check-linux-input.py --fcitx build/linux/okkhor_*_amd64.deb
+      - name: Exercise the packaged IBus keyboard in GNOME Text Editor
+        run: python3 scripts/check-linux-input.py --ibus build/linux/okkhor_*_amd64.deb
       - name: Test the standalone Fcitx add-on and its suggestion panel
         run: python3 scripts/check-linux-input.py --fcitx build/linux/fcitx5-okkhor_amd64.deb
       - name: Build and install the Flatpak bundle
@@ -195,13 +195,15 @@ jobs:
           cat > notes.md <<'NOTES'
           **অক্ষর ডাউনলোড** · [বাংলা নির্দেশিকা](https://github.com/AbdullahAlMaksud/okkhor/blob/main/Okkhor-BN.md) · [Change log](https://github.com/AbdullahAlMaksud/okkhor/blob/main/CHANGELOG.md)
 
-          - **Ubuntu 24.04 x64** — Run `sudo apt install ./okkhor_amd64.deb` for the app and Fcitx 5 input method.
-          - **Linux keyboard for Flatpak / portable** — Install only `fcitx5-okkhor_amd64.deb` alongside the app. The full DEB already includes this plug-in. [Set up US + Okkhor and the suggestion theme](https://abdullahalmaksud.github.io/okkhor/#linux).
-          - **Flatpak x64** — [Install with signed updates](https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref) or verify the standalone bundle and install it with `flatpak install --user --bundle ./Okkhor-Linux-x86_64.flatpak`. System-wide typing requires the host Fcitx add-on.
+          - **Ubuntu 24.04 x64** — Open `okkhor_amd64.deb` to install the app and IBus keyboard. Sign back in, then open Okkhor → সেটিংস → কীবোর্ড যোগ করুন. Use Super + Space.
+          - **Fcitx 5 users** — Install `fcitx5-okkhor_amd64.deb` and select the Okkhor Ink theme. Ubuntu GNOME users only need the full DEB. [Set up US + Okkhor and the suggestion theme](https://abdullahalmaksud.github.io/okkhor/#linux).
+          - **Flatpak x64** — [Install with signed updates](https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref) or verify the standalone bundle and install it with `flatpak install --user --bundle ./Okkhor-Linux-x86_64.flatpak`. System-wide typing needs a host input method.
           - **Linux portable** — Extract the tarball and run `./okkhor/okkhor`.
           - **Windows x64** — Extract the entire unsigned ZIP and run `Okkhor.exe` with WebView2 installed.
 
-          Check downloads against `SHA256SUMS.txt`. Offline voice models download separately.
+          [Linux installation and updates · বাংলা ও English](https://abdullahalmaksud.github.io/okkhor/#linux)
+
+          For a manual DEB update, verify the new download against `SHA256SUMS.txt`, run `sudo apt install ./okkhor_amd64.deb` from its folder and sign back in. For a signed user Flatpak, run `flatpak update --user org.okkhor.keyboard`. Update the Fcitx plug-in separately. Offline voice models download separately.
           NOTES
           gh release create "$tag" --target "$GITHUB_SHA" --latest --title "Okkhor $VERSION · অক্ষর" \
             --generate-notes --notes-file notes.md okkhor_amd64.deb fcitx5-okkhor_amd64.deb Okkhor-Linux-x86_64-portable.tar.gz \

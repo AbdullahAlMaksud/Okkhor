@@ -12,4 +12,4 @@ cp "$out/okkhor-desktop" build/linux/okkhor
 if [[ -n "${WHISPER_CLI:-}" ]]; then
   install -m755 "$WHISPER_CLI" build/linux/whisper/whisper-cli
 fi
-echo "Install the Fcitx add-on with sudo cmake --install build/fcitx"
+echo "Package the Ubuntu IBus desktop and optional Fcitx add-on with scripts/package-linux.sh"

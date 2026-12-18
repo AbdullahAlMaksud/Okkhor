@@ -426,9 +426,13 @@ details p {
   margin: 36px 0 16px;
   color: var(--green);
 }
-#linux .verify {
-  margin-top: 24px;
-  max-width: 80ch;
+#linux > .more {
+  display: inline-block;
+  margin: 0 20px 8px 0;
+}
+#linux h4 {
+  margin: 26px 0 8px;
+  font-size: 20px;
 }
 #linux pre {
   position: relative;
@@ -449,15 +453,6 @@ details p {
 }
 #linux pre button:hover {
   background: var(--green);
-}
-#linux .addon {
-  background: #f1f7f4;
-  padding: 18px;
-  border-radius: 14px;
-  margin: 18px 0;
-}
-#linux .addon pre {
-  margin-bottom: 0;
 }
 #linux ol {
   max-width: 78ch;

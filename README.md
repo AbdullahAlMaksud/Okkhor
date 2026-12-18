@@ -41,69 +41,134 @@ Search 119 examples in **ফোনেটিক কী-ম্যাপ** or [look
 
 ## Linux
 
-[বাংলায় ধাপে ধাপে ইনস্টলেশন](Okkhor-BN.md#linux) · [Interactive installation guide](https://abdullahalmaksud.github.io/okkhor/#linux)
+[বাংলা নির্দেশিকা](Okkhor-BN.md#linux) · [Install and update on Linux](https://abdullahalmaksud.github.io/okkhor/#linux)
 
-The DEBs target **Ubuntu 24.04 amd64**. Check with `dpkg --print-architecture`. Choose **one** desktop below. For a DEB or archive, download it and [SHA256SUMS.txt](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt) from the same release. Open a terminal in that folder and run `sha256sum -c SHA256SUMS.txt --ignore-missing`. Check for **OK** next to each file you intend to use. Stop on any mismatch.
+For Ubuntu GNOME, choose the DEB to type in other apps. Choose Flatpak for the scratchpad with signed updates. Both support 64-bit Intel and AMD PCs.
 
-### 1. Choose your desktop
+![Okkhor Ink · হবে / hobe](docs/assets/linux-suggestions.png)
 
-**Ubuntu desktop + keyboard.** Download [okkhor_amd64.deb](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor_amd64.deb). This includes the editor, toolbar, voice runtime, Fcitx 5 keyboard and themes. Continue to step 2 after installing.
+### Ubuntu GNOME · Manual installation
+
+[okkhor_amd64.deb ↓](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor_amd64.deb)
+
+[SHA256SUMS.txt ↓](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt)
+
+1. Download both files from the same release into a new folder. The DEB is built on Ubuntu 24.04 for amd64. Right-click inside the folder and choose **Open in Terminal**.
+1. Check the download with the first command below. Continue only if you see **okkhor_amd64.deb: OK**. Open the DEB in App Center and click **Install**, or use the second command.
 
 ```sh
-sudo apt update
-sudo apt install ./okkhor_amd64.deb
-okkhor
+sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
-**Flatpak with signed updates (x86-64).** On Ubuntu, install Flatpak first. On other distributions use [your distribution's setup](https://flathub.org/en/setup). Okkhor comes from its own signed repository. Flathub provides the GNOME runtime. Accept the runtime installation if prompted.
+```sh
+sudo apt install ./okkhor_amd64.deb
+```
+
+#### Start typing in other apps
+
+1. Save your work, **sign out and sign back in**. Open **Okkhor → সেটিংস → কীবোর্ড যোগ করুন**. This adds Okkhor Phonetic to IBus and keeps your existing keyboard order.
+1. For the black popup, choose **কালো সাজেশন প্যানেল → চালু করুন**. The optional Okkhor Suggestions extension applies to Okkhor on GNOME 46–50. Typing also works with the standard panel.
+1. In Text Editor, press **Super + Space** to select Okkhor Phonetic. Type `hobe` to see **হবে**. Use ↑ or ↓ and Enter to choose a spelling. Press Super + Space again to switch back.
+
+### Manual update · Ubuntu DEB
+
+Save your text and quit Okkhor from the tray. Download the latest DEB and checksum into a new folder. Repeat the verification and apt install steps above, then sign out and back in. No uninstall is needed. A local DEB does not add an APT update repository.
+
+Check the installed version with this command. If you used Fcitx 5 with 0.1.x, read the migration instructions below before updating.
+
+```sh
+dpkg-query -W okkhor
+```
+
+### Flatpak · First installation
+
+For the scratchpad and voice typing, install from Okkhor’s signed repository. Flathub supplies the GNOME runtime. On Ubuntu, run this once if Flatpak is missing. On other distributions install Flatpak with your package manager.
 
 ```sh
 sudo apt update
 sudo apt install flatpak
+```
+
+Open the installer below in a Flatpak-capable software center, or run the following commands. Confirm the app and runtime when prompted.
+
+[okkhor.flatpakref ↓](https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref)
+
+```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak install --user --from https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref
+```
+
+Launch Okkhor and type `ami` in বাংলা mode. Flatpak leaves the system keyboard unchanged. For typing across apps on Ubuntu, use the DEB above or the separate Fcitx add-on below.
+
+```sh
 flatpak run org.okkhor.keyboard
 ```
 
-**Already installed from the old site?** Check `flatpak remotes --user --columns=name,url`. If the Okkhor remote is named `okkhor` and its address still uses an uppercase O, change its URL once. This preserves the signing key.
+### Flatpak · Update
+
+Save your text, quit from the tray and run this command. Reopen the app when it finishes. Update any separately installed keyboard DEB manually.
 
 ```sh
-flatpak remote-modify --user --url=https://abdullahalmaksud.github.io/okkhor/flatpak/ okkhor
 flatpak update --user org.okkhor.keyboard
 ```
 
-**Portable desktop.** Extract the [archive](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Linux-x86_64-portable.tar.gz) and keep its files together. The host needs compatible GTK 3, WebKitGTK 4.1, Ayatana AppIndicator, ALSA and D-Bus libraries.
+Check the version and origin. If you used a standalone .flatpak bundle, switch once to the signed source by adding `--reinstall` after `flatpak install` in the installation step.
 
 ```sh
-tar -xzf Okkhor-Linux-x86_64-portable.tar.gz
-./okkhor/okkhor
+flatpak info --user org.okkhor.keyboard
 ```
 
-The scratchpad works immediately. Download the optional offline voice model in Voice Typing. For a standalone Flatpak bundle or a build from source, see [CONTRIBUTING.md](CONTRIBUTING.md#flatpak-build-and-installation).
+### Missing input source or switching from Fcitx 5?
 
-### 2. Type in other apps on Ubuntu
+After installing the full DEB, sign back in. In Ubuntu Settings → Keyboard → Input Sources → Add, look under Bangla for **Okkhor Phonetic**. Keep English (US) first if you want it as the default. For the theme, check Extensions → Okkhor Suggestions.
 
-For **Flatpak or portable only**, download and verify [fcitx5-okkhor_amd64.deb](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/fcitx5-okkhor_amd64.deb) and run `sudo apt install ./fcitx5-okkhor_amd64.deb`. Skip this command for the full DEB. The two DEBs provide the same files and conflict with each other.
+If you previously chose Fcitx via im-config and want Ubuntu’s IBus, run `im-config -n ibus` and sign out and back in. APT may offer to remove the old 0.1.x fcitx5-okkhor plug-in during DEB installation. Review the proposed changes.
 
-Install the configuration tool and input modules. `im-config` changes your user's input framework for the next login. Note your current choice with `im-config -m` first.
+To keep Fcitx, use the separate plug-in below. Since 0.2.0 the full DEB provides IBus. If you are upgrading the old full DEB and keeping Fcitx, update the full DEB first, then install the new plug-in before signing out.
+
+### Fcitx 5 · Optional keyboard and theme
+
+[fcitx5-okkhor_amd64.deb ↓](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/fcitx5-okkhor_amd64.deb)
+
+On Ubuntu amd64, download and verify the plug-in with the matching SHA256SUMS.txt as above. Look for **fcitx5-okkhor_amd64.deb: OK**. Run the same install command with each new verified file to update.
+
+```sh
+sudo apt install ./fcitx5-okkhor_amd64.deb
+```
+
+Only if setting up Fcitx for the first time, note your old framework with `im-config -m`, then run these commands.
 
 ```sh
 sudo apt install im-config fcitx5-config-qt fcitx5-frontend-gtk3 fcitx5-frontend-gtk4 fonts-noto-core
 im-config -n fcitx5
 ```
 
-1. Save your work, **sign out and sign back in**. Run `fcitx5-configtool`.
-2. Keep **Keyboard – English (US)** first. Clear **Only Show Current Language**, search for **Okkhor Phonetic**, add it to the current group and click **Apply**.
-3. For rounded suggestions, in **Addons → Classic User Interface → Configure**, set **Theme** to **Okkhor** or **Okkhor Dark**. Apply. This optional setting affects all Fcitx input methods. Some desktops draw their own panel.
-4. In Text Editor, type English, then press **Ctrl + Space** to activate Okkhor. Type `ami banglay gan gai.` → **আমি বাংলায় গান গাই।** Try `hobe`, then ↑ / ↓ and Enter, or click a suggestion. Ctrl + Space returns to US. F12 switches language inside Okkhor.
+Sign out and back in. Run `fcitx5-configtool`. Keep Keyboard – English (US) first. Clear Only Show Current Language, add Okkhor Phonetic and click Apply. Try **Ctrl + Space** in Text Editor.
 
-![Okkhor suggestions in GNOME Text Editor](docs/assets/linux-suggestions.png)
+In Addons → Classic User Interface → Configure, set Theme and Dark Theme to **Okkhor Ink**. This affects all Fcitx keyboards using the classic panel. Some apps draw their own popup.
 
-### 3. Troubleshooting, updates and removal
+### Portable · Run and update from a folder
 
-- Missing keyboard? Check `fcitx5-remote -n` while a text field is focused. If it stays on US, check **Global Options → Trigger Input Method** for a different shortcut. If only one app fails, restart it after logging in and compare with Text Editor. See [Fcitx setup](https://fcitx-im.org/wiki/Setup_Fcitx_5) for Wayland and toolkit differences.
-- Update the signed app with `flatpak update --user org.okkhor.keyboard`. For either DEB, download the newer file, verify it and repeat its apt install command. **Flatpak does not update the host plug-in.** Sign out and back in to load the new module.
-- Save scratchpad text and quit from the tray. Switch to US, remove Okkhor in Fcitx Configuration and restore your previous theme. Use only the relevant commands: `sudo apt remove okkhor` for the full DEB, `sudo apt remove fcitx5-okkhor` for the separate add-on, or `flatpak uninstall --user org.okkhor.keyboard` for the app. For portable, remove the extracted folder. Restore your previous framework with `im-config` if desired, then log in again. Shared preferences and downloaded models normally remain in `~/.local/share/Okkhor`.
+[Okkhor-Linux-x86_64-portable.tar.gz ↓](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Linux-x86_64-portable.tar.gz)
+
+Verify the archive as above. Extract it into an empty folder and keep the files together. To update, quit and extract the new archive in a fresh folder. Requires compatible GTK 3, WebKitGTK 4.1, Ayatana AppIndicator, ALSA and D-Bus libraries.
+
+```sh
+tar -xzf Okkhor-Linux-x86_64-portable.tar.gz
+./okkhor/okkhor
+```
+
+### Fix an old Flatpak address
+
+Run `flatpak remotes --user --columns=name,url`. Only if the remote named okkhor has /Okkhor/ with a capital O, correct the address once and retry the update.
+
+```sh
+flatpak remote-modify --user --url=https://abdullahalmaksud.github.io/okkhor/flatpak/ okkhor
+```
+
+### Remove Okkhor
+
+Save your text and quit from the tray. Select US, remove Okkhor from Input Sources or Fcitx and restore your theme. Use `sudo apt remove okkhor` for the DEB, `sudo apt remove fcitx5-okkhor` for the plug-in or `flatpak uninstall --user org.okkhor.keyboard` for Flatpak. For portable, remove its folder. Shared settings and models usually remain in ~/.local/share/Okkhor.
 
 ## Speech and privacy
 

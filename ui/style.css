@@ -806,3 +806,24 @@ nav button {
     max-width: 190px;
   }
 }
+
+/* Keep the word count quiet until a spelling is available. */
+.linux .suggestions:has(button) {
+  background: #101012;
+  border: 1px solid #303034;
+  border-radius: 15px;
+  padding: 5px;
+  gap: 3px;
+  box-shadow: 0 4px 12px #0002;
+  scrollbar-color: #737378 #101012;
+}
+.linux .suggestions button {
+  border-radius: 10px;
+  color: #fff;
+}
+.linux .suggestions button:hover { background: #343438; }
+.linux .suggestions button.chosen,
+.linux .suggestions button.chosen:hover {
+  background: #fff;
+  color: #09090b;
+}

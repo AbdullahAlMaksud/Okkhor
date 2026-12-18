@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component>
+  <name>org.freedesktop.IBus.Okkhor</name>
+  <description>Okkhor Bengali keyboard</description>
+  <exec>/usr/libexec/ibus-engine-okkhor</exec>
+  <version>@VERSION@</version>
+  <author>Okkhor contributors</author>
+  <license>NOASSERTION</license>
+  <textdomain>okkhor</textdomain>
+  <homepage>https://abdullahalmaksud.github.io/okkhor/</homepage>
+  <engines>
+    <engine>
+      <name>okkhor</name>
+      <longname>Okkhor Phonetic</longname>
+      <language>bn</language>
+      <author>Okkhor contributors</author>
+      <license>NOASSERTION</license>
+      <symbol>অ</symbol>
+      <layout>us</layout>
+      <icon>/usr/share/icons/hicolor/256x256/apps/okkhor.png</icon>
+      <description>Bengali phonetic typing with dictionary suggestions</description>
+      <rank>0</rank>
+    </engine>
+  </engines>
+</component>
