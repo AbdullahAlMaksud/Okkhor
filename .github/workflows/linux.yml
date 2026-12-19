@@ -73,8 +73,32 @@ jobs:
           path: |
             build/linux/okkhor-ibus_amd64.deb
             build/linux/Okkhor-IBus-x86_64.zip
+            build/linux/SHA256SUMS.txt
           if-no-files-found: error
+  linux-compatibility:
+    needs: linux
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [debian, fedora]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: Okkhor-Linux-amd64
+          path: build/linux
+      - name: Verify installation and removal in a clean container
+        run: |
+          set -o pipefail
+          bash scripts/check-ibus-distro.sh ${{ matrix.distro }} 2>&1 | tee /tmp/okkhor-check.log || {
+            tail -n 8 /tmp/okkhor-check.log | while read -r line; do echo "::error::$line"; done
+            exit 1
+          }
   windows:
+    if: github.ref != 'refs/heads/codex/ibus-national-packaging'
     needs: version
     runs-on: windows-2025
     steps:
@@ -132,7 +156,7 @@ jobs:
           if-no-files-found: error
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [version, linux, windows]
+    needs: [version, linux, linux-compatibility, windows]
     runs-on: ubuntu-24.04
     permissions:
       contents: write

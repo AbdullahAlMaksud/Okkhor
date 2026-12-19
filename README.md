@@ -4,7 +4,7 @@ Type **ami** with Phonetic or **gfmd** with Bangladesh National to write **আ�
 
 [বাংলা নির্দেশিকা](Okkhor-BN.md) · [Linux](#linux) · [Windows](#windows-x64) · [Releases](https://github.com/AbdullahAlMaksud/okkhor/releases) · [Build from source](CONTRIBUTING.md)
 
-This guide describes the two-layout build. Until the four files below appear in Releases, use [test artifacts from a successful run](https://github.com/AbdullahAlMaksud/okkhor/actions/workflows/linux.yml?query=branch%3Acodex%2Fibus-national-packaging) or follow the [v0.2.0 guide](https://github.com/AbdullahAlMaksud/okkhor/blob/v0.2.0/README.md) for the old packages. GitHub wraps test artifacts in a ZIP. Extract that outer ZIP first. The release commands below require the published files and checksum list.
+This guide describes the two-layout build. Until the four files below appear in Releases, use [test artifacts from a successful run](https://github.com/AbdullahAlMaksud/okkhor/actions/workflows/linux.yml?query=branch%3Acodex%2Fibus-national-packaging) or follow the [v0.2.0 guide](https://github.com/AbdullahAlMaksud/okkhor/blob/v0.2.0/README.md) for the old packages. GitHub wraps test artifacts in a ZIP. Extract that outer ZIP first. The Linux artifact includes both packages and the checksum list. The GitHub CLI download command below applies after publication.
 
 | Platform | Choose one file | Update |
 | --- | --- | --- |

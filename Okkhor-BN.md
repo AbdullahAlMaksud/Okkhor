@@ -4,7 +4,7 @@
 
 [রিলিজ](https://github.com/AbdullahAlMaksud/okkhor/releases) · [সোর্স থেকে বিল্ড](CONTRIBUTING.md) · [English](README.md)
 
-এই গাইড দুই লেআউটের সংস্করণের জন্য। নতুন চারটি ফাইল রিলিজে আসার আগে [সফল টেস্ট বিল্ডের Artifacts](https://github.com/AbdullahAlMaksud/okkhor/actions/workflows/linux.yml?query=branch%3Acodex%2Fibus-national-packaging) থেকে প্যাকেজ পাওয়া যাবে। GitHub-এর বাইরের ZIP আগে খুলুন। নিচের ডাউনলোড ও হ্যাশ যাচাইয়ের কমান্ড প্রকাশিত রিলিজের জন্য। পুরোনো প্যাকেজের জন্য [v0.2.0-এর নির্দেশিকা](https://github.com/AbdullahAlMaksud/okkhor/blob/v0.2.0/Okkhor-BN.md) দেখুন।
+এই গাইড দুই লেআউটের সংস্করণের জন্য। নতুন চারটি ফাইল রিলিজে আসার আগে [সফল টেস্ট বিল্ডের Artifacts](https://github.com/AbdullahAlMaksud/okkhor/actions/workflows/linux.yml?query=branch%3Acodex%2Fibus-national-packaging) থেকে প্যাকেজ পাওয়া যাবে। GitHub-এর বাইরের ZIP আগে খুলুন। Linux আর্টিফ্যাক্টে DEB, ZIP ও হ্যাশের ফাইল একসঙ্গে আছে। GitHub CLI দিয়ে ডাউনলোডের কমান্ডটি রিলিজ প্রকাশের পরে ব্যবহার করুন। পুরোনো প্যাকেজের জন্য [v0.2.0-এর নির্দেশিকা](https://github.com/AbdullahAlMaksud/okkhor/blob/v0.2.0/Okkhor-BN.md) দেখুন।
 
 ## Linux
 
