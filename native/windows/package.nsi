@@ -2,6 +2,11 @@ Unicode true
 RequestExecutionLevel user
 CRCCheck force
 SetCompressor /SOLID lzma
+!ifdef Portable
+  ; The portable stub waits for the tray app for the entire session.
+  ; Limit its LZMA dictionary to 1 MiB while it holds the extracted files.
+  SetCompressorDictSize 1
+!endif
 ManifestDPIAware true
 Name "Okkhor"
 BrandingText "Okkhor ${VERSION}  |  Windows x64"
@@ -64,8 +69,11 @@ Section
   !insertmacro Payload CopyFile
   ${GetParameters} $R0
   StrCpy $1 "--portable"
-  StrCmp $R0 "/CHECK" 0 +2
-  StrCpy $1 "--check-package"
+  ${If} $R0 == "/CHECK"
+    StrCpy $1 "--check-package"
+  ${ElseIf} $R0 == "/TRAY"
+    StrCpy $1 "--portable --hidden"
+  ${EndIf}
   StrCpy $0 1
   ExecWait '"$INSTDIR\Okkhor.exe" $1' $0
   SetErrorLevel $0

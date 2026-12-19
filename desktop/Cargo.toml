@@ -1,6 +1,6 @@
 [package]
 name = "okkhor-desktop"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2021"
 
 [features]
@@ -11,6 +11,7 @@ flatpak = ["tauri/linux-ksni"]
 tauri-build = "2"
 
 [dependencies]
+rusqlite = "0.37"
 okkhor-engine = { path="../engine" }
 tauri = { version="2", features=["tray-icon","image-png"] }
 tauri-plugin-single-instance = "2"
@@ -24,6 +25,8 @@ sha2 = "0.10"
 tempfile = "3"
 interprocess = "2.2"
 [target.'cfg(windows)'.dependencies]
+image = {version = "0.25", default-features = false, features = ["png"]}
+windows-sys = {version = "0.61", features = ["Win32_Graphics_Gdi", "Win32_UI_HiDpi", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"]}
 keyring = { version="3", features=["windows-native"] }
 [target.'cfg(target_os="linux")'.dependencies]
 gtk = "0.19"

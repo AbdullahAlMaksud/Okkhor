@@ -116,8 +116,9 @@ function Row({
 }
 
 function App() {
+  const [loadFailed, setLoadFailed] = useState(false);
   const [info, setInfo] = useState<Info>(),
-    [page, pageTo] = useState(0),
+    [page, pageTo] = useState("__OKKHOR_SETTINGS__" in window ? 3 : 0),
     [message, setMessage] = useState(""),
     [progress, setProgress] = useState(-1);
   const [status, setStatus] = useState("idle"),
@@ -150,17 +151,39 @@ function App() {
     clearTimeout(toast.current);
     toast.current = window.setTimeout(() => setMessage(""), 4200);
   };
-  const refresh = () => invoke<Info>("state").then(setInfo).catch(notice);
+  const currentText = useRef("");
+  currentText.current = text;
+  const refreshId = useRef(0);
+  const refresh = (section = page) => {
+    const id = ++refreshId.current;
+    return invoke<Info>("state", { page: section }).then((next) => {
+      if (id === refreshId.current) {
+        setInfo(next);
+        setLoadFailed(false);
+      }
+    }).catch((e) => {
+      if (id === refreshId.current) {
+        setLoadFailed(true);
+        notice(e);
+      }
+    });
+  };
   const sync = (cfg: Config) => setInfo((x) => (x ? { ...x, cfg } : x));
   const edit = (patch: Partial<Config>) =>
     invoke("configure", { cfg: { ...info!.cfg, ...patch } }).catch(notice);
+  const ready = !!info;
+  useEffect(() => {
+    if (!mini && !linux && ready) void invoke("startup_ready");
+  }, [ready]);
   const recording = status === "recording",
     busy = status === "processing";
   useEffect(() => {
     activeChoice.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [selected, choices]);
   useEffect(() => {
-    refresh();
+    if (!mini && !linux) {
+      invoke<string>("editor_draft").then(write).catch(notice).finally(() => refresh());
+    } else refresh();
     const checkExternal = () =>
       invoke<boolean | null>("input_available")
         .then(setExternal)
@@ -168,6 +191,11 @@ function App() {
     checkExternal();
     const health = setInterval(checkExternal, 5000);
     const events = [
+      ...(!mini && !linux ? [listen<number>("save-draft", async ({payload}) => {
+        await sequence.current;
+        if (dictating.current) cancel();
+        await invoke("saved_draft", { ticket: payload, text: pad.current?.value ?? currentText.current }).catch(notice);
+      })] : []),
       listen<Config>("config", (e) => sync(e.payload)),
       listen<number>("progress", (e) => setProgress(e.payload)),
       listen<string>("voice-status", ({ payload: v }) => {
@@ -183,7 +211,7 @@ function App() {
         if (!mini) {
           finish();
           pageTo(3);
-          refresh();
+          refresh(3);
         }
       }),
       listen("open-voice", () => {
@@ -266,7 +294,7 @@ function App() {
     const { raw, words, pos } = buffer.current,
       n = index ?? pos;
     if (words.length && info?.cfg.learning && n > 0)
-      invoke("dictionary", { raw, word: words[n] }).then(refresh).catch(notice);
+      invoke("dictionary", { raw, word: words[n] }).then(() => refresh()).catch(notice);
     if (raw && n !== pos) paint(words[n] ?? raw);
     clearDraft();
     insert(suffix);
@@ -442,7 +470,10 @@ function App() {
       commit(k === "." ? "।" : k);
     });
   }
-  if (!info) return <div className="loading">{message || "অক্ষর খুলছে…"}</div>;
+  if (!info) return <div className="loading">
+    {message || (loadFailed ? "অক্ষর খুলতে সমস্যা হয়েছে" : "অক্ষর খুলছে…")}
+    {loadFailed && <button onClick={() => refresh()}>আবার চেষ্টা করুন</button>}
+  </div>;
   const c = info.cfg,
     Mode = c.cloud ? Cloud : HardDrive;
   const voiceText = recording
@@ -453,8 +484,7 @@ function App() {
   if (mini) {
     const local = external === false || !c.system_phonetic;
     const openPage = (event: string) =>
-      invoke("show")
-        .then(() => getCurrentWindow().emit(event))
+      invoke("open_page", { settings: event === "open-settings" })
         .catch(notice);
     return (
       <div className="floating">
@@ -577,7 +607,7 @@ function App() {
                 if (i !== 0 && dictating.current) cancel();
                 commit();
                 pageTo(i);
-                refresh();
+                refresh(i);
               }}
             >
               <Icon />
@@ -586,7 +616,7 @@ function App() {
           ))}
         </nav>
         <div className="bottom">
-          <button className="device" onClick={() => pageTo(1)}>
+          <button className="device" onClick={() => { pageTo(1); refresh(1); }}>
             <Mode />
             <div>
               {c.cloud ? "Groq Cloud" : "অফলাইন মোড"}
@@ -806,7 +836,7 @@ function App() {
                       <button
                         onClick={() =>
                           invoke("credential", { value: "" })
-                            .then(refresh)
+                            .then(() => refresh())
                             .catch(notice)
                         }
                       >
@@ -836,7 +866,7 @@ function App() {
                         onClick={() => {
                           setProgress(0);
                           invoke("download")
-                            .then(refresh)
+                            .then(() => refresh())
                             .catch(notice)
                             .finally(() => setProgress(-1));
                         }}
@@ -919,7 +949,7 @@ function App() {
                       title="মুছুন"
                       onClick={() =>
                         invoke("dictionary", { raw: r, word: "" })
-                          .then(refresh)
+                          .then(() => refresh())
                           .catch(notice)
                       }
                     >
@@ -1005,7 +1035,7 @@ function App() {
                   on={info.startup}
                   change={() =>
                     invoke("startup", { enabled: !info.startup })
-                      .then(refresh)
+                      .then(() => refresh())
                       .catch(notice)
                   }
                 />

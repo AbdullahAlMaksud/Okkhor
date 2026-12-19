@@ -61,6 +61,9 @@ fn capture(mic: &str) -> R<(cpal::Stream, Arc<Mutex<Vec<f32>>>, u32)> {
     let config = fmt.config();
     let rate = config.sample_rate.0;
     let channels = config.channels as usize;
+    if channels == 0 || rate == 0 {
+        return Err("মাইক্রোফোনের স্যাম্পল রেট বা চ্যানেল সঠিক নয়".into());
+    }
     let data = Arc::new(Mutex::new(Vec::new()));
     let output = data.clone();
     macro_rules! record {
@@ -68,7 +71,7 @@ fn capture(mic: &str) -> R<(cpal::Stream, Arc<Mutex<Vec<f32>>>, u32)> {
             device.build_input_stream(
                 &config,
                 move |samples: &[$t], _| {
-                    let mut dst = output.lock().unwrap();
+                    let Ok(mut dst) = output.lock() else { return };
                     if dst.len() < rate as usize * 60 {
                         dst.extend(samples.chunks_exact(channels).map(|frame| {
                             frame
@@ -120,7 +123,37 @@ fn encode(data: &[f32], rate: u32) -> R<Vec<u8>> {
     w.finalize().map_err(|e| e.to_string())?;
     Ok(buf.into_inner())
 }
-fn offline(wav: &[u8], gpu: bool, lang: &str) -> R<String> {
+// A stalled decoder can block while receiving the very first audio buffer.
+// Keep both pipes off the watchdog thread and reap only the child we started.
+fn decode(mut child: std::process::Child, wav: &[u8], timeout: Duration) -> R<Option<Vec<u8>>> {
+    thread::scope(|scope| {
+        let mut input = child.stdin.take().ok_or("অডিও পাঠানো যায়নি")?;
+        let output = child.stdout.take().ok_or("ফলাফল পড়া যায়নি")?;
+        let sent = scope.spawn(move || input.write_all(wav));
+        let read = scope.spawn(move || {
+            let mut bytes = Vec::new();
+            output.take(65537).read_to_end(&mut bytes).map(|_| bytes)
+        });
+        let start = Instant::now();
+        let status = loop {
+            match child.try_wait() {
+                Ok(Some(status)) => break status,
+                Ok(None) if start.elapsed() < timeout => thread::sleep(Duration::from_millis(50)),
+                _ => {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return Err("ভয়েস টাইপিংয়ের সময়সীমা পেরিয়েছে। আবার চেষ্টা করুন।".into());
+                }
+            }
+        };
+        let bytes = read.join().ok().and_then(Result::ok);
+        if !status.success() || !matches!(sent.join(), Ok(Ok(()))) {
+            return Ok(None);
+        }
+        Ok(bytes.filter(|b| b.len() <= 65536))
+    })
+}
+fn offline(wav: &[u8], gpu: bool, lang: &str, deadline: Instant) -> R<String> {
     let selected = if lang == "en" {
         folder().join("ggml-small.bin")
     } else {
@@ -144,7 +177,7 @@ fn offline(wav: &[u8], gpu: bool, lang: &str) -> R<String> {
         cmd.args(["--prompt", PROMPT]);
     }
     // Pipe PCM directly to the child. Never persist microphone recordings.
-    let mut child = cmd
+    let child = cmd
         .arg("-m")
         .arg(selected)
         .args([
@@ -155,21 +188,27 @@ fn offline(wav: &[u8], gpu: bool, lang: &str) -> R<String> {
         .stderr(Stdio::null())
         .spawn()
         .map_err(|_| "whisper-cli পাওয়া যায়নি")?;
-    let sent = child.stdin.take().unwrap().write_all(wav);
-    let out = child.wait_with_output().map_err(|e| e.to_string())?;
-    if sent.is_err() || !out.status.success() {
+    let Some(output) = decode(
+        child,
+        wav,
+        deadline.saturating_duration_since(Instant::now()),
+    )?
+    else {
         if accelerated {
-            return offline(wav, false, lang);
+            return offline(wav, false, lang, deadline);
         }
         return Err("অফলাইন মডেল চালানো যায়নি".into());
-    }
-    let result = String::from_utf8_lossy(&out.stdout).trim().to_owned();
+    };
+    let result = String::from_utf8_lossy(&output).trim().to_owned();
     if !result.chars().any(char::is_alphanumeric) {
         return Err("কথা শনাক্ত হয়নি".into());
     }
     Ok(result)
 }
 fn transcribe(wav: Vec<u8>, cfg: &Settings, app: &AppHandle) -> R<String> {
+    // Voice::poll allows 190s including up to 60s of capture. Share the
+    // remaining budget between cloud, GPU and CPU attempts.
+    let deadline = Instant::now() + Duration::from_secs(120);
     if cfg.cloud {
         let token = key()?.get_password().map_err(|_| "Groq API Key দিন")?;
         let form = multipart::Form::new()
@@ -205,7 +244,7 @@ fn transcribe(wav: Vec<u8>, cfg: &Settings, app: &AppHandle) -> R<String> {
             }
         }
     }
-    offline(&wav, cfg.gpu, "bn")
+    offline(&wav, cfg.gpu, "bn", deadline)
 }
 fn dictate(stream: &mut Stream, app: &AppHandle) -> R<String> {
     let cfg = settings(&open().ok_or("ডেটাবেস পাওয়া যায়নি")?);
@@ -255,7 +294,7 @@ fn dictate(stream: &mut Stream, app: &AppHandle) -> R<String> {
         drop(mic);
         stream.set_nonblocking(false).map_err(|e| e.to_string())?;
         let _ = app.emit("voice-status", "processing");
-        let audio = encode(&data.lock().unwrap(), rate)?;
+        let audio = encode(&data.lock().map_err(|_| "অডিও পড়া যায়নি")?, rate)?;
         let result = transcribe(audio, &cfg, app)?;
         if result.trim().is_empty() {
             return Err("কথা শনাক্ত হয়নি".into());
@@ -323,10 +362,28 @@ pub fn serve(app: AppHandle) -> Result<(), Box<dyn std::error::Error>> {
 mod tests {
     use super::*;
     #[test]
+    fn stalled_decoder() {
+        if std::env::var_os("OKKHOR_STALL_CHILD").is_some() {
+            thread::sleep(Duration::from_secs(10));
+            return;
+        }
+        let child = Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "voice::tests::stalled_decoder"])
+            .env("OKKHOR_STALL_CHILD", "1")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let start = Instant::now();
+        let result = decode(child, &vec![0; 1_920_000], Duration::from_millis(300));
+        assert!(result.unwrap_err().contains("সময়সীমা"));
+        assert!(start.elapsed() < Duration::from_secs(4));
+    }
+    #[test]
     #[ignore = "Requires a FLEURS Bengali WAV and the local Bangla model"]
     fn bengali() {
         let data = std::fs::read(std::env::var("OKKHOR_BENGALI").unwrap()).unwrap();
-        let text = offline(&data, true, "bn").unwrap();
+        let text = offline(&data, true, "bn", Instant::now() + Duration::from_secs(120)).unwrap();
         assert!(text.contains("কেটে") && text.contains("কথা"), "{text}");
     }
     #[test]
@@ -339,7 +396,7 @@ mod tests {
     #[ignore = "Requires Whisper and a local JFK sample"]
     fn speech() {
         let wav = std::fs::read(std::env::var("OKKHOR_SAMPLE").unwrap()).unwrap();
-        let text = offline(&wav, false, "en").unwrap();
+        let text = offline(&wav, false, "en", Instant::now() + Duration::from_secs(120)).unwrap();
         assert!(text.contains("country"), "{text}");
     }
 }

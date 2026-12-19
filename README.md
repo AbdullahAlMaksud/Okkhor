@@ -117,6 +117,12 @@ Windows x64 requires Microsoft Edge WebView2 Runtime. Save your notes and exit a
 
 The EXEs are unsigned. Compare `Get-FileHash .\Okkhor-*-x64.exe` with [Windows checksums](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/SHA256SUMS-Windows.txt). Choose an English keyboard in Windows, use F12 to switch languages and try `ami`. Download the optional offline voice model in Settings.
 
+### Windows memory and recovery in 0.5.0
+
+For a light startup use `Okkhor-Portable-x64.exe /TRAY` or enable launch at sign-in in the installed edition. The Windows tray, floating toolbar and phonetic helper run without starting the editor. Open the editor from the tray menu or the toolbar logo. Closing the editor releases its WebView after the text is handed to the tray process. The draft stays in memory for this session only. Save important notes before Exit, updating or shutting down.
+
+The tray retries a failed keyboard helper with a delay of 1 to 30 seconds. The microphone and offline decoder run on demand. See the [Windows memory and recovery test](benchmarks/WINDOWS-0.5.0.md).
+
 ## Ingit · ইঙ্গিত
 
 [Ingit](ingit/) suggests Bengali words offline. For example, `bang` finds বাংলা, বাংলাদেশ and বাঙালি. A saved choice stays first, followed by the literal phonetic conversion, other unique suggestions and the original Roman input.

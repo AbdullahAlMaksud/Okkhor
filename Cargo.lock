@@ -2905,15 +2905,17 @@ checksum = "5a98d3aad61053bfbb057eab54e9261b51c8bb42a94a17757ed0962b8247598d"
 
 [[package]]
 name = "okkhor-desktop"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "cpal",
  "gtk",
  "hound",
+ "image",
  "interprocess",
  "keyring",
  "okkhor-engine",
  "reqwest 0.12.28",
+ "rusqlite",
  "serde",
  "serde_json",
  "sha2 0.10.9",
@@ -2922,6 +2924,7 @@ dependencies = [
  "tauri-plugin-autostart",
  "tauri-plugin-single-instance",
  "tempfile",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

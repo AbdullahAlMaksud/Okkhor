@@ -225,6 +225,8 @@ jobs:
           cat > notes.md <<'NOTES'
           **অক্ষর ডাউনলোড** · [বাংলা নির্দেশিকা](https://github.com/AbdullahAlMaksud/okkhor/blob/main/Okkhor-BN.md) · [Change log](https://github.com/AbdullahAlMaksud/okkhor/blob/main/CHANGELOG.md)
 
+          - **Windows টুলবার** — খাতা ছাড়াই কীবোর্ড চালাতে `Okkhor-Portable-x64.exe /TRAY` ব্যবহার করুন। খসড়া চলতি সেশনে থাকে। Exit বা আপডেটের আগে লেখা সংরক্ষণ করুন।
+          - **Recovery** — Okkhor restarts a stopped keyboard helper and starts the Windows voice service on demand. [Windows measurements](https://github.com/AbdullahAlMaksud/Okkhor/blob/main/benchmarks/WINDOWS-0.5.0.md).
           - **ইঙ্গিত · Ingit** — Type `bang` for offline Bangla word suggestions. Your saved choices still come first.
           - **Windows x64** — Run `Okkhor-Portable-x64.exe` directly or install `Okkhor-Setup-x64.exe`. Both need WebView2 and are unsigned. Verify with `SHA256SUMS-Windows.txt`. The voice model downloads separately.
           - **Ubuntu 24.04 / Debian 13 amd64** — Install `okkhor-ibus_amd64.deb`. Save notes before replacing the old desktop DEB.

@@ -39,6 +39,21 @@ bool swallowed[256] = {};
 std::wstring testOutput;
 #endif
 std::atomic<bool> enabled{false};
+std::atomic<unsigned> focusProgress{0};
+
+// Count consecutive missed checks, not elapsed wall time. Sleep/resume can
+// skip many timer ticks. A hung UI Automation provider cannot be cancelled
+// safely in-process, so let the owning tray restart this helper.
+struct FocusWatch {
+  unsigned previous = 0, missed = 0;
+  bool stalled(unsigned progress) {
+    if (previous == progress)
+      return ++missed >= 120;
+    previous = progress;
+    missed = 0;
+    return false;
+  }
+};
 std::atomic<unsigned> generation{1};
 
 struct Target {
@@ -134,6 +149,7 @@ DWORD WINAPI checkFocus(void *) {
     }
     t.checked = GetTickCount64();
     publish(ok ? t : Target{});
+    focusProgress.fetch_add(1, std::memory_order_relaxed);
     if (WaitForSingleObject(replace_range::wake, enabled ? 45 : 90) ==
         WAIT_OBJECT_0)
       replace_range::process(uia);
@@ -395,7 +411,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR args, int) {
   if (!input || !clicks || !watcher || !focus || !window)
     return 6;
   HANDLE handles[] = {owner, watcher};
-  SetTimer(nullptr, 1, 90, nullptr);
+  FocusWatch health;
+  const auto heartbeat = SetTimer(nullptr, 1, 90, nullptr);
+  if (!heartbeat) return 8;
   for (;;) {
     auto wake =
         MsgWaitForMultipleObjects(2, handles, FALSE, INFINITE, QS_ALLINPUT);
@@ -403,7 +421,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR args, int) {
       break;
     MSG m;
     while (PeekMessageW(&m, nullptr, 0, 0, PM_REMOVE)) {
-      if (m.message == WM_TIMER) {
+      if (m.message == WM_TIMER && !m.hwnd && m.wParam == heartbeat) {
+        if (health.stalled(focusProgress.load(std::memory_order_relaxed)))
+          return 9;
         loadMode();
         if (ok_pending(engine)) {
           Target t;

@@ -1,5 +1,13 @@
 # Okkhor release notes
 
+## 0.5.0 · Windows tray and recovery
+
+- Start the portable edition with `Okkhor-Portable-x64.exe /TRAY` to use the keyboard and native Windows toolbar without opening WebView2. The regular launch shows the Sundarbans opening illustration and editor.
+- Keep the current scratchpad text in memory when closing the editor. Save it before exiting or updating. Closing the editor releases its WebView after the draft is received.
+- Monitor the phonetic helper and restart it after failures with increasing delays. Recover from stalled focus checks. Start the Windows voice service on first use and bound offline transcription time.
+- Use a smaller LZMA dictionary in the portable launcher. See the [Windows test results](benchmarks/WINDOWS-0.5.0.md) and [Bangla instructions](Okkhor-BN.md).
+- Linux packages retain the IBus Phonetic and National layouts.
+
 ## 0.4.0 · ইঙ্গিত (Ingit)
 
 - Introduce Okkhor's offline Rust suggestion library for both Windows and Linux. Ingit indexes the MIT-licensed OpenBangla word list at build time and ranks exact spellings and completions. Existing personal dictionary entries and direct phonetic typing keep their priority.

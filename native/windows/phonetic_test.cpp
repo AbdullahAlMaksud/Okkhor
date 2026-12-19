@@ -5,6 +5,13 @@
 #include <cassert>
 extern "C" Input *ok_preview();
 int main() {
+  FocusWatch health;
+  for (unsigned tick = 0; tick < 119; ++tick)
+    assert(!health.stalled(0));
+  assert(!health.stalled(1));
+  for (unsigned tick = 0; tick < 119; ++tick)
+    assert(!health.stalled(1));
+  assert(health.stalled(1));
   engine = ok_preview();
   Target first{};
   first.version = 1;

@@ -12,6 +12,10 @@
   try {
     await check(() => document.querySelector("textarea"));
     const pad = document.querySelector("textarea");
+    if (pad.value.endsWith("আমার Zoom meeting")) {
+      await window.__TAURI_INTERNALS__.invoke("test_finish", { success: true, message: "restored" });
+      return;
+    }
     await check(() => document.querySelector(".brand img")?.naturalWidth > 0);
     for (const [family, sample] of [
       ["Noto Serif Bengali Variable", "অক্ষর"],

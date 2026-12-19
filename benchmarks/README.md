@@ -1,6 +1,6 @@
 # Linux IBus phonetic comparison
 
-**Scope.** This measures the engine processes and synchronous IBus calls on one Ubuntu machine. It does not measure the time from a physical key press to the first visible pixel, total desktop RAM, installation speed, typing accuracy or National layout performance. The Windows preview is outside this test.
+**Scope.** This measures the engine processes and synchronous IBus calls on one Ubuntu machine. It does not measure the time from a physical key press to the first visible pixel, total desktop RAM, installation speed, typing accuracy or National layout performance. See the [Windows 0.5.0 comparison](WINDOWS-0.5.0.md) and the [0.4.0 baseline](WINDOWS.md).
 
 ## Results
 

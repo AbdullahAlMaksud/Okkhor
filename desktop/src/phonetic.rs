@@ -1,49 +1,84 @@
-//! The x64 helper has no independent startup entry. It lives only while this
-//! desktop instance runs. Smoke builds must never route real keyboard events.
+//! The keyboard runs independently of the editor. Only restart our own
+//! bundled child while the tray application is running.
 #[cfg(windows)]
 use std::{
     os::windows::process::CommandExt,
-    process::{Child, Command},
-    sync::Mutex,
+    process::Command,
+    sync::atomic::{AtomicBool, Ordering},
+    time::{Duration, Instant},
 };
 
 #[cfg(windows)]
-static INPUT: Mutex<Option<Child>> = Mutex::new(None);
+static AVAILABLE: AtomicBool = AtomicBool::new(false);
+#[cfg(windows)]
+static STARTED: AtomicBool = AtomicBool::new(false);
+#[cfg(windows)]
+static STOP: AtomicBool = AtomicBool::new(false);
 
 #[tauri::command]
 pub fn input_available() -> Option<bool> {
     #[cfg(windows)]
     if !cfg!(feature = "smoke") {
-        let mut guard = INPUT.lock().ok()?;
-        return Some(
-            guard
-                .as_mut()
-                .is_some_and(|p| matches!(p.try_wait(), Ok(None))),
-        );
+        return Some(AVAILABLE.load(Ordering::Acquire));
     }
     None
 }
 
+#[cfg(any(windows, test))]
+fn retry_seconds(failures: u32) -> u64 {
+    (1_u64 << failures.min(5)).min(30)
+}
+
+#[cfg(windows)]
+pub fn shutdown() {
+    STOP.store(true, Ordering::Release);
+}
+
 pub fn start() {
     #[cfg(windows)]
-    if !cfg!(feature = "smoke") {
+    if !cfg!(feature = "smoke") && !STARTED.swap(true, Ordering::AcqRel) {
         let Ok(exe) = std::env::current_exe() else {
             return;
         };
         let helper = exe.with_file_name("OkkhorPhonetic.exe");
-        let Ok(mut guard) = INPUT.lock() else { return };
-        if guard
-            .as_mut()
-            .is_some_and(|p| matches!(p.try_wait(), Ok(None)))
-        {
-            return;
-        }
-        *guard = Command::new(helper)
-            .arg(std::process::id().to_string())
-            .creation_flags(0x08000000)
-            .spawn()
-            .ok();
+        let _ = std::thread::Builder::new()
+            .name("keyboard-supervisor".into())
+            .spawn(move || {
+                let mut failures = 0u32;
+                while !STOP.load(Ordering::Acquire) {
+                    let started = Instant::now();
+                    match Command::new(&helper)
+                        .arg(std::process::id().to_string())
+                        .creation_flags(0x08000000)
+                        .spawn()
+                    {
+                        Ok(mut child) => {
+                            AVAILABLE.store(true, Ordering::Release);
+                            super::toolbar::health(true);
+                            // Waiting on the child handle consumes no polling CPU. It
+                            // observes the parent process handle and exits with us.
+                            let _ = child.wait();
+                            AVAILABLE.store(false, Ordering::Release);
+                            super::toolbar::health(false);
+                        }
+                        Err(e) => eprintln!("Keyboard unavailable: {e}"),
+                    }
+                    if started.elapsed() >= Duration::from_secs(30) {
+                        failures = 0;
+                    }
+                    std::thread::sleep(Duration::from_secs(retry_seconds(failures)));
+                    failures = failures.saturating_add(1);
+                }
+            });
     }
+}
+
+#[test]
+fn crash_loop_is_rate_limited() {
+    assert_eq!(
+        [0, 1, 2, 3, 4, 5, 6, 100].map(retry_seconds),
+        [1, 2, 4, 8, 16, 30, 30, 30]
+    );
 }
 
 // Only offer host settings from the installed Ubuntu desktop. Flatpak and
@@ -73,6 +108,8 @@ fn add_source(sources: &mut Vec<(String, String)>) -> bool {
 
 #[tauri::command]
 pub async fn setup_keyboard(theme: bool) -> Result<String, String> {
+    #[cfg(not(target_os = "linux"))]
+    let _ = theme;
     if !gnome_setup_available() {
         return Err("Ubuntu-র পূর্ণ প্যাকেজটি ইনস্টল করুন।".into());
     }
@@ -96,7 +133,9 @@ pub async fn setup_keyboard(theme: bool) -> Result<String, String> {
         let settings = gio::Settings::new_full(&schema, None::<&gio::SettingsBackend>, None);
         let mut sources = settings.get::<Vec<(String, String)>>("sources");
         if add_source(&mut sources) {
-            settings.set("sources", sources).map_err(|e| e.to_string())?;
+            settings
+                .set("sources", sources)
+                .map_err(|e| e.to_string())?;
             gio::Settings::sync();
         }
         Ok("Okkhor Phonetic যোগ করা আছে। Super + Space চাপুন।".into())
@@ -108,7 +147,10 @@ pub async fn setup_keyboard(theme: bool) -> Result<String, String> {
 #[cfg(all(test, target_os = "linux"))]
 #[test]
 fn preserve_keyboard_order() {
-    let mut sources = vec![("xkb".into(), "gb".into()), ("ibus".into(), "ibus-avro".into())];
+    let mut sources = vec![
+        ("xkb".into(), "gb".into()),
+        ("ibus".into(), "ibus-avro".into()),
+    ];
     let existing = sources.clone();
     assert!(add_source(&mut sources));
     assert!(!add_source(&mut sources));

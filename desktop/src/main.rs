@@ -1,6 +1,12 @@
 #![cfg_attr(not(test), windows_subsystem = "windows")]
+#[cfg(windows)]
+mod lifecycle;
 mod mixed;
+#[cfg(windows)]
+mod opening;
 mod phonetic;
+#[cfg(windows)]
+mod toolbar;
 mod voice;
 use okkhor_engine::*;
 use serde_json::{json, Value};
@@ -20,32 +26,47 @@ fn err(e: impl ToString) -> String {
     e.to_string()
 }
 #[tauri::command]
-fn state(app: AppHandle) -> R<Value> {
-    let db = open().ok_or("ডেটাবেস খোলা যায়নি")?;
-    let mut q = db
-        .prepare("SELECT roman,word FROM words ORDER BY rowid DESC")
-        .map_err(err)?;
-    let words = q
-        .query_map([], |row| {
-            Ok([row.get::<_, String>(0)?, row.get::<_, String>(1)?])
-        })
+async fn state(app: AppHandle, page: Option<u8>) -> R<Value> {
+    tauri::async_runtime::spawn_blocking(move || load_state(app, page.unwrap_or(0)))
+        .await
         .map_err(err)?
-        .flatten()
-        .collect::<Vec<_>>();
+}
+fn load_state(app: AppHandle, page: u8) -> R<Value> {
+    let db = open().ok_or("ডেটাবেস খোলা যায়নি")?;
+    let words = if page == 2 {
+        let mut q = db
+            .prepare("SELECT roman,word FROM words ORDER BY rowid DESC")
+            .map_err(err)?;
+        let entries = q
+            .query_map([], |row| {
+                Ok([row.get::<_, String>(0)?, row.get::<_, String>(1)?])
+            })
+            .map_err(err)?
+            .flatten()
+            .collect::<Vec<_>>();
+        entries
+    } else {
+        Vec::new()
+    };
     // The native autostart plug-in writes a host .desktop file, which Flatpak cannot install.
     let portable = std::env::args().any(|arg| arg == "--portable");
     let startup = (!cfg!(feature = "flatpak") && !portable)
         .then(|| app.autolaunch().is_enabled().unwrap_or(false));
     Ok(
         json!({"cfg":settings(&db),"words":words,"model":voice::model().is_file(),"cli":voice::cli().is_file(),
-        "gnomeSetup":phonetic::gnome_setup_available(),"startup":startup,"hasKey":!cfg!(feature = "smoke") && voice::key().and_then(|k|k.get_password().map_err(err)).is_ok(),"mics":if cfg!(feature = "smoke") { vec![] } else { voice::devices() }}),
+        "gnomeSetup":phonetic::gnome_setup_available(),"startup":startup,"hasKey":page==1 && !cfg!(feature = "smoke") && voice::key().and_then(|k|k.get_password().map_err(err)).is_ok(),"mics":if page!=1 || cfg!(feature = "smoke") { vec![] } else { voice::devices() }}),
     )
 }
 // A native F12 switch is persisted outside this process. Hidden webviews can
 // suspend timers, so watch SQLite from one thread shared by both windows.
 fn watch_language(app: AppHandle) {
     std::thread::spawn(move || {
-        let Some(db) = open() else { return };
+        let db = loop {
+            if let Some(db) = open() {
+                break db;
+            }
+            std::thread::sleep(std::time::Duration::from_secs(2));
+        };
         let mut last = -1_i64;
         loop {
             std::thread::sleep(std::time::Duration::from_millis(300));
@@ -56,12 +77,21 @@ fn watch_language(app: AppHandle) {
             if version == last {
                 continue;
             }
+            let Ok(raw) = db.query_row("SELECT v FROM pref WHERE k='settings'", [], |r| {
+                r.get::<_, String>(0)
+            }) else {
+                continue;
+            };
             last = version;
+            let Ok(cfg) = serde_json::from_str::<Settings>(&raw) else {
+                continue;
+            };
             let latest = app.clone();
             if app
                 .run_on_main_thread(move || {
-                    let cfg = read_config();
                     sync_tray(&latest, cfg.bangla);
+                    #[cfg(windows)]
+                    toolbar::sync(&cfg);
                     let _ = latest.emit("config", &cfg);
                 })
                 .is_err()
@@ -111,6 +141,7 @@ fn configure(app: AppHandle, cfg: Settings) -> R<()> {
         return Err("দুটি ভিন্ন শর্টকাট দিন".into());
     }
     save(&open().ok_or("ডেটাবেস খোলা যায়নি")?, &cfg).map_err(err)?;
+    #[cfg(not(windows))]
     if let Some(bar) = app.get_webview_window("bar") {
         if cfg.bar { bar.show() } else { bar.hide() }.map_err(err)?;
     }
@@ -123,7 +154,12 @@ fn startup(app: AppHandle, enabled: bool) -> R<()> {
     if enabled { a.enable() } else { a.disable() }.map_err(err)
 }
 #[tauri::command]
-fn credential(value: String) -> R<()> {
+async fn credential(value: String) -> R<()> {
+    tauri::async_runtime::spawn_blocking(move || store_credential(value))
+        .await
+        .map_err(err)?
+}
+fn store_credential(value: String) -> R<()> {
     let k = voice::key()?;
     if value.is_empty() {
         k.delete_credential()
@@ -133,8 +169,17 @@ fn credential(value: String) -> R<()> {
     .map_err(err)
 }
 #[tauri::command]
-fn suggest(raw: String) -> Vec<String> {
-    candidates(open().as_ref(), &raw)
+async fn suggest(raw: String) -> R<Vec<String>> {
+    tauri::async_runtime::spawn_blocking(move || {
+        static DB: Mutex<Option<rusqlite::Connection>> = Mutex::new(None);
+        let mut db = DB.lock().unwrap_or_else(|e| e.into_inner());
+        if db.is_none() {
+            *db = open();
+        }
+        candidates(db.as_ref(), &raw)
+    })
+    .await
+    .map_err(err)
 }
 #[tauri::command]
 fn dictionary(raw: String, word: String) -> R<()> {
@@ -151,10 +196,23 @@ fn dictionary(raw: String, word: String) -> R<()> {
     Ok(())
 }
 #[tauri::command]
-fn dictate(action: String) -> R<Option<String>> {
-    let mut c = CLIENT.lock().unwrap();
+async fn dictate(app: AppHandle, action: String) -> R<Option<String>> {
+    tauri::async_runtime::spawn_blocking(move || voice_action(app, action))
+        .await
+        .map_err(err)?
+}
+fn voice_action(_app: AppHandle, action: String) -> R<Option<String>> {
+    let mut c = CLIENT.lock().unwrap_or_else(|e| e.into_inner());
     match action.as_str() {
         "start" => {
+            #[cfg(windows)]
+            {
+                static STARTED: std::sync::OnceLock<()> = std::sync::OnceLock::new();
+                if STARTED.get().is_none() {
+                    voice::serve(_app).map_err(err)?;
+                    let _ = STARTED.set(());
+                }
+            }
             *c = Some(Voice::start(&open().ok_or("Database")?).map_err(err)?);
         }
         "stop" => {
@@ -196,7 +254,45 @@ async fn download(app: AppHandle) -> R<()> {
     }).await.map_err(err)?
 }
 #[tauri::command]
+fn editor_draft(window: tauri::WebviewWindow) -> String {
+    #[cfg(windows)]
+    if window.label() == "main" {
+        return lifecycle::draft();
+    }
+    let _ = window;
+    String::new()
+}
+#[tauri::command]
+fn saved_draft(window: tauri::WebviewWindow, ticket: u64, text: String) {
+    #[cfg(windows)]
+    if window.label() == "main" {
+        lifecycle::saved(window.app_handle().clone(), ticket, text);
+    }
+    #[cfg(not(windows))]
+    let _ = (window, ticket, text);
+}
+#[tauri::command]
+fn open_page(app: AppHandle, settings: bool) {
+    #[cfg(windows)]
+    lifecycle::show(app, settings, !settings);
+    #[cfg(not(windows))]
+    {
+        show(app.clone());
+        let _ = app.emit(
+            if settings {
+                "open-settings"
+            } else {
+                "open-voice"
+            },
+            (),
+        );
+    }
+}
+#[tauri::command]
 fn show(app: AppHandle) {
+    #[cfg(windows)]
+    lifecycle::show(app, false, false);
+    #[cfg(not(windows))]
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.show();
         let _ = w.unminimize();
@@ -210,6 +306,10 @@ fn test_tray(bangla: bool) -> bool {
 #[tauri::command]
 fn test_finish(app: AppHandle, success: bool, message: String) {
     if cfg!(feature = "smoke") {
+        #[cfg(all(windows, feature = "smoke"))]
+        if success && lifecycle::cycle(app.clone(), &message) {
+            return;
+        }
         if !success {
             eprintln!("WebView smoke error {message}");
         }
@@ -217,22 +317,22 @@ fn test_finish(app: AppHandle, success: bool, message: String) {
     }
 }
 #[cfg(windows)]
-fn check_runtime() {
-    let check = std::env::args().any(|arg| arg == "--check-package");
-    if tauri::webview_version().is_err() {
-        if !check {
-            #[link(name = "user32")]
-            extern "system" {
-                fn MessageBoxW(hwnd: isize, text: *const u16, title: *const u16, flags: u32)
-                    -> i32;
-            }
-            let text: Vec<_> = "Install Microsoft Edge WebView2 Runtime from https://developer.microsoft.com/microsoft-edge/webview2/ and start Okkhor again.\0".encode_utf16().collect();
-            let title: Vec<_> = "Okkhor\0".encode_utf16().collect();
-            unsafe { MessageBoxW(0, text.as_ptr(), title.as_ptr(), 0x10) };
-        }
-        std::process::exit(10);
+fn report_webview_error() {
+    #[link(name = "user32")]
+    extern "system" {
+        fn MessageBoxW(hwnd: isize, text: *const u16, title: *const u16, flags: u32) -> i32;
     }
-    if check {
+    let text: Vec<_> = "Okkhor could not open the editor. The tray remains active. Check Microsoft Edge WebView2 Runtime and try again from the tray.\0".encode_utf16().collect();
+    let title: Vec<_> = "Okkhor\0".encode_utf16().collect();
+    unsafe { MessageBoxW(0, text.as_ptr(), title.as_ptr(), 0x10) };
+}
+
+#[cfg(windows)]
+fn check_runtime() {
+    if std::env::args().any(|arg| arg == "--check-package") {
+        if tauri::webview_version().is_err() {
+            std::process::exit(10);
+        }
         let exe = std::env::current_exe().unwrap();
         let dir = exe.parent().unwrap();
         let present = [
@@ -247,6 +347,16 @@ fn check_runtime() {
     }
 }
 
+#[tauri::command]
+fn startup_ready(window: tauri::WebviewWindow) {
+    #[cfg(windows)]
+    if window.label() == "main" {
+        opening::finish(window.app_handle().clone());
+    }
+    #[cfg(not(windows))]
+    let _ = window;
+}
+
 fn main() {
     #[cfg(windows)]
     check_runtime();
@@ -255,6 +365,14 @@ fn main() {
     let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _, _| {
         show(app.clone())
     }));
+    #[cfg(windows)]
+    let mut context = tauri::generate_context!();
+    #[cfg(windows)]
+    let builder = opening::install(builder, &mut context);
+    #[cfg(windows)]
+    lifecycle::configure(&mut context);
+    #[cfg(not(windows))]
+    let context = tauri::generate_context!();
     builder
         .on_page_load(|w, p| {
             if cfg!(feature = "smoke")
@@ -270,6 +388,10 @@ fn main() {
                 .build(),
         )
         .invoke_handler(tauri::generate_handler![
+            startup_ready,
+            editor_draft,
+            saved_draft,
+            open_page,
             test_tray,
             test_finish,
             phonetic::input_available,
@@ -300,31 +422,58 @@ fn main() {
                     _ => {}
                 })
                 .build(app)?;
-            if std::env::args().any(|a| a == "--hidden") {
-                app.get_webview_window("main").unwrap().hide()?
-            }
-            let bar = app.get_webview_window("bar").unwrap();
-            #[cfg(target_os = "linux")]
+            #[cfg(windows)]
             {
-                use gtk::prelude::WidgetExt;
+                toolbar::init(app.handle().clone());
+                toolbar::sync(&cfg);
+            }
+            #[cfg(not(windows))]
+            {
+                if std::env::args().any(|a| a == "--hidden") {
+                    app.get_webview_window("main").unwrap().hide()?
+                }
+                let bar = app.get_webview_window("bar").unwrap();
+                #[cfg(target_os = "linux")]
+                {
+                    use gtk::prelude::WidgetExt;
 
-                // GTK falls back to 200 px for a fixed window with zero natural content height.
-                bar.default_vbox()?.set_size_request(-1, 1);
+                    // GTK falls back to 200 px for a fixed window with zero natural content height.
+                    bar.default_vbox()?.set_size_request(-1, 1);
+                }
+                if !cfg!(feature = "smoke") && cfg.bar {
+                    bar.show()?;
+                }
+                if let Err(e) = voice::serve(app.handle().clone()) {
+                    eprintln!("Voice unavailable: {e}");
+                }
             }
-            if !cfg!(feature = "smoke") && cfg.bar {
-                bar.show()?;
-            }
-            voice::serve(app.handle().clone())?;
             watch_language(app.handle().clone());
             phonetic::start();
+            #[cfg(windows)]
+            lifecycle::start(app.handle().clone());
             Ok(())
         })
         .on_window_event(|w, e| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = e {
                 api.prevent_close();
+                #[cfg(windows)]
+                if w.label() == "main" {
+                    lifecycle::close(w);
+                    return;
+                }
                 let _ = w.hide();
             }
         })
-        .run(tauri::generate_context!())
-        .expect("Okkhor desktop failed");
+        .build(context)
+        .expect("Okkhor desktop failed")
+        .run(|_app, _event| {
+            #[cfg(windows)]
+            match _event {
+                tauri::RunEvent::ExitRequested {
+                    code: None, api, ..
+                } => api.prevent_exit(),
+                tauri::RunEvent::Exit => phonetic::shutdown(),
+                _ => {}
+            }
+        });
 }

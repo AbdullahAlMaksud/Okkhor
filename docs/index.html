@@ -36,6 +36,7 @@
           <div class="headline">
             <h1><span data-en="Write Bangla">বাংলা লিখুন</span><br><span data-en="at your pace">নিজের ছন্দে</span><i aria-hidden="true"></i></h1>
             <p data-en="A Bangla keyboard for Windows and Linux.">উইন্ডোজ ও লিনাক্সের জন্য বাংলা কীবোর্ড।</p>
+            <a class="more" href="#windows-test" data-en="v0.5.0 · Native Windows toolbar and memory tests →">v0.5.0 · উইন্ডোজের নেটিভ টুলবার ও মেমোরি পরীক্ষা →</a>
             <div class="downloads">
               <a class="cta" href="download.html#windows">
                 <svg class="windows" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 1h10v10H1zm12 0h10v10H13zM1 13h10v10H1zm12 0h10v10H13z"/></svg>
@@ -119,6 +120,35 @@
           </table>
           <p class="caption" data-en="Medians of six runs. Memory is the engine’s share of RAM after typing. Times cover the IBus call only. Results depend on your computer.">ছয়বারের পরীক্ষার মধ্যমা। লেখা শেষে ইঞ্জিনের ব্যবহৃত র‍্যাম ও প্রতি কী চাপে IBus-এর সাড়া দেওয়ার সময় মাপা হয়েছে। কম্পিউটারভেদে ফল বদলাতে পারে।</p>
           <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/tree/main/benchmarks" data-en="Test setup and results ↗">পরীক্ষার পদ্ধতি ও ফলাফল ↗</a>
+        </div>
+      </section>
+
+      <section class="wrap why" id="windows-test">
+        <div>
+          <h2 data-en="Windows 11 memory test">উইন্ডোজ ১১-এ মেমোরি পরীক্ষা</h2>
+          <p data-en="Okkhor 0.5.0 runs the floating toolbar without opening the editor. In a test with three keyboards running together, Okkhor Portable used 1.05 MiB more private RAM than Avro.">অক্ষর ০.৫.০-তে খাতা ছাড়াই ফ্লোটিং টুলবার চলে। একই পিসিতে তিনটি কীবোর্ড একসঙ্গে চালিয়ে দেখেছি, অক্ষর পোর্টেবল অভ্রের চেয়ে ১.০৫ MiB বেশি নিজস্ব RAM নিয়েছে।</p>
+          <p data-en="Start Portable with /TRAY to keep the editor closed. Opening the editor starts WebView2 and uses more memory.">সরাসরি ট্রেতে চালু করতে পোর্টেবলের সঙ্গে /TRAY ব্যবহার করুন। খাতা খুললে WebView2 চালু হয় এবং বেশি মেমোরি লাগে।</p>
+          <a class="more" href="https://github.com/AbdullahAlMaksud/Okkhor/blob/main/benchmarks/WINDOWS-0.5.0.md" data-en="Full report and samples →">বিস্তারিত ফল ও নমুনা →</a>
+        </div>
+        <div class="comparison">
+          <h3 data-en="Memory while idle">টাইপ না করার সময় মেমোরি</h3>
+          <table>
+            <thead><tr>
+              <th scope="col" data-en="Keyboard">কীবোর্ড</th>
+              <th scope="col" data-en="Private RAM">নিজস্ব RAM</th>
+              <th scope="col" data-en="Private commit">কমিটেড</th>
+            </tr></thead>
+            <tbody>
+              <tr><th scope="row">Borno Phonetic Drop <small>2025.11.03</small></th><td>1.39 MiB</td><td>1.87 MiB</td></tr>
+              <tr><th scope="row">Avro <small>5.6.0</small></th><td>5.26 MiB</td><td>19.38 MiB</td></tr>
+              <tr><th scope="row">Okkhor Portable <small>0.5.0 /TRAY</small></th><td>6.31 MiB</td><td>8.11 MiB</td></tr>
+            </tbody>
+          </table>
+          <p class="caption" data-en="Medians of 31 samples over 71.77 seconds. Avro ran on the normal desktop and the others off screen. This test did not measure typing speed or accuracy.">৭১.৭৭ সেকেন্ডে ৩১টি নমুনার মধ্যমা। অভ্র স্বাভাবিক ডেস্কটপে ও অন্য দুটি অফস্ক্রিনে চলেছে। এখানে টাইপিং গতি বা নির্ভুলতা মাপা হয়নি।</p>
+          <details>
+            <summary data-en="How we measured">কীভাবে মাপা হয়েছে</summary>
+            <p data-en="Windows 11, Core i5-10300H. We summed private working set and private bytes for each process tree, including the Okkhor launcher and keyboard helper. Committed memory may include pages outside RAM.">Windows 11, Core i5-10300H। প্রতিটি অ্যাপের সব প্রসেসের Private Working Set ও Private Bytes যোগ করা হয়েছে। অক্ষরের হিসাবে লঞ্চার ও কীবোর্ড হেলপার আছে। কমিটেড মেমোরির পুরোটা RAM-এ থাকে না।</p>
+          </details>
         </div>
       </section>
 
