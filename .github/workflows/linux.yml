@@ -20,6 +20,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       number: ${{ steps.version.outputs.number }}
+      site_only: ${{ steps.version.outputs.site_only }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -29,8 +30,15 @@ jobs:
         run: |
           version=$(node scripts/release-version.mjs --next)
           echo "number=$version" >> "$GITHUB_OUTPUT"
+          # Compare against the released tree so an earlier failed build is never skipped.
+          tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*' HEAD 2>/dev/null || true)
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && -n "$tag" ]] &&
+            git diff --quiet "$tag" HEAD -- . ':!docs/*.html' ':!docs/*.js' ':!docs/*.css' ':!README.md' ':!Okkhor-BN.md'; then
+            echo "site_only=true" >> "$GITHUB_OUTPUT"
+          fi
   linux:
     needs: version
+    if: needs.version.outputs.site_only != 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -57,6 +65,7 @@ jobs:
         run: |
           cargo test --locked --release -p okkhor-engine --no-default-features
           bash scripts/linux.sh
+          test "$(dpkg-deb -f build/linux/okkhor-ibus_amd64.deb Installed-Size)" -gt 0
           test "$(pdfinfo build/linux/Okkhor-Layout-BN.pdf | awk '/^Pages:/ {print $2}')" = 4
           cmp ui/keymap.json docs/assets/keymap.json
           cmp engine/national.json docs/assets/national.json
@@ -205,7 +214,7 @@ jobs:
           - **বাংলা কী-ম্যাপ ও লেখার নিয়ম** — [Download the four-page PDF](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Layout-BN.pdf).
           - Sign back in. Add Bangla (Okkhor) and Bangla (BD) under Settings → Keyboard. Switch with Super + Space.
           - Turn on Okkhor Suggestions in GNOME Extensions for centred words. Open its preferences for the black panel.
-          - [Install or update via GitHub CLI](https://abdullahalmaksud.github.io/okkhor/#cli) · [Previous desktop, Windows, Fcitx and Flatpak](https://github.com/AbdullahAlMaksud/okkhor/releases/tag/v0.2.0)
+          - [Linux and Windows downloads](https://abdullahalmaksud.github.io/okkhor/download.html) · [Install or update via GitHub CLI](https://abdullahalmaksud.github.io/okkhor/download.html#cli) · [Previous desktop and Flatpak](https://github.com/AbdullahAlMaksud/okkhor/releases/tag/v0.2.0)
           NOTES
           gh release create "$tag" --target "$GITHUB_SHA" --latest --title "Okkhor $VERSION · অক্ষর" \
             --generate-notes --notes-file notes.md okkhor-ibus_amd64.deb Okkhor-IBus-x86_64.zip \
@@ -228,7 +237,10 @@ jobs:
           sha256sum -c SHA256SUMS.txt
           grep -E '^[0-9a-f]{64}  okkhor-ibus_amd64\.deb$' SHA256SUMS.txt | sha256sum -c -
   site:
-    needs: release
+    needs: [version, release]
+    if: >-
+      !cancelled() && needs.version.result == 'success' &&
+      (needs.release.result == 'success' || needs.version.outputs.site_only == 'true')
     runs-on: ubuntu-24.04
     outputs:
       artifact_name: ${{ steps.site_name.outputs.name }}
@@ -263,9 +275,15 @@ jobs:
           for file in docs/okkhor.flatpakref docs/okkhor.flatpakrepo; do
             grep -Fxq "Url=$base/flatpak/" "$file"
           done
-          for file in README.md Okkhor-BN.md docs/index.html; do
+          for file in README.md Okkhor-BN.md docs/download.html; do
             grep -Fq "$base/okkhor.flatpakref" "$file"
           done
+          grep -Fq 'href="download.html"' docs/index.html
+          for platform in windows linux; do
+            grep -Fq "aria-controls=\"panel-$platform\"" docs/download.html
+            grep -Fq "id=\"panel-$platform\" role=\"tabpanel\"" docs/download.html
+          done
+          for file in docs/*.js; do node --check "$file"; done
       - id: site_name
         run: echo "name=github-pages-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - id: upload
@@ -275,6 +293,7 @@ jobs:
           path: docs
   pages:
     needs: site
+    if: "!cancelled() && needs.site.result == 'success'"
     runs-on: ubuntu-24.04
     permissions:
       actions: read

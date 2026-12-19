@@ -1,5 +1,10 @@
 # Okkhor release notes
 
+## 0.3.2 · Ubuntu installation
+
+- Include the installed size in the DEB so Ubuntu’s graphical installer can validate the package. If v0.3.1 was rejected, download the updated DEB.
+- Choose [Linux or Windows](https://abdullahalmaksud.github.io/okkhor/download.html) to see the matching files and installation steps. The Windows preview stays at v0.2.0.
+
 ## 0.3.1 · Linux IBus
 
 - Add Bangla (Okkhor) for phonetic typing and Bangla (BD) for the National layout. Keep the old phonetic engine ID and the user's default keyboard.

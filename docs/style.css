@@ -390,7 +390,7 @@ details p {
     gap: 16px;
     min-height: 70px;
   }
-  nav a:not(:last-child) {
+  nav a:not(.nav-download) {
     display: none;
   }
   .brand {
@@ -432,22 +432,12 @@ details p {
     scroll-behavior: auto;
   }
 }
-#linux {
+.download-page section {
   max-width: 950px;
   overflow-wrap: anywhere;
   border-bottom: 1px solid var(--line);
 }
-.linux-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-}
-.linux-title img {
-  width: min(100%, 375px);
-  height: auto;
-}
-#linux .sources-preview {
+#panel-linux .sources-preview {
   display: block;
   width: 100%;
   max-width: 740px;
@@ -455,19 +445,19 @@ details p {
   margin: 12px 0;
   border-radius: 12px;
 }
-#linux h3 {
+.download-page section > h3 {
   margin: 36px 0 16px;
   color: var(--green);
 }
-#linux > .more {
+.download-page section > .more {
   display: inline-block;
   margin: 0 20px 8px 0;
 }
-#linux h4 {
+#panel-linux h4 {
   margin: 26px 0 8px;
   font-size: 20px;
 }
-#linux pre {
+.download-page pre {
   position: relative;
   background: #132f2a;
   color: #e7f9f3;
@@ -476,7 +466,7 @@ details p {
   white-space: pre-wrap;
   font: 14px/1.8 ui-monospace, monospace;
 }
-#linux pre button {
+.download-page pre button {
   position: absolute;
   right: 10px;
   top: 10px;
@@ -484,30 +474,90 @@ details p {
   font: 14px Okkhor;
   background: #295248;
 }
-#linux pre button:hover {
+.download-page pre button:hover {
   background: var(--green);
 }
-#linux ol {
+#panel-linux ol {
   max-width: 78ch;
   padding-left: 1.4em;
 }
-#linux li {
+#panel-linux li {
   padding: 5px 0 5px 8px;
 }
-#linux li::marker {
+#panel-linux li::marker {
   color: var(--green);
   font-weight: bold;
 }
 @media (max-width: 840px) {
-  .linux-title {
-    flex-direction: column;
-    align-items: start;
-    gap: 10px;
-  }
-  #linux pre {
+  .download-page pre {
     padding: 52px 14px 14px;
   }
   nav {
     gap: 15px;
   }
+}
+
+.nav-download, .platforms [aria-selected="true"] { color: var(--green); }
+.download-page .wrap { max-width: 950px; }
+.download-page .hero .wrap { padding: 48px 0 0; }
+.download-page h1 { margin: 0; font-size: clamp(35px, 5vw, 54px); }
+.platforms {
+  display: flex;
+  gap: 12px;
+  margin-top: 26px;
+}
+.platforms a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 28px;
+  font-weight: 660;
+  color: var(--soft);
+  border-bottom: 4px solid transparent;
+}
+.platforms [aria-selected="true"] { border-color: currentColor; }
+.platforms a:hover { background: #ffffff80; border-radius: 10px 10px 0 0; }
+.platforms svg {
+  width: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.platforms .windows-mark { fill: currentColor; stroke: none; }
+.download-page section { padding: 38px 0 62px; }
+.download-page h2 { font-size: clamp(26px, 3.2vw, 34px); }
+.download-page section > p { max-width: 80ch; }
+.download-page details { scroll-margin-top: 20px; }
+.packages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin: 24px 0;
+}
+.packages article, .toolbar-example {
+  padding: clamp(20px, 3vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.packages article:first-child { background: #f3faf7; }
+.packages h3 { margin: 0; font-size: 22px; }
+.packages p, .packages .more { font-size: 15px; }
+.packages .cta { width: fit-content; margin: 20px 0 14px; }
+.toolbar-example {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  background: linear-gradient(135deg, #fff8e9, #ddf5ec);
+}
+.toolbar-example img { width: min(100%, 310px); height: auto; }
+@media (max-width: 670px) {
+  .download-page .hero .wrap { padding-top: 30px; }
+  .platforms { margin-top: 14px; gap: 0; }
+  .platforms a { flex: 1; padding: 12px 5px; }
+  .packages { grid-template-columns: 1fr; gap: 14px; }
+  .packages .cta { margin: 12px 0 10px; font-size: 15px; }
+  .download-page section { padding-top: 28px; }
 }

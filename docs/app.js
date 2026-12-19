@@ -1,7 +1,13 @@
-const $ = (selector) => document.querySelector(selector);
+// Keep links shared before the download page was added.
+function followDownloadLink() {
+  if (["#linux", "#windows", "#zip", "#cli"].includes(location.hash)) {
+    location.replace("download.html" + location.hash);
+  }
+}
+followDownloadLink();
+window.addEventListener("hashchange", followDownloadLink);
 let layouts = {}, layout = "phonetic";
-let english = false,
-  groups = [],
+let groups = [],
   selected = 0;
 const labels = { national: ["Letters and symbols", "After g", "AltGr", "Examples"], phonetic: [
   "Vowels",
@@ -11,8 +17,6 @@ const labels = { national: ["Letters and symbols", "After g", "AltGr", "Examples
   "Digits & symbols",
   "Words",
 ] };
-const texts = [...document.querySelectorAll("[data-en]")];
-texts.forEach((node) => (node.dataset.bn = node.textContent));
 function renderKeys() {
   const query = $("input").value.trim().normalize();
   const matches = groups.flatMap((group, i) =>
@@ -53,15 +57,13 @@ function renderKeys() {
     ? matches.length + " of " + total + " examples"
     : total.toLocaleString("bn-BD") + "টির মধ্যে " + matches.length.toLocaleString("bn-BD") + "টি উদাহরণ";
 }
-$("#language").onclick = () => {
-  english = !english;
-  document.documentElement.lang = english ? "en" : "bn";
-  texts.forEach((node) => (node.textContent = english ? node.dataset.en : node.dataset.bn));
-  $("#language").textContent = english ? "বাংলা" : "English";
+function localizeMap() {
   $("#manual").href = "https://github.com/AbdullahAlMaksud/okkhor" +
     (english ? "#readme" : "/blob/main/Okkhor-BN.md");
   renderKeys();
-};
+}
+document.addEventListener("languagechange", localizeMap);
+localizeMap();
 function choices(selector, choose) {
   const buttons = document.querySelectorAll(selector);
   for (const button of buttons) {
@@ -81,13 +83,6 @@ choices("[data-layout]", (button) => {
   $("input").placeholder = layout === "national" ? "ক, j, ক্ষ, jgN…" : "খ, kh, ক্ষ, kSh…";
   renderKeys();
 });
-function openSection() {
-  if (location.hash === "#cli") $("#cli").open = true;
-  if (["#cli", "#linux", "#guide"].includes(location.hash)) {
-    $(location.hash).scrollIntoView({ behavior: "instant" });
-  }
-}
-window.addEventListener("hashchange", openSection);
 $("input").addEventListener("input", renderKeys);
 Promise.all(["keymap", "national"].map((file) =>
   fetch("assets/" + file + ".json").then((res) => res.json())
@@ -104,32 +99,5 @@ Promise.all(["keymap", "national"].map((file) =>
     ] };
     groups = layouts[layout];
     renderKeys();
-    document.fonts.ready.then(openSection);
   })
   .catch(() => ($("#count").textContent = "Key map unavailable"));
-
-for (const block of document.querySelectorAll("#linux pre")) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.dataset.bn = "কপি";
-  button.dataset.en = "Copy";
-  button.textContent = button.dataset.bn;
-  button.setAttribute("aria-live", "polite");
-  texts.push(button);
-  const code = block.querySelector("code");
-  button.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(code.textContent);
-      button.textContent = english ? "Copied" : "কপি হয়েছে";
-    } catch {
-      const range = document.createRange();
-      range.selectNodeContents(code);
-      const selection = window.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-      button.textContent = "Ctrl + C";
-    }
-    setTimeout(() => (button.textContent = english ? "Copy" : "কপি"), 1800);
-  };
-  block.append(button);
-}

@@ -2,7 +2,7 @@
 
 ফোনেটিকে **ami** অথবা জাতীয় লেআউটে **gfmd** লিখলেই **আমি**। লিনাক্সে একটি IBus প্যাকেজে পাবেন দুটি লেআউট।
 
-[Ubuntu ও Debian DEB](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor-ibus_amd64.deb) · [Linux ZIP](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-IBus-x86_64.zip) · [হ্যাশ যাচাই](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt) · [English](README.md)
+[লিনাক্স ও উইন্ডোজ ডাউনলোড](https://abdullahalmaksud.github.io/okkhor/download.html) · [Ubuntu ও Debian DEB](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor-ibus_amd64.deb) · [Linux ZIP](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-IBus-x86_64.zip) · [হ্যাশ যাচাই](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt) · [English](README.md)
 
 [দুই লেআউটের কী-ম্যাপ ও লেখার নিয়ম · চার পৃষ্ঠার বাংলা PDF](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Layout-BN.pdf)
 

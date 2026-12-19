@@ -38,10 +38,13 @@ EOF
 deps=$(cd "$work" && dpkg-shlibdeps -O -e"$bin")
 deps=${deps#shlibs:Depends=}
 test -n "$deps"
+# Debian Policy 5.6.20 counts each file in whole KiB and each directory as 1 KiB.
+installed_size=$(find "$usr" -printf '%y %s\n' | awk '{ total += ($1 == "d" ? 1 : int(($2 + 1023) / 1024)) } END { print total }')
 mkdir "$pkg/DEBIAN"
 cat > "$pkg/DEBIAN/control" <<EOF
 Package: okkhor-ibus
 Version: $version-1
+Installed-Size: $installed_size
 Architecture: amd64
 Section: utils
 Priority: optional

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>অক্ষর ডাউনলোড · Okkhor for Linux &amp; Windows</title>
+    <meta
+      name="description"
+      content="Download Okkhor for Linux IBus or the Windows x64 preview. Find installation steps, GitHub CLI commands and checksums for each download."
+    />
+    <link rel="icon" href="assets/okkhor.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="language.js"></script>
+    <script defer src="download.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="./"
+          ><img src="assets/okkhor.svg" width="39" height="39" alt="" />অক্ষর</a
+        >
+        <nav>
+          <a href="./#map" data-en="Key map">কী-ম্যাপ</a
+          ><a class="nav-download" aria-current="page" href="download.html" data-en="Download">ডাউনলোড</a
+          ><a href="./#guide" data-en="Get started">ব্যবহারবিধি</a
+          ><a href="https://github.com/AbdullahAlMaksud/okkhor">GitHub ↗</a>
+        </nav>
+        <button id="language" lang="en">English</button>
+      </div>
+    </header>
+    <main id="top" class="download-page">
+      <div class="hero">
+        <div class="wrap">
+          <h1 data-en="Download Okkhor">অক্ষর ডাউনলোড</h1>
+          <p data-en="Choose your operating system for downloads and setup instructions.">ডাউনলোড ও ইনস্টলের নিয়ম দেখতে আপনার অপারেটিং সিস্টেম বেছে নিন।</p>
+          <div class="platforms" role="tablist" aria-label="Operating system">
+            <a id="tab-linux" role="tab" aria-selected="true" aria-controls="panel-linux" href="#linux">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></svg>Linux
+            </a>
+            <a id="tab-windows" role="tab" aria-selected="false" aria-controls="panel-windows" href="#windows">
+              <svg aria-hidden="true" viewBox="0 0 24 24" class="windows-mark"><path d="M2 4.8 10.5 3.6V11H2zm10.2-1.5L22 2v9h-9.8zM2 12.7h8.5v7.7L2 19.2zm10.2 0H22V22l-9.8-1.4z"/></svg>Windows
+            </a>
+          </div>
+        </div>
+      </div>
+      <section class="wrap" id="panel-linux" role="tabpanel" aria-labelledby="tab-linux" tabindex="0">
+        <h2 data-en="Linux · IBus keyboard">লিনাক্স · IBus কীবোর্ড</h2>
+        <p data-en="Phonetic and National in one package for 64-bit Intel and AMD computers. Choose one format.">৬৪-বিট Intel ও AMD কম্পিউটারের জন্য এক প্যাকেজে ফোনেটিক ও জাতীয় লেআউট। নিচে একটি ফরম্যাট বেছে নিন।</p>
+        <div class="packages">
+          <article>
+            <h3>Ubuntu / Debian</h3>
+            <p>Ubuntu 24.04 · Debian 13 · amd64</p>
+            <a class="cta" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor-ibus_amd64.deb" data-en="Download DEB ↓">DEB ডাউনলোড ↓</a>
+            <a class="more" href="#cli" data-en="Use GitHub CLI →">GitHub CLI দিয়ে ইনস্টল →</a>
+          </article>
+          <article>
+            <h3 data-en="Fedora / other Linux">Fedora / অন্যান্য লিনাক্স</h3>
+            <p>Fedora 44 · IBus 1.5.26+ · x86-64</p>
+            <a class="cta alt" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-IBus-x86_64.zip" data-en="Download ZIP ↓">ZIP ডাউনলোড ↓</a>
+            <a class="more" href="#zip" data-en="ZIP instructions →">ZIP ইনস্টলের নিয়ম →</a>
+          </article>
+        </div>
+        <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt ↓</a>
+        <a class="more" href="Okkhor-Layout-BN.pdf" download data-en="Typing guide · Bengali PDF ↓">লেআউট ও লেখার নিয়ম · PDF ↓</a>
+        <p data-en="Save open notes first. Replacing the old Okkhor DEB removes its editor, toolbar and voice features. Your dictionary stays.">পুরোনো অক্ষর DEB বদলালে খাতা, টুলবার ও ভয়েস সরে যাবে। আগে লেখা সেভ করুন। অভিধান থাকবে।</p>
+        <h3 data-en="1. Install on Ubuntu or Debian">১. Ubuntu বা Debian-এ ইনস্টল করুন</h3>
+        <p data-en="Save the DEB and SHA256SUMS.txt to a new folder and open a terminal there. This checks the DEB before installing. You can also open the verified file in App Center.">DEB ও SHA256SUMS.txt নতুন ফোল্ডারে নামিয়ে সেখানে টার্মিনাল খুলুন। নিচের কমান্ডে যাচাই সফল হলেই ইনস্টল শুরু হবে। যাচাই করা ফাইল App Center-এ খুলেও ইনস্টল করতে পারেন।</p>
+        <pre><code>grep -E '^[0-9a-f]{64}  okkhor-ibus_amd64\.deb$' SHA256SUMS.txt | sha256sum -c - &amp;&amp;
+sudo apt install ./okkhor-ibus_amd64.deb</code></pre>
+        <details id="cli">
+          <summary data-en="Install or update with GitHub CLI">GitHub CLI দিয়ে ইনস্টল বা আপডেট</summary>
+          <p data-en="Use this option if gh is signed in. Run it again for updates. Without gh, use the two direct downloads above.">আগে থেকেই gh-তে লগইন করা থাকলে নিচের কমান্ড চালান। আপডেটের সময়ও একই কমান্ড দিন। gh না থাকলে ওপরের ফাইল দুটি সরাসরি নামান।</p>
+          <pre><code>dir=$(mktemp -d) &amp;&amp; cd "$dir" &amp;&amp;
+gh release download -R AbdullahAlMaksud/okkhor \
+  -p 'okkhor-ibus_amd64.deb' -p 'SHA256SUMS.txt' &amp;&amp;
+grep -E '^[0-9a-f]{64}  okkhor-ibus_amd64\.deb$' SHA256SUMS.txt | sha256sum -c - &amp;&amp;
+sudo apt install ./okkhor-ibus_amd64.deb</code></pre>
+        </details>
+        <details id="zip">
+          <summary data-en="Other compatible Linux systems · IBus ZIP">অন্যান্য Linux-এ IBus ZIP</summary>
+          <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-IBus-x86_64.zip">Okkhor-IBus-x86_64.zip ↓</a>
+          <p data-en="Requires x86-64, IBus 1.5.26 or newer and libraries compatible with the Ubuntu 24.04 build. Download the ZIP and checksum list to an empty folder. Keep the extracted folder for removal.">x86-64, IBus 1.5.26 বা নতুন সংস্করণ ও Ubuntu 24.04 বিল্ডের উপযোগী লাইব্রেরি লাগবে। ZIP ও SHA256SUMS.txt খালি ফোল্ডারে রাখুন। খোলার পর ফোল্ডারটি আনইনস্টলের জন্য রেখে দিন।</p>
+          <pre><code>grep -E '^[0-9a-f]{64}  Okkhor-IBus-x86_64\.zip$' SHA256SUMS.txt | sha256sum -c - &amp;&amp;
+unzip Okkhor-IBus-x86_64.zip &amp;&amp;
+cd Okkhor-IBus &amp;&amp;
+sudo bash install.sh</code></pre>
+        </details>
+        <h3 data-en="2. Add the keyboards">২. কীবোর্ড যোগ করুন</h3>
+        <p data-en="Sign out, then sign in. Open Settings → Keyboard → Input Sources → Add → Bangla. Add Okkhor first, then BD. If Okkhor is already there, add only BD. Other desktops can use ibus-setup.">লগআউট করে আবার ঢুকুন। Settings → Keyboard → Input Sources → Add → Bangla থেকে আগে Okkhor, তারপর BD যোগ করুন। Okkhor থাকলে শুধু BD যোগ করুন। অন্য ডেস্কটপে ibus-setup খুলুন।</p>
+        <ol>
+          <li><strong>English (US)</strong> <span data-en="Your existing default">আগের ডিফল্ট ইংরেজি কীবোর্ড</span></li>
+          <li><strong>Bangla (Okkhor)</strong> <span data-en="Phonetic · ami → আমি">ফোনেটিক · ami → আমি</span></li>
+          <li><strong>Bangla (BD)</strong> <span data-en="National · gfmd → আমি">জাতীয় · gfmd → আমি</span></li>
+        </ol>
+        <details>
+          <summary data-en="See the list in Ubuntu Settings">Ubuntu Settings-এ তালিকাটি দেখুন</summary>
+          <img class="sources-preview" src="assets/input-sources.png" width="1160" height="852" loading="lazy" alt="Ubuntu Settings → Keyboard · English (US), Bangla (Okkhor), Bangla (BD)" />
+        </details>
+        <h3 data-en="3. Switch with Super + Space">৩. Super + Space দিয়ে বদলান</h3>
+        <p data-en="In Phonetic, select a word with ↑ ↓ and accept with Enter. On GNOME Shell 46–50, enable Okkhor Suggestions in Extensions for even spacing. The panel follows your accent colour. Open its settings to turn on Black panel.">ফোনেটিকে ↑ ↓ দিয়ে শব্দ বেছে Enter চাপুন। দুই পাশে সমান ফাঁকের জন্য GNOME Shell 46–50-এ Extensions থেকে Okkhor Suggestions চালু করুন। সিস্টেমের রং থাকবে। কালো প্যানেল চাইলে এক্সটেনশনের সেটিংসে Black panel চালু করুন।</p>
+        <p data-en="In National, type gfmd hfQVfG for আমি বাংলা। Hold Shift for uppercase keys. Type consonants before vowel signs. Try jd → কি, jgN → ক্ষ, Aj → র্ক and jZ → ক্য.">জাতীয়তে gfmd hfQVfG লিখলে পাবেন আমি বাংলা। বড় হাতের অক্ষরে Shift চাপুন। ব্যঞ্জনবর্ণের পরে কার দিন। চেষ্টা করুন jd → কি, jgN → ক্ষ, Aj → র্ক ও jZ → ক্য।</p>
+        <details>
+          <summary data-en="Update or remove">আপডেট বা আনইনস্টল</summary>
+          <p data-en="Repeat your installation method with a fresh download and sign back in. To remove, switch to US, remove the two Bangla sources, then run sudo apt remove okkhor-ibus for the DEB or sudo bash uninstall.sh from the extracted ZIP folder. Remove one method before switching to the other.">আপডেটের জন্য নতুন ফাইল দিয়ে একইভাবে ইনস্টল করে আবার লগইন করুন। সরাতে US বেছে দুটি বাংলা সোর্স সরান। DEB হলে sudo apt remove okkhor-ibus চালান। ZIP হলে আগের ফোল্ডারে sudo bash uninstall.sh চালান। পদ্ধতি বদলানোর আগে পুরোনোটি সরান।</p>
+        </details>
+        <details>
+          <summary data-en="Missing keyboard or migrating from v0.2.0">কীবোর্ড দেখা যাচ্ছে না বা পুরোনো সংস্করণ ব্যবহার করছেন?</summary>
+          <p data-en="Check ibus list-engine | grep okkhor. On Ubuntu with Fcitx, disable the old add-on and choose IBus in im-config if switching frameworks. Sign back in. The legacy Flatpak is a standalone desktop app.">ibus list-engine | grep okkhor দিয়ে দেখুন। Ubuntu-তে Fcitx থেকে বদলাতে চাইলে আগের প্লাগইন বন্ধ করে im-config থেকে IBus বেছে আবার লগইন করুন। পুরোনো Flatpak আলাদা ডেস্কটপ অ্যাপ।</p>
+          <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/tag/v0.2.0">v0.2.0 ↗</a>
+          <a class="more" href="https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref">Flatpak v0.2.0 ↓</a>
+        </details>
+      </section>
+      <section class="wrap" id="panel-windows" role="tabpanel" aria-labelledby="tab-windows" tabindex="0">
+        <h2 data-en="Windows 11 · x64 preview">উইন্ডোজ ১১ · x64 প্রিভিউ</h2>
+        <p data-en="The previous v0.2.0 ZIP includes the phonetic keyboard, scratchpad and floating toolbar. The new portable EXE and installer are awaiting Windows testing.">আগের v0.2.0 ZIP-এ ফোনেটিক কীবোর্ড, খাতা ও ভাসমান টুলবার আছে। নতুন পোর্টেবল EXE ও ইনস্টলারের উইন্ডোজ পরীক্ষা বাকি।</p>
+        <div class="packages">
+          <article>
+            <h3>Okkhor v0.2.0</h3>
+            <p>Windows 11 x64 · WebView2 Runtime</p>
+            <a class="cta" href="https://github.com/AbdullahAlMaksud/okkhor/releases/download/v0.2.0/Okkhor-Windows-x64.zip" data-en="Download Windows ZIP ↓">উইন্ডোজ ZIP ডাউনলোড ↓</a>
+            <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/download/v0.2.0/SHA256SUMS.txt">SHA256SUMS.txt ↓</a>
+          </article>
+          <div class="toolbar-example">
+            <img src="assets/toolbar-white.png" alt="Okkhor · বাংলা / EN" />
+            <p data-en="Switch between Bangla and English from the toolbar.">টুলবার থেকে বাংলা বা ইংরেজি বেছে নিন।</p>
+          </div>
+        </div>
+        <h3 data-en="1. Check the ZIP">১. ZIP যাচাই করুন</h3>
+        <p data-en="This preview is unsigned. Open PowerShell in the download folder. Compare the hash below with the Windows ZIP entry in v0.2.0 SHA256SUMS.txt. Stop if they differ.">এই প্রিভিউতে ডিজিটাল স্বাক্ষর নেই। ডাউনলোড ফোল্ডারে PowerShell খুলে নিচের কমান্ড চালান। ফলাফল v0.2.0-এর SHA256SUMS.txt ফাইলে Windows ZIP-এর হ্যাশের সঙ্গে না মিললে থামুন।</p>
+        <pre><code>Get-FileHash .\Okkhor-Windows-x64.zip -Algorithm SHA256</code></pre>
+        <h3 data-en="2. Extract and run">২. ZIP খুলে চালু করুন</h3>
+        <p data-en="Choose Extract All. Keep every file together and run Okkhor.exe. Select an English keyboard in Windows, then বাংলা in Okkhor. Try typing ami in the scratchpad.">Extract All দিয়ে সব ফাইল এক ফোল্ডারে রেখে Okkhor.exe চালান। উইন্ডোজে ইংরেজি কীবোর্ড আর অক্ষরে বাংলা বেছে নিন। খাতায় ami লিখে দেখুন।</p>
+        <h3 data-en="3. Show the toolbar or quit">৩. টুলবার দেখান বা অ্যাপ বন্ধ করুন</h3>
+        <p data-en="Show the floating toolbar from Settings. Save notes before exiting. To update or remove the app, quit from the system tray before replacing or deleting the extracted folder.">সেটিংস থেকে ভাসমান টুলবার চালু করুন। বন্ধ করার আগে লেখা সেভ করুন। আপডেট বা আনইনস্টলের জন্য সিস্টেম ট্রে থেকে অ্যাপ বন্ধ করে ফোল্ডারটি বদলান বা মুছুন।</p>
+        <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/tag/v0.2.0" data-en="Read the v0.2.0 release notes ↗">v0.2.0 রিলিজের বিস্তারিত ↗</a>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <a class="brand" href="./"
+          ><img width="30" height="30" src="assets/okkhor.svg" alt="" />অক্ষর</a
+        ><a href="https://github.com/AbdullahAlMaksud/okkhor/releases"
+          >Releases</a
+        ><a href="https://github.com/AbdullahAlMaksud/okkhor/issues"
+          >Issues ↗</a
+        >
+      </div>
+    </footer>
+  </body>
+</html>

@@ -2,7 +2,7 @@
 
 Type **ami** with Phonetic or **gfmd** with Bangladesh National to write **আমি**. One offline IBus package works across supported Linux apps.
 
-[বাংলা নির্দেশিকা](Okkhor-BN.md) · [Install with GitHub CLI](#github-cli) · [Website](https://abdullahalmaksud.github.io/okkhor/) · [Build from source](CONTRIBUTING.md)
+[বাংলা নির্দেশিকা](Okkhor-BN.md) · [Install with GitHub CLI](#github-cli) · [Linux and Windows downloads](https://abdullahalmaksud.github.io/okkhor/download.html) · [Website](https://abdullahalmaksud.github.io/okkhor/) · [Build from source](CONTRIBUTING.md)
 
 | Download | Use |
 | --- | --- |
