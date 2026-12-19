@@ -6,6 +6,7 @@ const { keys, afterG, altGr }: Record<string, Record<string, string>> = layout;
 export function nationalKey(key: string, pending: boolean, alt: boolean) {
   if (pending && (key === "Escape" || key === "Backspace")) return "";
   if (key.length !== 1) return undefined;
+  if (key === " " && !alt) return pending ? "্ " : " ";
   const output = alt ? altGr[key] : keys[key];
   if (output === undefined) return undefined;
   if (!pending) return output;

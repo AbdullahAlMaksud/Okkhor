@@ -75,6 +75,13 @@ mod tests {
         assert_eq!(type_keys("zxcvbnmZXCVBNM"), "্রোেরনসম্যৌৈলণষশ");
         assert_eq!(type_keys("1234567890$^&"), "১২৩৪৫৬৭৮৯০৳×ঁ");
         assert_eq!(type_keys("gfgdgDgsgSgagcgCgxgX"), "আইঈউঊঋএঐওঔ");
+        assert_eq!(
+            type_keys(r##"!"#%*()_-=+[]{};:,<.>/?"##),
+            r##"!"#%*()_-=+[]{};:,<.>/?"##.replace('"', "”")
+        );
+        assert_eq!(type_keys("`~'\\|@"), "‘“’ৎঃ@");
+        assert_eq!(type_keys("g`g1g2g3g4g5g6g7g8g9g0"), "~৴৵৶৷৸৻৺ৡঌ৹");
+        assert_eq!(type_keys("g!g#g$g%g^g&g*g(g)"), "ঀঽ৲ৄৠৼৣৢ৽");
         assert_eq!(type_keys("gfmd"), "আমি");
         assert_eq!(type_keys("hfQVfG"), "বাংলা।");
         assert_eq!(type_keys("jgjjgNAjjzjZ"), "ক্কক্ষর্কক্রক্য");
@@ -92,7 +99,11 @@ mod tests {
             assert_eq!(n.input(k, true).as_deref(), Some(""));
             assert!(!n.pending);
         }
-        assert_eq!(n.input(ALT_GR | 106, true).as_deref(), Some("ক্ষ"));
+        let alt: String = "68[]qyuiojklcvnm."
+            .bytes()
+            .map(|key| n.input(ALT_GR | i32::from(key), true).unwrap())
+            .collect();
+        assert_eq!(alt, "÷°\u{200c}\u{200d}ঙ্কঞ্চঞ্জজ্ঞঙ্গক্ষৰৱৗব়্যষ্ণহ্ম়");
         assert_eq!(n.input(ALT_GR | 91, true).as_deref(), Some("\u{200c}"));
         assert_eq!(n.input(ALT_GR | 97, true), None);
         assert_eq!(n.input(32, true), None);

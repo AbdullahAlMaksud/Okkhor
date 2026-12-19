@@ -31,6 +31,10 @@ if [[ ${1:-} == --remove ]]; then
   exit
 fi
 command -v ibus-daemon >/dev/null || { echo "Install IBus first."; exit 1; }
+version=$(ibus version | awk '{print $NF}')
+if [[ $(printf '%s\n' 1.5.26 "$version" | sort -V | head -n 1) != 1.5.26 ]]; then
+  echo "Install IBus 1.5.26 or newer."; exit 1
+fi
 for f in "${files[@]}"; do
   [[ -f usr/$f && ! -L usr/$f ]] || { echo "Missing file: $f"; exit 1; }
   if [[ -L $root/$f || ( -e $root/$f && ! -f $marker ) ]]; then

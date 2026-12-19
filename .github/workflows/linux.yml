@@ -55,6 +55,15 @@ jobs:
           (cd build/linux && sha256sum -c SHA256SUMS.txt)
       - name: Check ZIP install, update, removal and DEB conflict
         run: bash scripts/check-ibus-zip.sh
+      - name: Install, reinstall and remove DEB on a clean runner
+        run: |
+          cd build/linux
+          grep -E '^[0-9a-f]{64}  okkhor-ibus_amd64\.deb$' SHA256SUMS.txt | sha256sum -c -
+          sudo apt-get install -y ./okkhor-ibus_amd64.deb
+          sudo dpkg -i ./okkhor-ibus_amd64.deb
+          /usr/libexec/ibus-engine-okkhor --check
+          sudo apt-get remove -y okkhor-ibus
+          test ! -f /usr/share/ibus/component/okkhor.xml
       - name: Type with both packaged layouts in GNOME Text Editor
         run: python3 scripts/check-linux-input.py --ibus build/linux/okkhor-ibus_amd64.deb
       - uses: actions/upload-artifact@v7
@@ -105,10 +114,14 @@ jobs:
       - name: Build Windows desktop, test WebView and package both EXEs
         env:
           RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-gnu
-        run: ./scripts/windows.ps1 -TestUI
+        run: |
+          try { ./scripts/windows.ps1 -TestUI }
+          catch { Write-Host "::error::$($_.Exception.Message)"; throw }
       - name: Check portable, setup, upgrade and uninstall
         timeout-minutes: 5
-        run: ./scripts/check-windows.ps1
+        run: |
+          try { ./scripts/check-windows.ps1 }
+          catch { Write-Host "::error::$($_.Exception.Message)"; throw }
       - uses: actions/upload-artifact@v7
         with:
           name: Okkhor-Windows-x64

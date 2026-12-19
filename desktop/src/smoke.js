@@ -57,7 +57,9 @@
     await switchLayout(true);
     pad.setSelectionRange(0, pad.value.length);
     for (const key of "gfmd hfQVfG jgN") keydown(key);
-    await check(() => pad.value === "আমি বাংলা। ক্ষ");
+    await check(() => pad.value === "আমি বাংলা। ক্ষ").catch(() => {
+      throw Error("National layout produced " + JSON.stringify(pad.value));
+    });
     keydown("g");
     keydown("Backspace");
     await check(() => pad.value === "আমি বাংলা। ক্ষ");
