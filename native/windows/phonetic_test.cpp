@@ -130,14 +130,19 @@ int main() {
   mode = nationalFlag | banglaFlag;
   reset();
   testOutput.clear();
-  type("gfmd hf");
+  type("gfmd");
+  assert(testOutput == L"আমি");
+  // With no pending virama the focused editor handles a regular Space.
+  assert(!apply(first, VK_SPACE, false, false));
+  testOutput.clear();
+  type("hf");
   assert(apply(first, 'Q', true, false));
   assert(apply(first, 'V', true, false));
   type("f");
   assert(apply(first, 'G', true, false));
-  assert(testOutput == L"আমি বাংলা।");
+  assert(testOutput == L"বাংলা।");
   assert(apply(first, 'J', false, false, true));
-  assert(testOutput == L"আমি বাংলা।ক্ষ");
+  assert(testOutput == L"বাংলা।ক্ষ");
   ok_destroy(engine);
   puts("PASS: Bengali phrase, UTF-16 Win32 EDIT, English toggle, candidates, "
        "backspace, punctuation, cancel, password, read-only, UI Automation and "

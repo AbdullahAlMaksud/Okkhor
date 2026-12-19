@@ -1,21 +1,75 @@
 # Okkhor · অক্ষর
 
-A Bengali phonetic keyboard for Windows and Linux. Type **ami** and the active word changes from **আ** to **আম** to **আমি**. The desktop companion includes a scratchpad, an editable dictionary and optional voice typing.
+Type **ami** with Phonetic or **gfmd** with Bangladesh National to write **আমি**. Linux uses one offline IBus engine. Windows includes a scratchpad, floating toolbar, tray, themes, dictionary and optional voice typing.
 
-[Linux setup](#linux) · [Website](https://abdullahalmaksud.github.io/okkhor/) · [Windows x64 ZIP](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Windows-x64.zip) · [Linux desktop DEB](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor_amd64.deb) · [Flatpak](https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref) · [Linux portable](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Linux-x86_64-portable.tar.gz) · [বাংলা নির্দেশিকা](Okkhor-BN.md) · [Contributing](CONTRIBUTING.md)
+[বাংলা নির্দেশিকা](Okkhor-BN.md) · [Linux](#linux) · [Windows](#windows-x64) · [Releases](https://github.com/AbdullahAlMaksud/okkhor/releases) · [Build from source](CONTRIBUTING.md)
 
-![Okkhor desktop preview with the Color theme and sample text](docs/assets/app-color.png)
+This guide describes the two-layout build. Until the four files below appear in Releases, use [test artifacts from a successful run](https://github.com/AbdullahAlMaksud/okkhor/actions/workflows/linux.yml?query=branch%3Acodex%2Fibus-national-packaging) or follow the [v0.2.0 guide](https://github.com/AbdullahAlMaksud/okkhor/blob/v0.2.0/README.md) for the old packages. GitHub wraps test artifacts in a ZIP. Extract that outer ZIP first. The release commands below require the published files and checksum list.
 
-## Windows quick start
+| Platform | Choose one file | Update |
+| --- | --- | --- |
+| Ubuntu GNOME amd64 | `okkhor-ibus_amd64.deb` | Install the new DEB |
+| Other compatible IBus x86-64 systems | `Okkhor-IBus-x86_64.zip` | Run the new installer |
+| Windows x64 | `Okkhor-Setup-x64.exe` | Quit from the tray and run the new setup |
+| Windows x64 without installation | `Okkhor-Portable-x64.exe` | Quit from the tray and replace the EXE |
 
-1. Download and extract the **entire** ZIP. Keep OkkhorPhonetic.exe and the other files next to Okkhor.exe. The Windows 11 x64 preview needs WebView2 Runtime. The binaries are unsigned. Compare the output of the command below with [SHA256SUMS.txt](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt).
-2. Start Okkhor.exe. Choose an English Windows keyboard layout and select বাংলা in Okkhor. Try typing **ami banglay gan gai** in the scratchpad or a supported text field.
-3. Use Settings → ভাসমান টুলবার to show the floating toolbar. Drag the dots to move it, click বাংলা or EN to switch, and click the minus to hide it. Settings → থিম offers White, Color and Black.
-4. Copy any scratchpad text you want to keep before quitting. The window close button hides the app. To stop the helper and exit fully, use the tray menu. Exit before replacing or deleting the application folder.
+## Linux
 
-    Get-FileHash .\Okkhor-Windows-x64.zip -Algorithm SHA256
+**Upgrading from the full Okkhor DEB removes the Linux editor, toolbar and voice tools.** Save open notes first. The dictionary stays in your data folder. Use one packaging method at a time. The release build targets Ubuntu 24.04 amd64. Other distributions need compatible GLib, glibc and IBus 1.5.26 or newer.
 
-The portable helper starts with the app. No DLL registration is required. The optional Windows TSF implementation is experimental, requires separate developer setup and has not passed registration testing. Never activate two phonetic input methods simultaneously.
+### Install or update
+
+Download the DEB and `SHA256SUMS.txt` from the same release into an empty directory. Open a terminal there. The last command runs only after the named file passes verification. You can also open the verified DEB in App Center.
+
+```sh
+grep -E '^[0-9a-f]{64}  okkhor-ibus_amd64\.deb$' SHA256SUMS.txt | sha256sum -c - &&
+sudo apt install ./okkhor-ibus_amd64.deb
+```
+
+With [GitHub CLI](https://cli.github.com/), use this in a new directory instead. For updates, repeat with the new release.
+
+```sh
+gh release download -R AbdullahAlMaksud/okkhor \
+  -p 'okkhor-ibus_amd64.deb' -p 'SHA256SUMS.txt' &&
+grep -E '^[0-9a-f]{64}  okkhor-ibus_amd64\.deb$' SHA256SUMS.txt | sha256sum -c - &&
+sudo apt install ./okkhor-ibus_amd64.deb
+```
+
+For the ZIP, install IBus first. Download the ZIP and checksum list, open an empty download folder containing only those files, and run the following. Keep the extracted folder for removal. The script checks the CPU, libraries and existing installation before copying files into `/usr`.
+
+```sh
+grep -E '^[0-9a-f]{64}  Okkhor-IBus-x86_64\.zip$' SHA256SUMS.txt | sha256sum -c - &&
+unzip Okkhor-IBus-x86_64.zip &&
+cd Okkhor-IBus &&
+sudo bash install.sh
+```
+
+### Add input sources
+
+Sign out and back in. Open **Settings → Keyboard → Input Sources → Add → Bangla** and add Okkhor followed by BD. Keep your preferred default first. Existing Okkhor Phonetic users already have the first Bangla source. On other desktops use `ibus-setup` with IBus active.
+
+1. **English (US)** — your existing keyboard.
+2. **Bangla (Okkhor)** — phonetic. Type `hobe`, choose with ↑ or ↓, accept with Space or Enter, cancel with Esc. To use the black suggestion panel, enable **Okkhor Suggestions** in GNOME Extensions on Shell 46–50.
+3. **Bangla (BD)** — National. Type `gfmd hfQVfG` for আমি বাংলা। Hold Shift for uppercase keys. Enter vowel signs after consonants. Try `jd` → কি, `jgN` → ক্ষ, `Aj` → র্ক, `jz` → ক্র and `jZ` → ক্য. Press `gg` for an explicit virama. See the [key table](engine/national.json) and [sources](THIRD-PARTY.md).
+
+[View the Ubuntu Settings screenshot](docs/assets/input-sources.png)
+
+Switch with **Super + Space**. If a source is missing, check `ibus list-engine | grep okkhor` after signing back in. On Ubuntu configured for Fcitx, use Input Method Configuration (`im-config`) to select IBus and sign back in. Do this only if you intend to switch frameworks. Installing Okkhor leaves your input sources unchanged.
+
+### Remove or migrate
+
+Select US, remove the two Bangla sources and run `sudo apt remove okkhor-ibus` or `sudo bash uninstall.sh` in the extracted ZIP directory. Sign back in. Remove a ZIP installation before switching to the DEB and vice versa.
+
+The [v0.2.0 desktop, Fcitx and bundle](https://github.com/AbdullahAlMaksud/okkhor/releases/tag/v0.2.0) and [signed Flatpak repository](https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref) remain available. Flatpak does not install these IBus sources. Save notes, exit the desktop and disable the old Fcitx entry before switching. You can remove that add-on with `sudo apt remove fcitx5-okkhor` or the user Flatpak with `flatpak uninstall --user org.okkhor.keyboard`. Keep the data directory if you want to reuse your dictionary.
+
+## Windows x64
+
+1. Choose Setup for a Start Menu entry and removal via **Settings → Apps → Installed apps**, or run Portable directly. Both use [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Portable extracts runtime files temporarily, uses the same personal data folder and has no startup switch. The EXEs are unsigned. Compare `Get-FileHash .\Okkhor-Setup-x64.exe -Algorithm SHA256` (or the portable file) with the matching release checksum.
+2. Select an English keyboard in Windows. Choose **ফোনেটিক** or **জাতীয়** in the scratchpad. The selected layout also applies in supported text fields when **অন্য অ্যাপে বাংলা** is enabled. Try the examples above.
+3. Enable **ভাসমান টুলবার** in Settings. Drag the dots to move the toolbar, click বাংলা or EN to switch, and click the minus to hide it.
+4. Copy any text you want to keep. Closing the window hides the app. Quit from the tray before updating or switching packages.
+
+![Desktop preview with sample text](docs/assets/app-color.png)
 
 ## Language indicator and shortcuts
 
@@ -39,141 +93,10 @@ Search 119 examples in **ফোনেটিক কী-ম্যাপ** or [look
 
 ![Searchable phonetic map](docs/assets/app-map.png)
 
-## Linux
-
-[বাংলা নির্দেশিকা](Okkhor-BN.md#linux) · [Install and update on Linux](https://abdullahalmaksud.github.io/okkhor/#linux)
-
-For Ubuntu GNOME, choose the DEB to type in other apps. Choose Flatpak for the scratchpad with signed updates. Both support 64-bit Intel and AMD PCs.
-
-![Okkhor Ink · হবে / hobe](docs/assets/linux-suggestions.png)
-
-### Ubuntu GNOME · Manual installation
-
-[okkhor_amd64.deb ↓](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor_amd64.deb)
-
-[SHA256SUMS.txt ↓](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt)
-
-1. Download both files from the same release into a new folder. The DEB is built on Ubuntu 24.04 for amd64. Right-click inside the folder and choose **Open in Terminal**.
-1. Check the download with the first command below. Continue only if you see **okkhor_amd64.deb: OK**. Open the DEB in App Center and click **Install**, or use the second command.
-
-```sh
-sha256sum -c SHA256SUMS.txt --ignore-missing
-```
-
-```sh
-sudo apt install ./okkhor_amd64.deb
-```
-
-#### Start typing in other apps
-
-1. Save your work, **sign out and sign back in**. Open **Okkhor → সেটিংস → কীবোর্ড যোগ করুন**. This adds Okkhor Phonetic to IBus and keeps your existing keyboard order.
-1. For the black popup, choose **কালো সাজেশন প্যানেল → চালু করুন**. The optional Okkhor Suggestions extension applies to Okkhor on GNOME 46–50. Typing also works with the standard panel.
-1. In Text Editor, press **Super + Space** to select Okkhor Phonetic. Type `hobe` to see **হবে**. Use ↑ or ↓ and Enter to choose a spelling. Press Super + Space again to switch back.
-
-### Manual update · Ubuntu DEB
-
-Save your text and quit Okkhor from the tray. Download the latest DEB and checksum into a new folder. Repeat the verification and apt install steps above, then sign out and back in. No uninstall is needed. A local DEB does not add an APT update repository.
-
-Check the installed version with this command. If you used Fcitx 5 with 0.1.x, read the migration instructions below before updating.
-
-```sh
-dpkg-query -W okkhor
-```
-
-### Flatpak · First installation
-
-For the scratchpad and voice typing, install from Okkhor’s signed repository. Flathub supplies the GNOME runtime. On Ubuntu, run this once if Flatpak is missing. On other distributions install Flatpak with your package manager.
-
-```sh
-sudo apt update
-sudo apt install flatpak
-```
-
-Open the installer below in a Flatpak-capable software center, or run the following commands. Confirm the app and runtime when prompted.
-
-[okkhor.flatpakref ↓](https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref)
-
-```sh
-flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak install --user --from https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref
-```
-
-Launch Okkhor and type `ami` in বাংলা mode. Flatpak leaves the system keyboard unchanged. For typing across apps on Ubuntu, use the DEB above or the separate Fcitx add-on below.
-
-```sh
-flatpak run org.okkhor.keyboard
-```
-
-### Flatpak · Update
-
-Save your text, quit from the tray and run this command. Reopen the app when it finishes. Update any separately installed keyboard DEB manually.
-
-```sh
-flatpak update --user org.okkhor.keyboard
-```
-
-Check the version and origin. If you used a standalone .flatpak bundle, switch once to the signed source by adding `--reinstall` after `flatpak install` in the installation step.
-
-```sh
-flatpak info --user org.okkhor.keyboard
-```
-
-### Missing input source or switching from Fcitx 5?
-
-After installing the full DEB, sign back in. In Ubuntu Settings → Keyboard → Input Sources → Add, look under Bangla for **Okkhor Phonetic**. Keep English (US) first if you want it as the default. For the theme, check Extensions → Okkhor Suggestions.
-
-If you previously chose Fcitx via im-config and want Ubuntu’s IBus, run `im-config -n ibus` and sign out and back in. APT may offer to remove the old 0.1.x fcitx5-okkhor plug-in during DEB installation. Review the proposed changes.
-
-To keep Fcitx, use the separate plug-in below. Since 0.2.0 the full DEB provides IBus. If you are upgrading the old full DEB and keeping Fcitx, update the full DEB first, then install the new plug-in before signing out.
-
-### Fcitx 5 · Optional keyboard and theme
-
-[fcitx5-okkhor_amd64.deb ↓](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/fcitx5-okkhor_amd64.deb)
-
-On Ubuntu amd64, download and verify the plug-in with the matching SHA256SUMS.txt as above. Look for **fcitx5-okkhor_amd64.deb: OK**. Run the same install command with each new verified file to update.
-
-```sh
-sudo apt install ./fcitx5-okkhor_amd64.deb
-```
-
-Only if setting up Fcitx for the first time, note your old framework with `im-config -m`, then run these commands.
-
-```sh
-sudo apt install im-config fcitx5-config-qt fcitx5-frontend-gtk3 fcitx5-frontend-gtk4 fonts-noto-core
-im-config -n fcitx5
-```
-
-Sign out and back in. Run `fcitx5-configtool`. Keep Keyboard – English (US) first. Clear Only Show Current Language, add Okkhor Phonetic and click Apply. Try **Ctrl + Space** in Text Editor.
-
-In Addons → Classic User Interface → Configure, set Theme and Dark Theme to **Okkhor Ink**. This affects all Fcitx keyboards using the classic panel. Some apps draw their own popup.
-
-### Portable · Run and update from a folder
-
-[Okkhor-Linux-x86_64-portable.tar.gz ↓](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Linux-x86_64-portable.tar.gz)
-
-Verify the archive as above. Extract it into an empty folder and keep the files together. To update, quit and extract the new archive in a fresh folder. Requires compatible GTK 3, WebKitGTK 4.1, Ayatana AppIndicator, ALSA and D-Bus libraries.
-
-```sh
-tar -xzf Okkhor-Linux-x86_64-portable.tar.gz
-./okkhor/okkhor
-```
-
-### Fix an old Flatpak address
-
-Run `flatpak remotes --user --columns=name,url`. Only if the remote named okkhor has /Okkhor/ with a capital O, correct the address once and retry the update.
-
-```sh
-flatpak remote-modify --user --url=https://abdullahalmaksud.github.io/okkhor/flatpak/ okkhor
-```
-
-### Remove Okkhor
-
-Save your text and quit from the tray. Select US, remove Okkhor from Input Sources or Fcitx and restore your theme. Use `sudo apt remove okkhor` for the DEB, `sudo apt remove fcitx5-okkhor` for the plug-in or `flatpak uninstall --user org.okkhor.keyboard` for Flatpak. For portable, remove its folder. Shared settings and models usually remain in ~/.local/share/Okkhor.
-
-## Speech and privacy
+## Windows speech and privacy
 
 - Phonetic conversion and suggestions run locally. The Windows helper uses keyboard and mouse hooks to handle composition and reset it on focus or pointer changes. It checks editable-field metadata. To replace a complex draft it may compare a short range behind the caret with that draft. It does not use clipboard paste or save a typing history.
-- Fields identified as passwords or read-only are excluded. Avoid sensitive fields. Apps can misreport accessibility information. Custom editors, elevated windows and editors without text range support may reject input or corrections. Turn off **অন্য অ্যাপে ফোনেটিক** to use only the scratchpad.
+- Fields identified as passwords or read-only are excluded. Avoid sensitive fields. Apps can misreport accessibility information. Custom editors, elevated windows and editors without text range support may reject input or corrections. Turn off **অন্য অ্যাপে বাংলা** to use only the scratchpad.
 - The scratchpad is temporary. Settings, the dictionary, learned spellings and downloaded models are kept under **%LOCALAPPDATA%\\Okkhor** or **$XDG_DATA_HOME/Okkhor** (usually ~/.local/share/Okkhor). Disable spelling memory in Settings, or delete individual entries in the dictionary.
 - Open **ভয়েস টাইপিং** to download the [Bangla Whisper Small Q5 model](https://huggingface.co/tastudioby0mf99/tas-bangla-whisper) once for local transcription. Grant microphone access, return to the scratchpad and use the microphone button. Each recording is limited to 60 seconds. Keep the scratchpad focused. Windows portable dictation targets the scratchpad.
 - Optional Groq mode sends recorded audio to [Groq](https://console.groq.com/docs/speech-to-text) using your own API key. The OS credential store holds the key. Service quotas and charges may apply. A local fallback cannot retract an audio upload. Always proofread transcripts. In the [offline benchmark](VOICE-BN.md), the raw model had a 47.03% word error rate on 100 Bengali FLEURS clips. This does not measure cloud dictation.

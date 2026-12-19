@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>অক্ষর · Okkhor | বাংলা ফোনেটিক কীবোর্ড</title>
+    <title>অক্ষর · Okkhor | বাংলা ফোনেটিক ও জাতীয় কীবোর্ড</title>
     <meta
       name="description"
-      content="Okkhor is a Bengali phonetic keyboard for Windows and Linux. Type in Bangla, look up keys and dictate in the desktop editor."
+      content="Okkhor is a Bangla keyboard with Phonetic and National layouts for Linux IBus and Windows. The Windows app includes a scratchpad and voice typing."
     />
     <link rel="icon" href="assets/okkhor.svg" />
     <link rel="stylesheet" href="style.css" />
@@ -43,42 +43,19 @@
                 >নিজের ভাষা।</em
               >
             </h1>
-            <p
-              data-en="Type ami and watch আ become আম, then আমি. Pick a spelling as you go, or dictate in the desktop editor."
-            >
-              ইংরেজি অক্ষরে ami লিখলে সঙ্গে সঙ্গে দেখবেন আ → আম → আমি। পছন্দের
-              বানান বেছে নিন, অথবা লেখার খাতায় মুখে বলে লিখুন।
+            <p data-en="Type ami in Phonetic or gfmd in National to write আমি. Use the offline IBus keyboard on Linux or the full desktop app on Windows.">
+              ফোনেটিকে ami বা জাতীয় লেআউটে gfmd লিখলেই আমি। লিনাক্সে অফলাইন IBus কীবোর্ড, উইন্ডোজে খাতা ও ভয়েসসহ পুরো অ্যাপ।
             </p>
             <div class="downloads">
-              <a
-                class="cta"
-                href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Windows-x64.zip"
-                ><svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></svg
-                >Windows x64 ZIP</a
-              >
-              <a
-                class="cta alt"
-                href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor_amd64.deb"
-                >Ubuntu .deb ↓</a
-              >
-              <a
-                class="cta alt"
-                href="https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref" download="okkhor.flatpakref"
-                >Flatpak ↓</a
-              >
+              <a class="cta" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor-ibus_amd64.deb">Ubuntu DEB ↓</a>
+              <a class="cta" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Setup-x64.exe">Windows Setup ↓</a>
             </div>
-            <a
-              class="portable"
-              href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Linux-x86_64-portable.tar.gz"
-              data-en="Download portable Linux desktop (.tar.gz) ↓"
-              >লিনাক্স পোর্টেবল ডাউনলোড (.tar.gz) ↓</a
-            >
+            <a class="portable" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-IBus-x86_64.zip">Linux IBus ZIP ↓</a>
+            <a class="portable" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Portable-x64.exe">Windows Portable EXE ↓</a>
             <a class="portable" href="#linux" data-en="Linux installation and updates →">লিনাক্স ইনস্টল ও আপডেট →</a>
-            <small
-              data-en="Windows portable ZIP · Ubuntu 24.04 x64 DEB with IBus"
-              >উইন্ডোজ পোর্টেবল ZIP · Ubuntu 24.04 x64-এর DEB-এ IBus কীবোর্ড</small
-            >
+            <small data-en="64-bit Intel and AMD PCs · Windows requires WebView2">
+              ৬৪-বিট Intel ও AMD কম্পিউটার · উইন্ডোজে WebView2 প্রয়োজন
+            </small>
           </div>
           <div class="preview">
             <div class="scene">
@@ -124,16 +101,13 @@
       </section>
       <div class="guide">
         <section class="wrap" id="guide">
-          <h2 data-en="Your first words">লেখা শুরু করুন</h2>
+          <h2 data-en="Get started on Windows">উইন্ডোজে লেখা শুরু করুন</h2>
           <div class="steps">
             <article>
               <b>01</b>
-              <h3 data-en="Open Okkhor">অক্ষর খুলুন</h3>
-              <p
-                data-en="Unzip the entire Windows package. Open Okkhor.exe and select বাংলা. Press F12 to switch back to English."
-              >
-                উইন্ডোজের ZIP ফাইলটি পুরোটা খুলুন। Okkhor.exe চালিয়ে বাংলা
-                বাছুন। F12 চাপলে ইংরেজিতে ফিরবেন।
+              <h3 data-en="Choose your Windows app">উইন্ডোজে একটি বেছে নিন</h3>
+              <p data-en="Run Setup for a Start Menu entry or open Portable directly. Select Phonetic or National in the scratchpad. Press F12 for English.">
+                Start Menu-তে রাখতে Setup চালান। সরাসরি চালাতে Portable খুলুন। খাতায় ফোনেটিক বা জাতীয় বাছুন। F12 চাপলে ইংরেজিতে ফিরবেন।
               </p>
             </article>
             <article>
@@ -170,82 +144,56 @@
         <div class="linux-title">
           <div>
             <h2 data-en="Install on Linux">লিনাক্সে ইনস্টল করুন</h2>
-            <p data-en="For Ubuntu GNOME, choose the DEB to type in other apps. Choose Flatpak for the scratchpad with signed updates. Both support 64-bit Intel and AMD PCs.">Ubuntu GNOME-এ অন্য অ্যাপেও বাংলা লিখতে DEB নিন। সাইন করা আপডেটসহ লেখার খাতার জন্য Flatpak নিন। দুটোই ৬৪-বিট Intel ও AMD কম্পিউটারের জন্য।</p>
+            <p data-en="One IBus package adds two layouts. Save open notes first. Replacing the old Okkhor DEB removes its desktop editor, toolbar and voice features. Your dictionary stays.">এক প্যাকেজে দুটো লেআউট। পুরোনো অক্ষর DEB বদলালে খাতা, টুলবার ও ভয়েস সরে যাবে। আগে লেখা সেভ করুন। অভিধান থাকবে।</p>
           </div>
-          <img src="assets/linux-suggestions.png" width="375" height="95" loading="lazy" alt="Okkhor Ink · হবে / hobe" />
+          <img src="assets/linux-suggestions.png" width="375" height="95" loading="lazy" alt="Okkhor · হবে / hobe" />
         </div>
-        <h3 data-en="Ubuntu GNOME · Manual installation">Ubuntu GNOME · ম্যানুয়াল ইনস্টল</h3>
-          <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor_amd64.deb">okkhor_amd64.deb ↓</a>
-          <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt ↓</a>
+        <h3 data-en="1. Install the Ubuntu DEB">১. Ubuntu-তে DEB ইনস্টল করুন</h3>
+        <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor-ibus_amd64.deb">okkhor-ibus_amd64.deb ↓</a>
+        <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt ↓</a>
+        <p data-en="Save both files to a new folder and open a terminal there. This checks the DEB before installing. You can also open the verified file in App Center.">দুটি ফাইল নতুন ফোল্ডারে নামিয়ে সেখানে টার্মিনাল খুলুন। নিচের কমান্ডে যাচাই সফল হলেই ইনস্টল শুরু হবে। যাচাই করা ফাইল App Center-এ খুলেও ইনস্টল করতে পারেন।</p>
+        <pre><code>grep -E '^[0-9a-f]{64}  okkhor-ibus_amd64\.deb$' SHA256SUMS.txt | sha256sum -c - &amp;&amp;
+sudo apt install ./okkhor-ibus_amd64.deb</code></pre>
+        <details>
+          <summary data-en="Download and install with GitHub CLI">GitHub CLI দিয়ে ডাউনলোড ও ইনস্টল</summary>
+          <p data-en="If you already use gh, run this in an empty folder instead.">আগে থেকেই gh ব্যবহার করলে সরাসরি খালি ফোল্ডারে এটি চালান।</p>
+          <pre><code>gh release download -R AbdullahAlMaksud/okkhor \
+  -p 'okkhor-ibus_amd64.deb' -p 'SHA256SUMS.txt' &amp;&amp;
+grep -E '^[0-9a-f]{64}  okkhor-ibus_amd64\.deb$' SHA256SUMS.txt | sha256sum -c - &amp;&amp;
+sudo apt install ./okkhor-ibus_amd64.deb</code></pre>
+        </details>
+        <details>
+          <summary data-en="Other compatible Linux systems · IBus ZIP">অন্যান্য Linux-এ IBus ZIP</summary>
+          <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-IBus-x86_64.zip">Okkhor-IBus-x86_64.zip ↓</a>
+          <p data-en="Requires x86-64, IBus 1.5.26 or newer and libraries compatible with the Ubuntu 24.04 build. Download the ZIP and checksum list to an empty folder. Keep the extracted folder for removal.">x86-64, IBus 1.5.26 বা নতুন সংস্করণ ও Ubuntu 24.04 বিল্ডের উপযোগী লাইব্রেরি লাগবে। ZIP ও SHA256SUMS.txt খালি ফোল্ডারে রাখুন। খোলার পর ফোল্ডারটি আনইনস্টলের জন্য রেখে দিন।</p>
+          <pre><code>grep -E '^[0-9a-f]{64}  Okkhor-IBus-x86_64\.zip$' SHA256SUMS.txt | sha256sum -c - &amp;&amp;
+unzip Okkhor-IBus-x86_64.zip &amp;&amp;
+cd Okkhor-IBus &amp;&amp;
+sudo bash install.sh</code></pre>
+        </details>
+        <h3 data-en="2. Add the keyboards">২. কীবোর্ড যোগ করুন</h3>
+        <p data-en="Sign out, then sign in. Open Settings → Keyboard → Input Sources → Add → Bangla. Add Okkhor first, then BD. If Okkhor is already there, add only BD. Other desktops can use ibus-setup.">লগআউট করে আবার ঢুকুন। Settings → Keyboard → Input Sources → Add → Bangla থেকে আগে Okkhor, তারপর BD যোগ করুন। Okkhor থাকলে শুধু BD যোগ করুন। অন্য ডেস্কটপে ibus-setup খুলুন।</p>
         <ol>
-          <li data-en="Download both files from the same release into a new folder. The DEB is built on Ubuntu 24.04 for amd64. Right-click inside the folder and choose Open in Terminal.">একই রিলিজের ওপরের দুটি ফাইল নতুন একটি ফোল্ডারে নামান। DEB তৈরি হয়েছে Ubuntu 24.04 amd64-এ। ফোল্ডারের ভেতরে ডান ক্লিক করে Open in Terminal বাছুন।</li>
-          <li data-en="Check the download with the first command below. Continue only if you see okkhor_amd64.deb: OK. Open the DEB in App Center and click Install, or use the second command.">নিচের প্রথম কমান্ডে okkhor_amd64.deb: OK এলে DEB ফাইলটি App Center-এ খুলে Install চাপুন। টার্মিনাল থেকে ইনস্টল করতে দ্বিতীয় কমান্ড দিন।</li>
-        </ol>
-          <pre><code>sha256sum -c SHA256SUMS.txt --ignore-missing</code></pre>
-          <pre><code>sudo apt install ./okkhor_amd64.deb</code></pre>
-          <h4 data-en="Start typing in other apps">অন্য অ্যাপে বাংলা লিখুন</h4>
-        <ol>
-          <li data-en="Save your work, sign out and sign back in. Open Okkhor → সেটিংস → কীবোর্ড যোগ করুন. This adds Okkhor Phonetic to IBus and keeps your existing keyboard order.">কাজ সেভ করে লগআউট করে আবার লগইন করুন। অক্ষর → সেটিংস → কীবোর্ড যোগ করুন চাপুন। আগের কীবোর্ডগুলোর ক্রম ঠিক রেখে IBus-এ Okkhor Phonetic যোগ হবে।</li>
-          <li data-en="For the black popup, choose কালো সাজেশন প্যানেল → চালু করুন. The optional Okkhor Suggestions extension applies to Okkhor on GNOME 46–50. Typing also works with the standard panel.">কালো পপআপের জন্য কালো সাজেশন প্যানেল → চালু করুন চাপুন। ঐচ্ছিক Okkhor Suggestions এক্সটেনশনটি GNOME 46–50-এ শুধু অক্ষরের জন্য কাজ করে। সাধারণ প্যানেলেও টাইপ করা যায়।</li>
-          <li data-en="In Text Editor, press Super + Space to select Okkhor Phonetic. Type hobe to see হবে. Use ↑ or ↓ and Enter to choose a spelling. Press Super + Space again to switch back.">Text Editor খুলে Super + Space চেপে Okkhor Phonetic বাছুন। hobe লিখলে হবে দেখাবে। ↑ বা ↓ দিয়ে বানান বেছে Enter চাপুন। আগের কীবোর্ডে ফিরতে আবার Super + Space চাপুন।</li>
+          <li><strong>English (US)</strong> <span data-en="Your existing default">আগের ডিফল্ট ইংরেজি কীবোর্ড</span></li>
+          <li><strong>Bangla (Okkhor)</strong> <span data-en="Phonetic · ami → আমি">ফোনেটিক · ami → আমি</span></li>
+          <li><strong>Bangla (BD)</strong> <span data-en="National · gfmd → আমি">জাতীয় · gfmd → আমি</span></li>
         </ol>
         <details>
-          <summary data-en="Manual update · Ubuntu DEB">ম্যানুয়াল আপডেট · Ubuntu DEB</summary>
-          <p data-en="Save your text and quit Okkhor from the tray. Download the latest DEB and checksum into a new folder. Repeat the verification and apt install steps above, then sign out and back in. No uninstall is needed. A local DEB does not add an APT update repository.">লেখা সেভ করে ট্রে থেকে অক্ষর বন্ধ করুন। নতুন ফোল্ডারে সর্বশেষ DEB ও SHA256SUMS.txt নামান। ওপরের যাচাই ও apt install কমান্ড আবার চালান। লগআউট করে আবার লগইন করুন। পুরোনো অ্যাপ সরাতে হবে না। এই DEB-এর আপডেট নিজে ডাউনলোড করতে হয়।</p>
-          <p data-en="Check the installed version with this command. If you used Fcitx 5 with 0.1.x, read the migration instructions below before updating.">ইনস্টল করা ভার্সন দেখতে নিচের কমান্ড দিন। ০.১.x-এ Fcitx 5 ব্যবহার করলে আপডেটের আগে নিচে কীবোর্ড বদলের নিয়ম পড়ুন।</p>
-          <pre><code>dpkg-query -W okkhor</code></pre>
+          <summary data-en="See the list in Ubuntu Settings">Ubuntu Settings-এ তালিকাটি দেখুন</summary>
+          <img class="sources-preview" src="assets/input-sources.png" width="1160" height="852" loading="lazy" alt="Ubuntu Settings → Keyboard · English (US), Bangla (Okkhor), Bangla (BD)" />
+        </details>
+        <h3 data-en="3. Switch with Super + Space">৩. Super + Space দিয়ে বদলান</h3>
+        <p data-en="In Phonetic, use ↑ ↓ to choose a spelling and Enter to accept. For the black panel, enable Okkhor Suggestions in GNOME Extensions on Shell 46–50.">ফোনেটিকে ↑ ↓ দিয়ে শব্দ বেছে Enter চাপুন। কালো প্যানেলের জন্য GNOME Shell 46–50-এ Extensions থেকে Okkhor Suggestions চালু করুন।</p>
+        <p data-en="In National, type gfmd hfQVfG for আমি বাংলা। Hold Shift for uppercase keys. Type consonants before vowel signs. Try jd → কি, jgN → ক্ষ, Aj → র্ক and jZ → ক্য.">জাতীয়তে gfmd hfQVfG লিখলে পাবেন আমি বাংলা। বড় হাতের অক্ষরে Shift চাপুন। ব্যঞ্জনবর্ণের পরে কার দিন। চেষ্টা করুন jd → কি, jgN → ক্ষ, Aj → র্ক ও jZ → ক্য।</p>
+        <details>
+          <summary data-en="Update or remove">আপডেট বা আনইনস্টল</summary>
+          <p data-en="Repeat your installation method with a fresh download and sign back in. To remove, switch to US, remove the two Bangla sources, then run sudo apt remove okkhor-ibus for the DEB or sudo bash uninstall.sh from the extracted ZIP folder. Remove one method before switching to the other.">আপডেটের জন্য নতুন ফাইল দিয়ে একইভাবে ইনস্টল করে আবার লগইন করুন। সরাতে US বেছে দুটি বাংলা সোর্স সরান। DEB হলে sudo apt remove okkhor-ibus চালান। ZIP হলে আগের ফোল্ডারে sudo bash uninstall.sh চালান। পদ্ধতি বদলানোর আগে পুরোনোটি সরান।</p>
         </details>
         <details>
-          <summary data-en="Flatpak · First installation">Flatpak · প্রথমবার ইনস্টল</summary>
-          <p data-en="For the scratchpad and voice typing, install from Okkhor’s signed repository. Flathub supplies the GNOME runtime. On Ubuntu, run this once if Flatpak is missing. On other distributions install Flatpak with your package manager.">লেখার খাতা ও ভয়েস টাইপিংয়ের অ্যাপটি অক্ষরের নিজস্ব সাইন করা রিপোজিটরি থেকে আসবে। GNOME রানটাইম আসবে Flathub থেকে। Ubuntu-তে Flatpak না থাকলে একবার নিচের কমান্ড দিন। অন্য ডিস্ট্রিবিউশনে প্যাকেজ ম্যানেজার দিয়ে Flatpak ইনস্টল করুন।</p>
-          <pre><code>sudo apt update
-sudo apt install flatpak</code></pre>
-          <p data-en="Open the installer below in a Flatpak-capable software center, or run the following commands. Confirm the app and runtime when prompted.">নিচের ফাইলটি Flatpak সমর্থিত সফটওয়্যার সেন্টারে খুলুন অথবা কমান্ডগুলো চালান। অনুমতি চাইলে অ্যাপ ও রানটাইমের নাম দেখে সম্মতি দিন।</p>
-          <a class="more" href="https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref">okkhor.flatpakref ↓</a>
-          <pre><code>flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak install --user --from https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref</code></pre>
-          <p data-en="Launch Okkhor and type ami in বাংলা mode. Flatpak leaves the system keyboard unchanged. For typing across apps on Ubuntu, use the DEB above or the separate Fcitx add-on below.">অক্ষর খুলে বাংলা মোডে ami লিখুন। Flatpak সিস্টেমের কীবোর্ড বদলায় না। Ubuntu-তে অন্য অ্যাপেও লিখতে ওপরের DEB অথবা নিচের Fcitx প্লাগইন ব্যবহার করুন।</p>
-          <pre><code>flatpak run org.okkhor.keyboard</code></pre>
-        </details>
-        <details>
-          <summary data-en="Flatpak · Update">Flatpak · আপডেট</summary>
-          <p data-en="Save your text, quit from the tray and run this command. Reopen the app when it finishes. Update any separately installed keyboard DEB manually.">লেখা সেভ করে ট্রে থেকে অক্ষর বন্ধ করুন। নিচের কমান্ড চালিয়ে আপডেট শেষ হলে আবার অ্যাপ খুলুন। আলাদা কীবোর্ড DEB থাকলে সেটি ম্যানুয়ালি আপডেট করুন।</p>
-          <pre><code>flatpak update --user org.okkhor.keyboard</code></pre>
-          <p data-en="Check the version and origin. If you used a standalone .flatpak bundle, switch once to the signed source by adding --reinstall after flatpak install in the installation step.">ভার্সন ও উৎস দেখতে নিচের কমান্ড দিন। আগে একক .flatpak বান্ডল ব্যবহার করলে সাইন করা উৎসে যেতে ইনস্টলের ধাপে flatpak install-এর পরে একবার --reinstall যোগ করে চালান।</p>
-          <pre><code>flatpak info --user org.okkhor.keyboard</code></pre>
-        </details>
-        <details>
-          <summary data-en="Missing input source or switching from Fcitx 5?">কীবোর্ড দেখাচ্ছে না বা Fcitx 5 থেকে বদলাতে চান?</summary>
-          <p data-en="After installing the full DEB, sign back in. In Ubuntu Settings → Keyboard → Input Sources → Add, look under Bangla for Okkhor Phonetic. Keep English (US) first if you want it as the default. For the theme, check Extensions → Okkhor Suggestions.">পূর্ণ DEB ইনস্টলের পর আবার লগইন করুন। Ubuntu Settings → Keyboard → Input Sources → Add → Bangla-তে Okkhor Phonetic খুঁজুন। US ডিফল্ট রাখতে English (US) প্রথমে রাখুন। থিমের জন্য Extensions → Okkhor Suggestions দেখুন।</p>
-          <p data-en="If you previously chose Fcitx via im-config and want Ubuntu’s IBus, run im-config -n ibus and sign out and back in. APT may offer to remove the old 0.1.x fcitx5-okkhor plug-in during DEB installation. Review the proposed changes.">আগে im-config দিয়ে Fcitx চালু করে থাকলে এবং এখন IBus চাইলে im-config -n ibus চালিয়ে লগআউট করে আবার লগইন করুন। DEB ইনস্টলে APT পুরোনো ০.১.x-এর fcitx5-okkhor প্লাগইন সরাতে চাইতে পারে। তালিকাটি দেখে সম্মতি দিন।</p>
-          <p data-en="To keep Fcitx, use the separate plug-in below. Since 0.2.0 the full DEB provides IBus. If you are upgrading the old full DEB and keeping Fcitx, update the full DEB first, then install the new plug-in before signing out.">Fcitx রাখতে চাইলে নিচের আলাদা প্লাগইন নিন। ০.২.০ থেকে পূর্ণ DEB-এ IBus থাকে। পুরোনো পূর্ণ DEB আপডেট করেও Fcitx রাখতে চাইলে আগে পূর্ণ DEB আপডেট করুন। তারপর নতুন প্লাগইন ইনস্টল করে লগআউট করুন।</p>
-        </details>
-        <details>
-          <summary data-en="Fcitx 5 · Optional keyboard and theme">Fcitx 5 · ঐচ্ছিক কীবোর্ড ও থিম</summary>
-          <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/fcitx5-okkhor_amd64.deb">fcitx5-okkhor_amd64.deb ↓</a>
-          <p data-en="On Ubuntu amd64, download and verify the plug-in with the matching SHA256SUMS.txt as above. Look for fcitx5-okkhor_amd64.deb: OK. Run the same install command with each new verified file to update.">Ubuntu amd64-এ প্লাগইন ও একই রিলিজের SHA256SUMS.txt নামিয়ে ওপরের মতো যাচাই করুন। fcitx5-okkhor_amd64.deb: OK দেখে ইনস্টল করুন। আপডেটের জন্য নতুন ফাইল যাচাই করে একই ইনস্টল কমান্ড দিন।</p>
-          <pre><code>sudo apt install ./fcitx5-okkhor_amd64.deb</code></pre>
-          <p data-en="Only if setting up Fcitx for the first time, note your old framework with im-config -m, then run these commands.">প্রথমবার Fcitx সেটআপের সময় শুধু এই ধাপটি লাগবে। im-config -m দিয়ে আগের সেটিং লিখে রেখে কমান্ডগুলো চালান।</p>
-          <pre><code>sudo apt install im-config fcitx5-config-qt fcitx5-frontend-gtk3 fcitx5-frontend-gtk4 fonts-noto-core
-im-config -n fcitx5</code></pre>
-          <p data-en="Sign out and back in. Run fcitx5-configtool. Keep Keyboard – English (US) first. Clear Only Show Current Language, add Okkhor Phonetic and click Apply. Try Ctrl + Space in Text Editor.">লগআউট করে আবার লগইন করুন। fcitx5-configtool খুলে Keyboard – English (US) প্রথমে রাখুন। Only Show Current Language-এর টিক তুলে Okkhor Phonetic যোগ করে Apply চাপুন। Text Editor-এ Ctrl + Space চাপুন।</p>
-          <p data-en="In Addons → Classic User Interface → Configure, set Theme and Dark Theme to Okkhor Ink. This affects all Fcitx keyboards using the classic panel. Some apps draw their own popup.">Addons → Classic User Interface → Configure থেকে Theme ও Dark Theme-এ Okkhor Ink বাছুন। এই থিম ক্লাসিক প্যানেলের সব Fcitx কীবোর্ডে প্রযোজ্য। কিছু অ্যাপ নিজস্ব পপআপ দেখায়।</p>
-        </details>
-        <details>
-          <summary data-en="Portable · Run and update from a folder">পোর্টেবল · ফোল্ডার থেকে চালানো ও আপডেট</summary>
-          <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Linux-x86_64-portable.tar.gz">Okkhor-Linux-x86_64-portable.tar.gz ↓</a>
-          <p data-en="Verify the archive as above. Extract it into an empty folder and keep the files together. To update, quit and extract the new archive in a fresh folder. Requires compatible GTK 3, WebKitGTK 4.1, Ayatana AppIndicator, ALSA and D-Bus libraries.">ওপরের মতো আর্কাইভ যাচাই করে খালি ফোল্ডারে খুলুন। ফাইলগুলো একসঙ্গে রাখুন। আপডেট করতে অ্যাপ বন্ধ করে নতুন আর্কাইভ আলাদা ফোল্ডারে খুলুন। GTK 3, WebKitGTK 4.1, Ayatana AppIndicator, ALSA ও D-Bus লাগবে।</p>
-          <pre><code>tar -xzf Okkhor-Linux-x86_64-portable.tar.gz
-./okkhor/okkhor</code></pre>
-        </details>
-        <details>
-          <summary data-en="Fix an old Flatpak address">পুরোনো Flatpak ঠিকানা ঠিক করুন</summary>
-          <p data-en="Run flatpak remotes --user --columns=name,url. Only if the remote named okkhor has /Okkhor/ with a capital O, correct the address once and retry the update.">flatpak remotes --user --columns=name,url চালান। শুধু okkhor রিমোটের ঠিকানায় বড় হাতের O দিয়ে /Okkhor/ থাকলে একবার এই কমান্ড দিয়ে আপডেট আবার চালান।</p>
-          <pre><code>flatpak remote-modify --user --url=https://abdullahalmaksud.github.io/okkhor/flatpak/ okkhor</code></pre>
-        </details>
-        <details>
-          <summary data-en="Remove Okkhor">অক্ষর সরান</summary>
-          <p data-en="Save your text and quit from the tray. Select US, remove Okkhor from Input Sources or Fcitx and restore your theme. Use sudo apt remove okkhor for the DEB, sudo apt remove fcitx5-okkhor for the plug-in or flatpak uninstall --user org.okkhor.keyboard for Flatpak. For portable, remove its folder. Shared settings and models usually remain in ~/.local/share/Okkhor.">লেখা সেভ করে ট্রে থেকে অ্যাপ বন্ধ করুন। US বেছে Input Sources বা Fcitx থেকে অক্ষর সরান ও আগের থিম ফিরিয়ে নিন। DEB সরাতে sudo apt remove okkhor, প্লাগইনের জন্য sudo apt remove fcitx5-okkhor অথবা Flatpak-এর জন্য flatpak uninstall --user org.okkhor.keyboard চালান। পোর্টেবলের ফোল্ডার সরান। সেটিংস ও মডেল সাধারণত ~/.local/share/Okkhor-এ থাকে।</p>
+          <summary data-en="Missing keyboard or migrating from v0.2.0">কীবোর্ড দেখা যাচ্ছে না বা পুরোনো সংস্করণ ব্যবহার করছেন?</summary>
+          <p data-en="Check ibus list-engine | grep okkhor. On Ubuntu with Fcitx, disable the old add-on and choose IBus in im-config if switching frameworks. Sign back in. The legacy Flatpak is a standalone desktop app.">ibus list-engine | grep okkhor দিয়ে দেখুন। Ubuntu-তে Fcitx থেকে বদলাতে চাইলে আগের প্লাগইন বন্ধ করে im-config থেকে IBus বেছে আবার লগইন করুন। পুরোনো Flatpak আলাদা ডেস্কটপ অ্যাপ।</p>
+          <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/tag/v0.2.0">v0.2.0 ↗</a>
+          <a class="more" href="https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref">Flatpak v0.2.0 ↓</a>
         </details>
       </section>
       <section class="wrap faq">
@@ -255,20 +203,16 @@ im-config -n fcitx5</code></pre>
             কোথায় বাংলা লিখতে পারব?
           </summary>
           <p
-            data-en="Use the editor, supported Windows text fields or Linux apps connected to IBus or Fcitx 5. Some custom editors and elevated windows may not work. Avoid password fields. Save your text elsewhere before quitting."
+            data-en="Use the editor, supported Windows text fields or Linux apps connected to IBus. Some custom editors and elevated windows may not work. Avoid password fields. Save your text elsewhere before quitting."
           >
-            অক্ষরের খাতা, IBus বা Fcitx 5 সমর্থিত লিনাক্স অ্যাপ ও উইন্ডোজের সমর্থিত টেক্সট বক্সে লিখতে পারবেন। কিছু
+            অক্ষরের খাতা, IBus সমর্থিত লিনাক্স অ্যাপ ও উইন্ডোজের সমর্থিত টেক্সট বক্সে লিখতে পারবেন। কিছু
             কাস্টম এডিটর বা অ্যাডমিন উইন্ডোতে কাজ নাও করতে পারে। পাসওয়ার্ডের ঘরে
             ব্যবহার এড়িয়ে চলুন। অ্যাপ বন্ধের আগে লেখা অন্যত্র রেখে দিন।
           </p>
         </details>
         <details>
-          <summary data-en="What is included for Linux?">
-            লিনাক্সের প্যাকেজে কী আছে?
-          </summary>
-          <p data-en="The Ubuntu DEB includes the editor, voice runtime and IBus keyboard. Flatpak and portable include the editor and voice runtime. Fcitx 5 users can install the separate keyboard plug-in.">
-            Ubuntu DEB-এ খাতা, ভয়েস ও IBus কীবোর্ড পাবেন। Flatpak ও পোর্টেবলে খাতা ও ভয়েস আছে। Fcitx 5 ব্যবহারকারীরা আলাদা কীবোর্ড প্লাগইন নিতে পারেন।
-          </p>
+          <summary data-en="How do I update Windows?">উইন্ডোজে আপডেট করব কীভাবে?</summary>
+          <p data-en="Save your notes and quit from the tray. Run the new Setup or replace the Portable EXE. To uninstall Setup, use Settings → Apps → Installed apps. Personal settings and dictionary are kept.">লেখা সেভ করে ট্রে থেকে বের হন। নতুন Setup চালান অথবা Portable EXE বদলান। Setup সরাতে Settings → Apps → Installed apps খুলুন। সেটিংস ও অভিধান থাকবে।</p>
         </details>
         <details>
           <summary data-en="Does audio leave my computer?">

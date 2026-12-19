@@ -7,7 +7,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: desktop-${{ github.ref }}
+  # Serialize publication, but let a corrected preview build run immediately.
+  group: desktop-${{ github.ref == 'refs/heads/codex/ibus-national-packaging' && github.run_id || github.ref }}
   queue: max
 jobs:
   version:

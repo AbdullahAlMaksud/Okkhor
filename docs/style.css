@@ -422,6 +422,14 @@ details p {
   width: min(100%, 375px);
   height: auto;
 }
+#linux .sources-preview {
+  display: block;
+  width: 100%;
+  max-width: 740px;
+  height: auto;
+  margin: 12px 0;
+  border-radius: 12px;
+}
 #linux h3 {
   margin: 36px 0 16px;
   color: var(--green);
