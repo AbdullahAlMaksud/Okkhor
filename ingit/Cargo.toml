@@ -1,0 +1,7 @@
+[package]
+name = "okkhor-ingit"
+version = "0.1.0"
+edition = "2021"
+description = "Ingit — offline Roman-to-Bangla word suggestions for Okkhor"
+repository = "https://github.com/AbdullahAlMaksud/Okkhor"
+publish = false

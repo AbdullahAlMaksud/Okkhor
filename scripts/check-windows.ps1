@@ -11,6 +11,8 @@ Run-Package '.\build\Okkhor-Portable-x64.exe' '/CHECK'
 if (Test-Path $dir) { throw 'Portable created a persistent installation' }
 Run-Package '.\build\Okkhor-Setup-x64.exe' '/S'
 Set-Content "$dir\keep.txt" 'user file'
+Set-Content "$dir\notices\keep.txt" 'user file'
+Set-Content "$dir\whisper\keep.dll" 'user file'
 Run-Package '.\build\Okkhor-Setup-x64.exe' '/S'
 Run-Package "$dir\Okkhor.exe" '--check-package'
 Run-Package "$dir\whisper\whisper-cli.exe" '--help'
@@ -19,7 +21,13 @@ foreach ($file in 'Okkhor.exe','OkkhorPhonetic.exe','WebView2Loader.dll','whispe
 }
 $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Okkhor.lnk'
 $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Okkhor'
-if (!(Test-Path $shortcut) -or !(Test-Path $key)) { throw 'Missing installer registration' }
+if (!(Test-Path $shortcut) -or !(Test-Path $key) -or (Get-ItemProperty $key).InstallLocation -ne $dir) {
+    throw 'Missing installer registration'
+}
 Run-Package "$dir\Uninstall.exe" '/S'
-if ((Test-Path "$dir\Okkhor.exe") -or (Test-Path $shortcut) -or (Test-Path $key) -or
-    (Get-Content "$dir\keep.txt") -ne 'user file') { throw 'Uninstall verification failed' }
+if ((Test-Path "$dir\Okkhor.exe") -or (Test-Path $shortcut) -or (Test-Path $key)) {
+    throw 'Uninstall verification failed'
+}
+foreach ($file in 'keep.txt','notices\keep.txt','whisper\keep.dll') {
+    if ((Get-Content "$dir\$file") -ne 'user file') { throw "Uninstall removed $file" }
+}

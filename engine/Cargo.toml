@@ -13,7 +13,7 @@ crate-type = ["rlib","staticlib"]
 
 [dependencies]
 okkhor = "0.10"
-upodesh = "0.4"
+okkhor-ingit = { path = "../ingit" }
 rusqlite = { version="0.37", features=["bundled"] }
 dirs = "6"
 interprocess = { version = "2.2", optional = true }

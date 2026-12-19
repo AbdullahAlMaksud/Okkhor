@@ -1,9 +1,9 @@
 //! Shared by the desktop editor, the TSF text service and Fcitx.
 use okkhor::parser::Parser;
+use okkhor_ingit::Suggest;
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use std::{path::PathBuf, sync::LazyLock, time::Duration};
-use upodesh::avro::Suggest;
 mod adapter;
 mod national;
 #[cfg(feature = "voice")]
@@ -113,7 +113,7 @@ pub fn candidates(db: Option<&Connection>, raw: &str) -> Vec<String> {
         return vec![];
     }
     static AVRO: LazyLock<Parser> = LazyLock::new(Parser::new_phonetic);
-    static WORDS: LazyLock<Suggest> = LazyLock::new(Suggest::new);
+    const WORDS: Suggest = Suggest::new();
     let mut result = Vec::new();
     if let Some(c) = db {
         if let Ok(word) =
@@ -127,11 +127,9 @@ pub fn candidates(db: Option<&Connection>, raw: &str) -> Vec<String> {
         result.push(literal.clone());
     }
     if (2..=24).contains(&raw.len()) && raw.bytes().all(|c| c.is_ascii_alphabetic()) {
-        let mut suggestions = WORDS.suggest(raw);
-        suggestions.sort_by_key(|s| s.chars().count().abs_diff(literal.chars().count()));
-        for word in suggestions {
-            if !result.contains(&word) {
-                result.push(word)
+        for word in WORDS.suggest(raw) {
+            if !result.iter().any(|value| value == word) {
+                result.push(word.to_owned())
             }
             if result.len() >= 5 {
                 break;
@@ -154,6 +152,27 @@ mod tests {
         assert_eq!(p.convert("kSh"), "ক্ষ");
         assert_eq!(p.convert("bangla"), "বাংলা");
         assert_eq!(p.convert("123"), "১২৩");
+    }
+    #[test]
+    fn completions_preserve_user_and_literal_order() {
+        let db = init(Connection::open_in_memory().unwrap()).unwrap();
+        let direct = Parser::new_phonetic().convert("bang");
+        let words = candidates(None, "bang");
+        assert_eq!(words[0], direct);
+        assert!(words.iter().any(|s| s == "বাংলাদেশ"));
+        remember(&db, "bang", "বাংলাদেশ").unwrap();
+        let learned = candidates(Some(&db), "bang");
+        assert_eq!(learned[0], "বাংলাদেশ");
+        assert_eq!(learned[1], direct);
+        assert_eq!(learned.last().unwrap(), "bang");
+        assert!(learned.len() <= 6);
+        assert_eq!(
+            learned
+                .iter()
+                .collect::<std::collections::HashSet<_>>()
+                .len(),
+            learned.len()
+        );
     }
     #[test]
     fn preferences() {

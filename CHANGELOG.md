@@ -1,5 +1,11 @@
 # Okkhor release notes
 
+## 0.4.0 · ইঙ্গিত (Ingit)
+
+- Introduce Okkhor's offline Rust suggestion library for both Windows and Linux. Ingit indexes the MIT-licensed OpenBangla word list at build time and ranks exact spellings and completions. Existing personal dictionary entries and direct phonetic typing keep their priority.
+- Ship a single Windows portable EXE and a per-user Setup wizard with folder selection, optional shortcuts and safe removal. Both use WebView2. Offline voice models remain separate.
+- Test both Windows packages alongside Linux IBus and provide Windows checksums separately so existing Linux verification commands keep working.
+
 ## 0.3.2 · Ubuntu installation
 
 - Include the installed size in the DEB so Ubuntu’s graphical installer can validate the package. If v0.3.1 was rejected, download the updated DEB.

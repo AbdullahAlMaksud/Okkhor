@@ -6,7 +6,7 @@
     <title>অক্ষর ডাউনলোড · Okkhor for Linux &amp; Windows</title>
     <meta
       name="description"
-      content="Download Okkhor for Linux IBus or the Windows x64 preview. Find installation steps, GitHub CLI commands and checksums for each download."
+      content="Download Okkhor for Linux IBus or Windows x64. Find installation steps, GitHub CLI commands and checksums for each download."
     />
     <link rel="icon" href="assets/okkhor.svg" />
     <link rel="stylesheet" href="style.css" />
@@ -124,28 +124,24 @@ sudo bash install.sh</code></pre>
         </details>
       </section>
       <section class="wrap" id="panel-windows" role="tabpanel" aria-labelledby="tab-windows" tabindex="0">
-        <h2 data-en="Windows 11 · x64 preview">উইন্ডোজ ১১ · x64 প্রিভিউ</h2>
-        <p data-en="The previous v0.2.0 ZIP includes the phonetic keyboard, scratchpad and floating toolbar. The new portable EXE and installer are awaiting Windows testing.">আগের v0.2.0 ZIP-এ ফোনেটিক কীবোর্ড, খাতা ও ভাসমান টুলবার আছে। নতুন পোর্টেবল EXE ও ইনস্টলারের উইন্ডোজ পরীক্ষা বাকি।</p>
+        <h2>Windows x64</h2>
+        <p data-en="Both editions include the Ingit word suggestions, phonetic and national layouts, scratchpad and voice runtime. Microsoft Edge WebView2 is required. Download the optional voice model in Settings.">দুই সংস্করণেই আছে ইঙ্গিতের শব্দ সাজেশন, ফোনেটিক ও জাতীয় লেআউট, খাতা আর ভয়েস ইঞ্জিন। Microsoft Edge WebView2 লাগবে। ভয়েস মডেল সেটিংস থেকে আলাদা ডাউনলোড করুন।</p>
         <div class="packages">
           <article>
-            <h3>Okkhor v0.2.0</h3>
-            <p>Windows 11 x64 · WebView2 Runtime</p>
-            <a class="cta" href="https://github.com/AbdullahAlMaksud/okkhor/releases/download/v0.2.0/Okkhor-Windows-x64.zip" data-en="Download Windows ZIP ↓">উইন্ডোজ ZIP ডাউনলোড ↓</a>
-            <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/download/v0.2.0/SHA256SUMS.txt">SHA256SUMS.txt ↓</a>
+            <h3 data-en="Setup">সেটআপ</h3>
+            <p data-en="Choose a folder and shortcuts. Uninstall from Windows Settings.">ফোল্ডার ও শর্টকাট বেছে নিন। পরে Windows Settings থেকে সরাতে পারবেন।</p>
+            <a class="cta" href="https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Setup-x64.exe" data-en="Download Setup ↓">সেটআপ ডাউনলোড ↓</a>
           </article>
-          <div class="toolbar-example">
-            <img src="assets/toolbar-white.png" alt="Okkhor · বাংলা / EN" />
-            <p data-en="Switch between Bangla and English from the toolbar.">টুলবার থেকে বাংলা বা ইংরেজি বেছে নিন।</p>
-          </div>
+          <article>
+            <h3 data-en="Portable">পোর্টেবল</h3>
+            <p data-en="Run a single EXE without installing. Preferences and models stay in your Windows profile.">ইনস্টল ছাড়াই একটি EXE চালান। সেটিংস ও মডেল আপনার Windows প্রোফাইলে থাকে।</p>
+            <a class="cta" href="https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Portable-x64.exe" data-en="Download Portable ↓">পোর্টেবল ডাউনলোড ↓</a>
+          </article>
         </div>
-        <h3 data-en="1. Check the ZIP">১. ZIP যাচাই করুন</h3>
-        <p data-en="This preview is unsigned. Open PowerShell in the download folder. Compare the hash below with the Windows ZIP entry in v0.2.0 SHA256SUMS.txt. Stop if they differ.">এই প্রিভিউতে ডিজিটাল স্বাক্ষর নেই। ডাউনলোড ফোল্ডারে PowerShell খুলে নিচের কমান্ড চালান। ফলাফল v0.2.0-এর SHA256SUMS.txt ফাইলে Windows ZIP-এর হ্যাশের সঙ্গে না মিললে থামুন।</p>
-        <pre><code>Get-FileHash .\Okkhor-Windows-x64.zip -Algorithm SHA256</code></pre>
-        <h3 data-en="2. Extract and run">২. ZIP খুলে চালু করুন</h3>
-        <p data-en="Choose Extract All. Keep every file together and run Okkhor.exe. Select an English keyboard in Windows, then বাংলা in Okkhor. Try typing ami in the scratchpad.">Extract All দিয়ে সব ফাইল এক ফোল্ডারে রেখে Okkhor.exe চালান। উইন্ডোজে ইংরেজি কীবোর্ড আর অক্ষরে বাংলা বেছে নিন। খাতায় ami লিখে দেখুন।</p>
-        <h3 data-en="3. Show the toolbar or quit">৩. টুলবার দেখান বা অ্যাপ বন্ধ করুন</h3>
-        <p data-en="Show the floating toolbar from Settings. Save notes before exiting. To update or remove the app, quit from the system tray before replacing or deleting the extracted folder.">সেটিংস থেকে ভাসমান টুলবার চালু করুন। বন্ধ করার আগে লেখা সেভ করুন। আপডেট বা আনইনস্টলের জন্য সিস্টেম ট্রে থেকে অ্যাপ বন্ধ করে ফোল্ডারটি বদলান বা মুছুন।</p>
-        <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/tag/v0.2.0" data-en="Read the v0.2.0 release notes ↗">v0.2.0 রিলিজের বিস্তারিত ↗</a>
+        <p data-en="These files are unsigned. In PowerShell, check the downloaded file against the matching SHA-256 entry. Stop if they differ.">ফাইলগুলোতে ডিজিটাল স্বাক্ষর নেই। PowerShell-এ ডাউনলোড করা ফাইলের হ্যাশ মিলিয়ে নিন। না মিললে চালাবেন না।</p>
+        <pre><code>Get-FileHash .\Okkhor-*-x64.exe -Algorithm SHA256</code></pre>
+        <a class="more" href="https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/SHA256SUMS-Windows.txt">SHA256SUMS-Windows.txt ↓</a>
+        <p data-en="Save your work and exit any older copy from the tray. Start Okkhor, select an English keyboard in Windows and use F12 to switch languages. Try typing bang in Bangla mode.">লেখা রেখে ট্রে থেকে পুরোনো কপিটি বন্ধ করুন। অক্ষর চালিয়ে Windows-এ ইংরেজি কীবোর্ড রাখুন। F12 দিয়ে বাংলা চালু করে bang লিখে দেখুন।</p>
       </section>
     </main>
     <footer>

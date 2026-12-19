@@ -20,8 +20,7 @@ install -d "$extension/schemas"
 install -m644 native/linux/gnome/{extension.js,prefs.js,metadata.json,candidates.css,ink.css} "$extension/"
 install -m644 native/linux/gnome/schemas/*.gschema.xml "$extension/schemas/"
 glib-compile-schemas --strict "$extension/schemas"
-license=$(find "${CARGO_HOME:-$HOME/.cargo}/registry/src" -path '*/upodesh-0.4.0/LICENSE*' -type f -print -quit)
-cat engine/tests/LICENSE-okkhor.txt engine/LICENSE-jatiya.txt "$license" > "$usr/share/doc/okkhor-ibus/copyright"
+cat engine/tests/LICENSE-okkhor.txt engine/LICENSE-jatiya.txt ingit/data/LICENSE-upodesh.txt > "$usr/share/doc/okkhor-ibus/copyright"
 install -m644 native/linux/INSTALL.md "$usr/share/doc/okkhor-ibus/"
 ldd -r "$bin" > "$work/libs"
 if grep -Ei 'not found|undefined symbol|webkit|fcitx|whisper|libasound|libgtk' "$work/libs"; then exit 1; fi

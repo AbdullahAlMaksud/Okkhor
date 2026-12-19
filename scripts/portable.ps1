@@ -5,6 +5,8 @@ $nsis = Join-Path $env:ProgramFiles 'NSIS\makensis.exe'
 if (!(Test-Path $nsis)) { $nsis = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'NSIS\makensis.exe' }
 if (!(Test-Path $nsis)) { $nsis = (Get-Command makensis.exe).Source }
 $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+node scripts/windows-art.mjs
+if ($LASTEXITCODE) { throw "Could not render the Windows setup artwork" }
 foreach ($mode in 'Portable','Setup') {
     & $nsis /V2 "/DVERSION=$version" "/D$mode" native\windows\package.nsi
     if ($LASTEXITCODE) { throw "NSIS $mode failed" }

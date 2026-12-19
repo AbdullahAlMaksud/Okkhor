@@ -38,8 +38,7 @@ Copy-Item engine\LICENSE-jatiya.txt build\notices\jatiya.txt
 Copy-Item engine\tests\LICENSE-okkhor.txt build\notices\okkhor.txt
 Copy-Item node_modules\@fontsource-variable\noto-serif-bengali\LICENSE build\notices\noto.txt
 Copy-Item node_modules\@fontsource-variable\noto-serif\LICENSE build\notices\noto-serif.txt
-$registry=if($env:CARGO_HOME){$env:CARGO_HOME}else{Join-Path $HOME '.cargo'}
-Get-ChildItem "$registry\registry\src\*\upodesh-0.4.0\LICENSE*" | Select-Object -First 1 | Copy-Item -Destination build\notices\upodesh.txt
+Copy-Item ingit\data\LICENSE-upodesh.txt build\notices\upodesh.txt
 curl.exe -fsSL https://raw.githubusercontent.com/ggml-org/whisper.cpp/v1.8.2/LICENSE -o build\notices\whisper.cpp.txt
 Assert-BuildResult
 function Install-WhisperRuntime([string]$name,[string]$sha,[string]$destination){

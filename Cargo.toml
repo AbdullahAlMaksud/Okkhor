@@ -1,5 +1,5 @@
 [workspace]
-members = ["engine", "desktop"]
+members = ["engine", "desktop", "ingit"]
 resolver = "2"
 
 [profile.dev]

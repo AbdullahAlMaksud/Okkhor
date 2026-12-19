@@ -110,8 +110,17 @@ The [v0.2.0 desktop, Fcitx and bundle](https://github.com/AbdullahAlMaksud/okkho
 
 ## Windows
 
-This release is Linux-only. The two new Windows packages are awaiting testing on Windows. [Download the previous Windows ZIP and read its instructions](https://github.com/AbdullahAlMaksud/okkhor/blob/v0.2.0/README.md#windows-quick-start).
+Windows x64 requires Microsoft Edge WebView2 Runtime. Save your notes and exit any running copy from the system tray. Choose one download.
+
+- [Setup](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Setup-x64.exe) installs for your account, with folder selection, optional shortcuts and an uninstaller.
+- [Portable](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Portable-x64.exe) runs from a single file. It extracts the runtime temporarily. Both editions share settings, the personal dictionary and offline models in `%LOCALAPPDATA%\Okkhor`.
+
+The EXEs are unsigned. Compare `Get-FileHash .\Okkhor-*-x64.exe` with [Windows checksums](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/SHA256SUMS-Windows.txt). Choose an English keyboard in Windows, use F12 to switch languages and try `ami`. Download the optional offline voice model in Settings.
+
+## Ingit · ইঙ্গিত
+
+[Ingit](ingit/) suggests Bengali words offline. For example, `bang` finds বাংলা, বাংলাদেশ and বাঙালি. A saved choice stays first, followed by the literal phonetic conversion, other unique suggestions and the original Roman input.
 
 ## Project
 
-The Rust engine uses [okkhor](https://github.com/gulshan/okkhor) and [upodesh](https://github.com/OpenBangla/upodesh). Tauri and React power the desktop UI. Offline dictation uses [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Noto Serif Bengali and Noto Serif are bundled for the UI. See [third-party notices](THIRD-PARTY.md) and [release notes](CHANGELOG.md). Screenshots use sample content.
+The Rust engine uses [okkhor](https://github.com/gulshan/okkhor) for phonetic conversion and [Ingit](ingit/) for suggestions. Tauri and React power the desktop UI. Offline dictation uses [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Noto Serif Bengali and Noto Serif are bundled for the UI. See [third-party notices](THIRD-PARTY.md) and [release notes](CHANGELOG.md). Screenshots use sample content.

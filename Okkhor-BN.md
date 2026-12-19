@@ -111,4 +111,13 @@ sudo bash install.sh
 
 ## Windows
 
-এই রিলিজটি লিনাক্সের জন্য। নতুন উইন্ডোজ প্যাকেজের পরীক্ষা বাকি। [আগের উইন্ডোজ সংস্করণের ডাউনলোড ও ব্যবহারবিধি](https://github.com/AbdullahAlMaksud/okkhor/blob/v0.2.0/Okkhor-BN.md) দেখুন।
+Windows x64-এ Microsoft Edge WebView2 Runtime লাগবে। খাতার লেখা রেখে সিস্টেম ট্রে থেকে আগের কপিটি বন্ধ করুন।
+
+- [সেটআপ](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Setup-x64.exe) চালিয়ে ফোল্ডার ও শর্টকাট বেছে নিন। পরে Windows Settings থেকে সরাতে পারবেন।
+- [পোর্টেবল](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/Okkhor-Portable-x64.exe) ফাইলটি সরাসরি চালান। প্রয়োজনীয় ফাইল সাময়িকভাবে খোলা হয়। দুই সংস্করণের সেটিংস, ব্যক্তিগত অভিধান ও মডেল `%LOCALAPPDATA%\Okkhor` ফোল্ডারে থাকে।
+
+ফাইল দুটোতে ডিজিটাল স্বাক্ষর নেই। PowerShell-এ `Get-FileHash .\Okkhor-*-x64.exe` চালিয়ে [হ্যাশ মিলিয়ে নিন](https://github.com/AbdullahAlMaksud/Okkhor/releases/latest/download/SHA256SUMS-Windows.txt)। Windows-এ ইংরেজি কীবোর্ড রেখে অক্ষরে F12 দিয়ে বাংলা চালু করুন। অফলাইন ভয়েস টাইপিংয়ের মডেল সেটিংস থেকে আলাদা ডাউনলোড করুন।
+
+## ইঙ্গিত
+
+[ইঙ্গিত](ingit/) অক্ষরের নিজস্ব অফলাইন সাজেশন লাইব্রেরি। `bang` টাইপ করলে বাংলা, বাংলাদেশ, বাঙালি ইত্যাদি প্রস্তাব করে। আগে সংরক্ষণ করা শব্দ প্রথমে থাকে। সরাসরি ফোনেটিক রূপ ও মূল ইংরেজি লেখাও বেছে নেওয়া যায়।
