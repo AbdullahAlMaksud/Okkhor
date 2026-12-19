@@ -16,27 +16,25 @@ function Assert-BuildResult { if ($LASTEXITCODE) { throw "Build failed with code
 if(!(Test-Path node_modules)){npm.cmd ci;Assert-BuildResult}
 npm.cmd run build
 Assert-BuildResult
-cargo test --locked --workspace
+cargo test --release --locked --workspace
 Assert-BuildResult
 if($TestUI){
     if(Get-Process Okkhor -ErrorAction SilentlyContinue){throw "Exit Okkhor from the system tray before running tests."}
-    cargo build --locked -p okkhor-desktop --features smoke
+    cargo build --release --locked -p okkhor-desktop --features smoke
     Assert-BuildResult
-    $test=Start-Process -FilePath "$tools\target\debug\okkhor-desktop.exe" -PassThru -WindowStyle Hidden
-    if(!$test.WaitForExit(30000) -or $test.ExitCode -ne 0){throw "WebView smoke test failed"}
+    $test=Start-Process -FilePath "$tools\target\release\okkhor-desktop.exe" -PassThru
+    if(!$test.WaitForExit(60000) -or $test.ExitCode -ne 0){throw "WebView smoke test failed"}
     Write-Output "WebView smoke test passed"
 }
-cargo build --locked --workspace
+cargo build --release --locked --workspace
 Assert-BuildResult
-& "$PSScriptRoot\ime.ps1"
 & "$PSScriptRoot\phonetic.ps1"
-Copy-Item "$tools\target\debug\okkhor-desktop.exe" build\Okkhor.exe
-Copy-Item "$tools\target\debug\WebView2Loader.dll" build
-Copy-Item "$PSScriptRoot\Keyboard.ps1" build
-Copy-Item "$PSScriptRoot\..\README.md","$PSScriptRoot\..\Okkhor-BN.md" build
+Copy-Item "$tools\target\release\okkhor-desktop.exe" build\Okkhor.exe
+Copy-Item "$tools\target\release\WebView2Loader.dll" build
 New-Item -ItemType Directory -Force build\notices | Out-Null
 Copy-Item node_modules\react\LICENSE build\notices\react.txt
 Copy-Item node_modules\lucide-react\LICENSE build\notices\lucide.txt
+Copy-Item engine\LICENSE-jatiya.txt build\notices\jatiya.txt
 Copy-Item engine\tests\LICENSE-okkhor.txt build\notices\okkhor.txt
 Copy-Item node_modules\@fontsource-variable\noto-serif-bengali\LICENSE build\notices\noto.txt
 Copy-Item node_modules\@fontsource-variable\noto-serif\LICENSE build\notices\noto-serif.txt
@@ -62,4 +60,3 @@ if($Cuda){
     Install-WhisperRuntime 'whisper-cublas-12.4.0-bin-x64' '54A3C012E6C567E2E8BED874CDF49C55F018EC8D90BB5D5271568AA573291B2D' "$env:LOCALAPPDATA\Okkhor\cuda"
 }
 & "$PSScriptRoot\portable.ps1"
-Write-Output 'Build ready in build\Okkhor.exe and build\Okkhor-Windows-x64.zip'

@@ -4,6 +4,8 @@ version = "0.1.0"
 edition = "2021"
 
 [features]
+default = ["voice"]
+voice = ["dep:interprocess"]
 smoke = []
 
 [lib]
@@ -14,6 +16,6 @@ okkhor = "0.10"
 upodesh = "0.4"
 rusqlite = { version="0.37", features=["bundled"] }
 dirs = "6"
-interprocess = "2.2"
+interprocess = { version = "2.2", optional = true }
 serde = { version = "1", features=["derive"] }
 serde_json = "1"

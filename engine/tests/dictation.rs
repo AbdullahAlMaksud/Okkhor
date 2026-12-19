@@ -1,3 +1,4 @@
+#![cfg(feature = "voice")]
 use interprocess::local_socket::{prelude::*, GenericNamespaced, ListenerOptions};
 use okkhor_engine::Voice;
 use std::{

@@ -27,6 +27,7 @@ namespace {
 constexpr ULONG_PTR mark = 0x4F4B5048;
 
 constexpr int banglaFlag = 0x10000;
+constexpr int nationalFlag = 0x20000;
 DWORD desktopPid;
 HANDLE owner;
 Input *engine;
@@ -257,10 +258,12 @@ int translate(DWORD vk, bool shift, bool caps) {
     return 0;
   }
 }
-bool apply(Target target, DWORD vk, bool shift, bool caps) {
+bool apply(Target target, DWORD vk, bool shift, bool caps, bool altGr = false) {
   if (!same(composing, target))
     reset();
-  int k = translate(vk, shift, caps);
+  int k = translate(vk, shift, caps && !(mode & nationalFlag));
+  if ((mode & nationalFlag) && (k == 256 || k == 257)) k = 260;
+  if (altGr && k >= 33 && k <= 126) k |= 0x1000;
   if (!k || !ok_key(engine, k, true))
     return false;
   composing = target;
@@ -299,7 +302,9 @@ LRESULT CALLBACK phonetic(int code, WPARAM w, LPARAM lp) {
   const bool toggle = mode != 0 && vk == DWORD(mode & 0xffff);
   if (!toggle && !enabled)
     return pass();
-  if (w != WM_KEYDOWN || pressed(VK_CONTROL) || pressed(VK_MENU) ||
+  const bool altGr = (mode & nationalFlag) && pressed(VK_RMENU) &&
+                     !pressed(VK_SHIFT) && !pressed(VK_LMENU) && (vk >= '0' && vk <= 'Z' || vk >= VK_OEM_1);
+  if ((!altGr && (w != WM_KEYDOWN || pressed(VK_CONTROL) || pressed(VK_MENU))) ||
       pressed(VK_LWIN) || pressed(VK_RWIN)) {
     if (ok_pending(engine))
       reset();
@@ -334,7 +339,7 @@ LRESULT CALLBACK phonetic(int code, WPARAM w, LPARAM lp) {
     reset();
     return pass();
   }
-  if (apply(t, vk, pressed(VK_SHIFT), (GetKeyState(VK_CAPITAL) & 1) != 0)) {
+  if (apply(t, vk, pressed(VK_SHIFT), (GetKeyState(VK_CAPITAL) & 1) != 0, altGr)) {
     swallowed[vk] = true;
     return 1;
   }

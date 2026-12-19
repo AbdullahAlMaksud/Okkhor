@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { nationalKey } from "./national";
 import { version } from "../package.json";
 import { createRoot } from "react-dom/client";
 import { invoke } from "@tauri-apps/api/core";
@@ -40,6 +41,7 @@ const logo = new URL("./okkhor.svg", import.meta.url).href;
 
 type Config = {
   bangla: boolean;
+  national: boolean;
   system_phonetic: boolean;
   learning: boolean;
   cloud: boolean;
@@ -140,6 +142,7 @@ function App() {
     } | null>(null),
     epoch = useRef(0),
     pending = useRef(0);
+  const virama = useRef(false);
   const sequence = useRef(Promise.resolve()),
     buffer = useRef({ raw: "", words: [] as string[], pos: 0 });
   const notice = (s: unknown) => {
@@ -240,6 +243,7 @@ function App() {
       el.scrollTop = el.scrollHeight;
   }
   function clearDraft() {
+    virama.current = false;
     buffer.current = { raw: "", words: [], pos: 0 };
     inline.current = null;
     setRaw("");
@@ -346,6 +350,26 @@ function App() {
     if (dictating.current && k.length === 1) {
       e.preventDefault();
       return;
+    }
+    if (cfg.bangla && cfg.national && !e.nativeEvent.isComposing && !e.metaKey) {
+      const alt = e.getModifierState("AltGraph");
+      if (alt || (!e.ctrlKey && !e.altKey)) {
+        const symbol = /^[a-z]$/i.test(k) ? (e.shiftKey ? k.toUpperCase() : k.toLowerCase()) : k;
+        const output = nationalKey(symbol, virama.current, alt);
+        if (output !== undefined) {
+          e.preventDefault();
+          if (!virama.current && symbol === "g" && !alt) {
+            virama.current = true;
+            paint(output);
+          } else if (virama.current) {
+            paint(output || inline.current?.original || "");
+            clearDraft();
+          } else insert(output);
+          return;
+        }
+        if (!["Shift", "Control", "Alt", "AltGraph", "CapsLock"].includes(k)) finish();
+        return;
+      }
     }
     if (e.ctrlKey || e.altKey || e.metaKey || !cfg.bangla) finish();
     if (
@@ -460,7 +484,7 @@ function App() {
           <div className="lang-switch">
             <button
               className={c.bangla ? "active" : ""}
-              title={local ? "শুধু লেখার খাতা" : "বাংলা ফোনেটিক"}
+              title={local ? "শুধু লেখার খাতা" : c.national ? "বাংলা জাতীয়" : "বাংলা ফোনেটিক"}
               aria-pressed={c.bangla}
               onClick={() => edit({ bangla: true })}
             >
@@ -585,7 +609,7 @@ function App() {
             <p>
               {
                 [
-                  "ইংরেজি অক্ষরে টাইপ করলেই বাংলা দেখাবে।",
+                  c.national ? "জাতীয় লেআউটে gfmd লিখলে আমি হবে।" : "ইংরেজি অক্ষরে টাইপ করলেই বাংলা দেখাবে।",
                   "কণ্ঠ থেকে লেখা তৈরির পদ্ধতি বেছে নিন।",
                   "পছন্দের বানান পরের বার সবার আগে দেখাবে।",
                   "নিজের মতো করে কীবোর্ড সাজান।",
@@ -618,7 +642,19 @@ function App() {
               <div className="top">
                 <span>
                   <Feather />
-                  {c.bangla ? "ফোনেটিক" : "English"}
+                  <select
+                    className="layout-select"
+                    aria-label="বাংলা কীবোর্ড লেআউট"
+                    value={c.national ? "national" : "phonetic"}
+                    onChange={(e) => {
+                      finish();
+                      edit({ national: e.target.value === "national", bangla: true });
+                      pad.current?.focus();
+                    }}
+                  >
+                    <option value="phonetic">ফোনেটিক</option>
+                    <option value="national">জাতীয়</option>
+                  </select>
                 </span>
                 <button
                   title="কপি করুন"
@@ -914,11 +950,11 @@ function App() {
             )}
             {external !== null && (
               <Row
-                title="অন্য অ্যাপে ফোনেটিক"
+                title="অন্য অ্যাপে বাংলা"
                 desc={
                   external
-                    ? "টাইপ করার সময়ই বাংলা দেখাবে। ↑ ↓ দিয়ে বানান বাছুন।"
-                    : "OkkhorPhonetic.exe চালু হয়নি। প্যাকেজের সব ফাইল একই ফোল্ডারে রাখুন।"
+                    ? "খাতায় বেছে নেওয়া লেআউট অন্য অ্যাপেও ব্যবহার করুন।"
+                    : "কীবোর্ড চালু হয়নি। ট্রে থেকে অক্ষর বন্ধ করে আবার খুলুন।"
                 }
               >
                 <Toggle

@@ -1,6 +1,6 @@
 """Type into the installed Flatpak or test a packaged IBus or Fcitx engine in GNOME Text Editor.
 
-Usage: python3 scripts/check-linux-input.py [--ibus path/to/okkhor_amd64.deb | --fcitx path/to/fcitx5-okkhor_amd64.deb]
+Usage: python3 scripts/check-linux-input.py [--ibus path/to/okkhor-ibus_amd64.deb | --fcitx path/to/fcitx5-okkhor_amd64.deb]
 All keyboard, clipboard and preference changes are confined to a temporary session.
 """
 
@@ -43,8 +43,12 @@ def isolated_session():
             if not binary.is_file() or "<exec>/usr/libexec/ibus-engine-okkhor</exec>" not in xml:
                 raise RuntimeError("Broken IBus component")
             component.write_text(xml.replace("/usr/libexec/ibus-engine-okkhor", str(binary)))
+            # Do not let a previously installed Okkhor shadow the package under test.
+            for other in Path("/usr/share/ibus/component").glob("*.xml"):
+                if other.name != component.name:
+                    (component.parent / other.name).symlink_to(other)
             env.update(GTK_IM_MODULE="ibus", XMODIFIERS="@im=ibus",
-                       IBUS_COMPONENT_PATH=f"{component.parent}:/usr/share/ibus/component")
+                       IBUS_COMPONENT_PATH=str(component.parent))
             env.pop("IBUS_ADDRESS", None)
             env.pop("IBUS_ADDRESS_FILE", None)
         if args.fcitx:
@@ -146,12 +150,12 @@ def test_session():
             processes.append(daemon)
             for _ in range(60):
                 result = subprocess.run(["ibus", "list-engine"], capture_output=True, text=True, timeout=5)
-                if "okkhor - Okkhor Phonetic" in result.stdout:
+                if "okkhor - Okkhor" in result.stdout and "okkhor-national - BD" in result.stdout:
                     break
                 time.sleep(0.2)
             else:
-                raise RuntimeError("IBus did not discover the packaged Okkhor Phonetic engine")
-            print("Discovered Okkhor Phonetic in IBus", flush=True)
+                raise RuntimeError("IBus did not discover both packaged layouts")
+            print("Discovered both IBus layouts", flush=True)
         if args.fcitx:
             fc = subprocess.Popen(["fcitx5", "-D", "--disable", "wayland,waylandim,notificationitem,notifications,clipboard"])
             processes.append(fc)
@@ -186,6 +190,21 @@ def test_session():
             if plugin not in Path(f"/proc/{fc.pid}/maps").read_text():
                 raise RuntimeError("Fcitx did not load the packaged plug-in")
         exercise()
+        if args.ibus:
+            run("ibus", "engine", "okkhor-national")
+            time.sleep(0.6)
+            assert run("ibus", "engine") == "okkhor-national"
+            keys(*"gfmd", "space", "h", "f", "shift+q", "shift+v", "f", "shift+g")
+            expect("আমি বাংলা।")
+            keys("j", "g", "shift+n", "space", "shift+a", "j", "space", "j", "z", "space", "j", "shift+z")
+            expect("ক্ষ র্ক ক্র ক্য")
+            keys("g", "Escape", "j", "d", "space", "g", "BackSpace", "1", "2", "3")
+            expect("কি ১২৩")
+            keys("g")
+            run("ibus", "engine", "okkhor")
+            time.sleep(0.6)
+            keys(*"ami", "period")
+            expect("আমি।")
     finally:
         for process in reversed(processes):
             process.terminate()

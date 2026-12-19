@@ -11,14 +11,26 @@
   <engines>
     <engine>
       <name>okkhor</name>
-      <longname>Okkhor Phonetic</longname>
+      <longname>Okkhor</longname>
       <language>bn</language>
       <author>Okkhor contributors</author>
       <license>NOASSERTION</license>
       <symbol>অ</symbol>
       <layout>us</layout>
-      <icon>/usr/share/icons/hicolor/256x256/apps/okkhor.png</icon>
+      <icon>/usr/share/icons/hicolor/256x256/apps/okkhor-ibus.png</icon>
       <description>Bengali phonetic typing with dictionary suggestions</description>
+      <rank>0</rank>
+    </engine>
+    <engine>
+      <name>okkhor-national</name>
+      <longname>BD</longname>
+      <language>bn</language>
+      <author>Okkhor contributors</author>
+      <license>NOASSERTION</license>
+      <symbol>ব</symbol>
+      <layout>us</layout>
+      <icon>/usr/share/icons/hicolor/256x256/apps/okkhor-ibus.png</icon>
+      <description>Bangladesh National keyboard</description>
       <rank>0</rank>
     </engine>
   </engines>

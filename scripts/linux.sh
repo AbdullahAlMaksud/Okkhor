@@ -1,15 +1,10 @@
 #!/usr/bin/env bash
+# Build only the offline IBus engine. The desktop workspace is independent.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-npm ci
-npm run build
-cargo build --locked --release --workspace
+cargo build --locked --release -p okkhor-engine --no-default-features
 out="$(realpath "${CARGO_TARGET_DIR:-target}/release")"
-cmake -S native/linux -B build/fcitx -DENGINE="$out/libokkhor_engine.a" -DCMAKE_INSTALL_PREFIX=/usr
-cmake --build build/fcitx
-mkdir -p build/linux/whisper
-cp "$out/okkhor-desktop" build/linux/okkhor
-if [[ -n "${WHISPER_CLI:-}" ]]; then
-  install -m755 "$WHISPER_CLI" build/linux/whisper/whisper-cli
-fi
-echo "Package the Ubuntu IBus desktop and optional Fcitx add-on with scripts/package-linux.sh"
+cmake -S native/linux -B build/ibus -DCMAKE_BUILD_TYPE=Release \
+  -DENGINE="$out/libokkhor_engine.a" -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build build/ibus
+bash scripts/package-linux.sh

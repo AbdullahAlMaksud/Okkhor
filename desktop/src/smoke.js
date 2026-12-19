@@ -23,7 +23,7 @@
     }
     pad.focus();
     const keydown = (key) =>
-      pad.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key }));
+      pad.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key, shiftKey: /^[A-Z]$/.test(key) }));
     for (const [key, value] of [
       ["a", "আ"],
       ["m", "আম"],
@@ -44,10 +44,24 @@
     }
     pad.setSelectionRange(0, pad.value.length);
     for (const key of "ami banglay gan gai ") {
-      pad.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key }));
+      pad.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key, shiftKey: /^[A-Z]$/.test(key) }));
     }
     await check(() => pad.value.trim() === "আমি বাংলায় গান গাই");
     if (pad.value !== "আমি বাংলায় গান গাই ") throw Error("duplicate commit");
+    const layout = document.querySelector(".layout-select");
+    const switchLayout = async (national) => {
+      layout.value = national ? "national" : "phonetic";
+      layout.dispatchEvent(new Event("change", { bubbles: true }));
+      await check(() => layout.value === (national ? "national" : "phonetic"));
+    };
+    await switchLayout(true);
+    pad.setSelectionRange(0, pad.value.length);
+    for (const key of "gfmd hfQVfG jgN") keydown(key);
+    await check(() => pad.value === "আমি বাংলা। ক্ষ");
+    keydown("g");
+    keydown("Backspace");
+    await check(() => pad.value === "আমি বাংলা। ক্ষ");
+    await switchLayout(false);
     const voice = document.querySelector("#voice-toggle");
     voice.click();
     await check(() => voice.classList.contains("live"));

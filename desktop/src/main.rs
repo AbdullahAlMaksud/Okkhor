@@ -33,10 +33,12 @@ fn state(app: AppHandle) -> R<Value> {
         .flatten()
         .collect::<Vec<_>>();
     // The native autostart plug-in writes a host .desktop file, which Flatpak cannot install.
-    let startup = (!cfg!(feature = "flatpak")).then(|| app.autolaunch().is_enabled().unwrap_or(false));
+    let portable = std::env::args().any(|arg| arg == "--portable");
+    let startup = (!cfg!(feature = "flatpak") && !portable)
+        .then(|| app.autolaunch().is_enabled().unwrap_or(false));
     Ok(
         json!({"cfg":settings(&db),"words":words,"model":voice::model().is_file(),"cli":voice::cli().is_file(),
-        "gnomeSetup":phonetic::gnome_setup_available(),"startup":startup,"hasKey":voice::key().and_then(|k|k.get_password().map_err(err)).is_ok(),"mics":voice::devices()}),
+        "gnomeSetup":phonetic::gnome_setup_available(),"startup":startup,"hasKey":!cfg!(feature = "smoke") && voice::key().and_then(|k|k.get_password().map_err(err)).is_ok(),"mics":if cfg!(feature = "smoke") { vec![] } else { voice::devices() }}),
     )
 }
 // A native F12 switch is persisted outside this process. Hidden webviews can
@@ -214,7 +216,40 @@ fn test_finish(app: AppHandle, success: bool, message: String) {
         app.exit(if success { 0 } else { 12 })
     }
 }
+#[cfg(windows)]
+fn check_runtime() {
+    let check = std::env::args().any(|arg| arg == "--check-package");
+    if tauri::webview_version().is_err() {
+        if !check {
+            #[link(name = "user32")]
+            extern "system" {
+                fn MessageBoxW(hwnd: isize, text: *const u16, title: *const u16, flags: u32)
+                    -> i32;
+            }
+            let text: Vec<_> = "Install Microsoft Edge WebView2 Runtime from https://developer.microsoft.com/microsoft-edge/webview2/ and start Okkhor again.\0".encode_utf16().collect();
+            let title: Vec<_> = "Okkhor\0".encode_utf16().collect();
+            unsafe { MessageBoxW(0, text.as_ptr(), title.as_ptr(), 0x10) };
+        }
+        std::process::exit(10);
+    }
+    if check {
+        let exe = std::env::current_exe().unwrap();
+        let dir = exe.parent().unwrap();
+        let present = [
+            "OkkhorPhonetic.exe",
+            "WebView2Loader.dll",
+            "notices/jatiya.txt",
+            "whisper/whisper-cli.exe",
+        ]
+        .iter()
+        .all(|file| dir.join(file).is_file());
+        std::process::exit(if present { 0 } else { 11 });
+    }
+}
+
 fn main() {
+    #[cfg(windows)]
+    check_runtime();
     let builder = tauri::Builder::default();
     #[cfg(not(feature = "smoke"))]
     let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _, _| {
@@ -265,7 +300,7 @@ fn main() {
                     _ => {}
                 })
                 .build(app)?;
-            if cfg!(feature = "smoke") || std::env::args().any(|a| a == "--hidden") {
+            if std::env::args().any(|a| a == "--hidden") {
                 app.get_webview_window("main").unwrap().hide()?
             }
             let bar = app.get_webview_window("bar").unwrap();

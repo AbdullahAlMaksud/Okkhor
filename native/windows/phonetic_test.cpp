@@ -126,6 +126,19 @@ int main() {
   assert(translate(VK_TAB, false, false) == 260);
   assert(!editable(nullptr, first.bounds, false));
   ok_destroy(engine);
+  engine = ok_fixed(true);
+  mode = nationalFlag | banglaFlag;
+  reset();
+  testOutput.clear();
+  type("gfmd hf");
+  assert(apply(first, 'Q', true, false));
+  assert(apply(first, 'V', true, false));
+  type("f");
+  assert(apply(first, 'G', true, false));
+  assert(testOutput == L"আমি বাংলা।");
+  assert(apply(first, 'J', false, false, true));
+  assert(testOutput == L"আমি বাংলা।ক্ষ");
+  ok_destroy(engine);
   puts("PASS: Bengali phrase, UTF-16 Win32 EDIT, English toggle, candidates, "
        "backspace, punctuation, cancel, password, read-only, UI Automation and "
        "focus change");

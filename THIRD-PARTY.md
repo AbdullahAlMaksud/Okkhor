@@ -8,3 +8,11 @@ The repository contains original application code and third-party materials. Eac
 - The [Bangla Whisper model](https://huggingface.co/tastudioby0mf99/tas-bangla-whisper) is downloaded separately when requested. Refer to the provider for model terms and attribution.
 - [Noto Serif Bengali](docs/assets/noto.txt) and [Noto Serif](docs/assets/noto-serif.txt) are distributed under the SIL Open Font License. The website serves local WOFF2 subsets.
 - The desktop uses [Tauri](https://github.com/tauri-apps/tauri), [React](https://github.com/facebook/react), [Lucide](https://lucide.dev/) and the [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) loader on Windows. See Cargo.lock and package-lock.json for dependency versions.
+
+The National layout uses the Unicode key assignments and composition table from
+[Ekushey's Jatiya.klc](https://github.com/ekushey-org/bangla-bsti-windows/blob/main/layout/Jatiya.klc)
+under its [MIT license](engine/LICENSE-jatiya.txt). The printed BDS 1738:2018
+chart appears in [Computer Jagat, December 2019, p. 29](https://archive.computerjagat.com.bd/archive/articleimage/Unicode_Beyond_Dec_19_%28Q%29.pdf#page=3).
+Okkhor uses logical Unicode order (consonant before vowel sign) and the extra
+AltGr shortcuts from the Unicode adaptation. This is not a certification of
+compliance by BSTI.

@@ -35,7 +35,6 @@ if (version === "--next") {
     ["desktop/tauri.conf.json", /("version": ")[\d.]+/],
     ["desktop/Cargo.toml", /^(version = ")[\d.]+/m],
     ["Cargo.lock", /^(name = "okkhor-desktop"\r?\nversion = ")[\d.]+/m],
-    ["native/linux/addon.conf", /^(Version=)[\d.]+/m],
   ]) {
     const original = read(file);
     if (!pattern.test(original)) throw new Error(`Missing version in ${file}`);

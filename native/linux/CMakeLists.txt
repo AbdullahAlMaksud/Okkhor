@@ -1,25 +1,8 @@
 cmake_minimum_required(VERSION 3.16)
 project(okkhor LANGUAGES CXX)
-include(GNUInstallDirs)
-find_package(Fcitx5Core REQUIRED)
-add_library(okkhor MODULE okkhor.cpp)
-target_compile_features(okkhor PRIVATE cxx_std_20)
-target_link_libraries(okkhor PRIVATE Fcitx5::Core "${ENGINE}" pthread dl m)
-set_target_properties(okkhor PROPERTIES PREFIX "")
-install(TARGETS okkhor LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}/fcitx5")
-install(FILES addon.conf DESTINATION share/fcitx5/addon RENAME okkhor.conf)
-install(FILES input.conf DESTINATION share/fcitx5/inputmethod RENAME okkhor.conf)
-find_program(NODE_EXECUTABLE node REQUIRED)
-set(THEME_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/../../scripts/fcitx-theme.mjs")
-add_custom_command(OUTPUT themes/okkhor/theme.conf themes/okkhor-dark/theme.conf themes/okkhor-ink/theme.conf
-  COMMAND "${NODE_EXECUTABLE}" "${THEME_SCRIPT}" "${CMAKE_CURRENT_BINARY_DIR}/themes"
-  DEPENDS "${THEME_SCRIPT}" VERBATIM)
-add_custom_target(okkhor_themes ALL DEPENDS themes/okkhor/theme.conf themes/okkhor-dark/theme.conf themes/okkhor-ink/theme.conf)
-install(DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/themes/" DESTINATION share/fcitx5/themes)
-
-# The Ubuntu desktop ships this engine. The Fcitx-only DEB uses the install rules above.
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(IBUS REQUIRED IMPORTED_TARGET ibus-1.0>=1.5.26)
 add_executable(ibus-engine-okkhor ibus.cpp)
 target_compile_features(ibus-engine-okkhor PRIVATE cxx_std_20)
 target_link_libraries(ibus-engine-okkhor PRIVATE PkgConfig::IBUS "${ENGINE}" pthread dl m)
+install(TARGETS ibus-engine-okkhor RUNTIME DESTINATION libexec)

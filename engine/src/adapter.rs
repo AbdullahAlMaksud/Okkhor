@@ -1,77 +1,8 @@
 use super::*;
-use interprocess::local_socket::{prelude::*, GenericNamespaced, Stream};
 use std::{
     ffi::{c_char, CString},
-    io::{self, Read, Write},
     time::Instant,
 };
-
-pub struct Voice {
-    socket: Stream,
-    received: Vec<u8>,
-    stopped: bool,
-    started: Instant,
-    heartbeat: Instant,
-}
-impl Voice {
-    pub fn start(db: &Connection) -> io::Result<Self> {
-        let address = read(db, "socket");
-        let proof = read(db, "proof");
-        if address.is_empty() || proof.len() != 32 {
-            return Err(io::ErrorKind::NotConnected.into());
-        }
-        let mut socket = Stream::connect(address.to_ns_name::<GenericNamespaced>()?)?;
-        socket.set_nonblocking(true)?;
-        socket.write_all(proof.as_bytes())?;
-        Ok(Self {
-            socket,
-            received: Vec::new(),
-            stopped: false,
-            started: Instant::now(),
-            heartbeat: Instant::now(),
-        })
-    }
-    pub fn stop(&mut self) -> io::Result<()> {
-        if !self.stopped {
-            self.socket.write_all(b"S")?;
-            self.stopped = true;
-        }
-        Ok(())
-    }
-    pub fn poll(&mut self) -> io::Result<Option<String>> {
-        if self.started.elapsed() > Duration::from_secs(190) {
-            return Err(io::ErrorKind::TimedOut.into());
-        }
-        if !self.stopped && self.heartbeat.elapsed() > Duration::from_millis(500) {
-            self.socket.write_all(b".")?;
-            self.heartbeat = Instant::now();
-        }
-        let mut buf = [0; 4096];
-        match self.socket.read(&mut buf) {
-            // Nonblocking Windows byte pipes report a zero read while empty.
-            Ok(0) if cfg!(windows) => Ok(None),
-            Ok(0) => Err(io::ErrorKind::UnexpectedEof.into()),
-            Ok(n) => {
-                self.received.extend_from_slice(&buf[..n]);
-                if self.received.len() > 65536 {
-                    return Err(io::ErrorKind::InvalidData.into());
-                }
-                if self.received.last() == Some(&0) {
-                    self.received.pop();
-                    return Ok(Some(String::from_utf8_lossy(&self.received).into_owned()));
-                }
-                Ok(None)
-            }
-            Err(e) if e.kind() == io::ErrorKind::WouldBlock => Ok(None),
-            Err(e) => Err(e),
-        }
-    }
-}
-impl Drop for Voice {
-    fn drop(&mut self) {
-        let _ = self.socket.write(b"X");
-    }
-}
 
 pub struct Input {
     db: Option<Connection>,
@@ -80,7 +11,10 @@ pub struct Input {
     raw: String,
     words: Vec<CString>,
     pos: usize,
+    #[cfg(feature = "voice")]
     voice: Option<Voice>,
+    national: national::National,
+    fixed_layout: bool,
     commit: CString,
     label: CString,
     preedit: CString,
@@ -95,25 +29,36 @@ impl Input {
             raw: String::new(),
             words: vec![],
             pos: 0,
+            #[cfg(feature = "voice")]
             voice: None,
+            national: Default::default(),
+            fixed_layout: false,
             commit: CString::default(),
             label: CString::default(),
             preedit: CString::default(),
         }
     }
     fn refresh(&mut self) {
-        if self.updated.elapsed() > Duration::from_millis(300) {
+        if !self.fixed_layout && self.updated.elapsed() > Duration::from_millis(300) {
             if let Some(db) = &self.db {
-                self.cfg = settings(db);
+                let cfg = settings(db);
+                if self.cfg.bangla != cfg.bangla || self.cfg.national != cfg.national {
+                    self.clear();
+                }
+                self.cfg = cfg;
             }
             self.updated = Instant::now();
         }
     }
     fn clear(&mut self) {
+        self.national.pending = false;
         self.raw.clear();
         self.words.clear();
         self.pos = 0;
-        self.voice = None;
+        #[cfg(feature = "voice")]
+        {
+            self.voice = None;
+        }
         self.label = CString::default();
         self.preedit = CString::default();
         self.commit = CString::default();
@@ -150,12 +95,27 @@ impl Input {
     // 256..259 are previous, next, toggle and dictate. 260 flushes before navigation.
     fn key(&mut self, k: i32, apply: bool) -> bool {
         self.refresh();
+        if self.cfg.national && self.cfg.bangla && k != 258 && k != 259 {
+            let Some(text) = self.national.input(k, apply) else {
+                return false;
+            };
+            if apply {
+                self.commit = CString::new(text).unwrap_or_default();
+                // IBus owns its preedit range. Windows waits for the second key.
+                if self.fixed_layout {
+                    self.preedit =
+                        CString::new(if self.national.pending { "্" } else { "" }).unwrap();
+                }
+            }
+            return true;
+        }
         let active = !self.words.is_empty();
         let printable = (32..127).contains(&k);
         let ch = k as u8 as char;
         let word = printable && (ch.is_ascii_alphanumeric() || "^:~".contains(ch) || k == 96);
-        let eat = matches!(k, 258 | 259)
-            || (k == 27 && self.voice.is_some())
+        let eat = k == 258
+            || (cfg!(feature = "voice") && k == 259)
+            || (k == 27 && ok_recording(self))
             || (self.cfg.bangla
                 && (word
                     || (active && (printable || matches!(k, 8 | 13 | 27 | 256 | 257 | 260)))
@@ -171,10 +131,11 @@ impl Input {
                 self.clear()
             }
             self.cfg.bangla = !self.cfg.bangla;
-            if let Some(db) = &self.db {
+            if let Some(db) = self.db.as_ref().filter(|_| !self.fixed_layout) {
                 let _ = save(db, &self.cfg);
             }
         } else if k == 259 {
+            #[cfg(feature = "voice")]
             if let Some(v) = &mut self.voice {
                 let _ = v.stop();
                 self.label = CString::new("লেখা তৈরি হচ্ছে…").unwrap();
@@ -197,7 +158,10 @@ impl Input {
                 (self.pos + if k == 256 { self.words.len() - 1 } else { 1 }) % self.words.len();
             self.show();
         } else if word || k == 8 {
-            self.voice = None;
+            #[cfg(feature = "voice")]
+            {
+                self.voice = None;
+            }
             if k == 8 {
                 self.raw.pop();
             } else {
@@ -229,6 +193,14 @@ impl Input {
 }
 
 #[no_mangle]
+pub extern "C" fn ok_fixed(national: bool) -> *mut Input {
+    let mut i = Input::new(if national { None } else { open() });
+    i.cfg.national = national;
+    i.cfg.bangla = true;
+    i.fixed_layout = true;
+    Box::into_raw(Box::new(i))
+}
+#[no_mangle]
 pub extern "C" fn ok_preview() -> *mut Input {
     Box::into_raw(Box::new(Input::new(None)))
 }
@@ -250,7 +222,7 @@ pub extern "C" fn ok_mode(i: &mut Input) -> i32 {
     if let Some(db) = &i.db {
         let raw = read(db, "settings");
         if let Ok(cfg) = serde_json::from_str::<Settings>(&raw) {
-            if i.cfg.bangla != cfg.bangla {
+            if i.cfg.bangla != cfg.bangla || i.cfg.national != cfg.national {
                 i.clear();
             }
             i.cfg = cfg;
@@ -260,15 +232,23 @@ pub extern "C" fn ok_mode(i: &mut Input) -> i32 {
     if !i.cfg.system_phonetic {
         return 0;
     }
-    i.cfg.toggle | if i.cfg.bangla { 0x10000 } else { 0 }
+    i.cfg.toggle | (i.cfg.bangla as i32) << 16 | (i.cfg.national as i32) << 17
 }
 #[no_mangle]
 pub extern "C" fn ok_pending(i: &Input) -> bool {
-    !i.words.is_empty()
+    i.national.pending || !i.words.is_empty()
 }
 #[no_mangle]
 pub extern "C" fn ok_recording(i: &Input) -> bool {
-    i.voice.is_some()
+    #[cfg(feature = "voice")]
+    {
+        i.voice.is_some()
+    }
+    #[cfg(not(feature = "voice"))]
+    {
+        let _ = i;
+        false
+    }
 }
 /// Borrowed until the next mutation. A null pointer marks the end of the list.
 #[no_mangle]
@@ -310,7 +290,7 @@ pub extern "C" fn ok_shortcut(i: &mut Input, combo: i32) -> i32 {
     i.refresh();
     if combo == i.cfg.toggle {
         258
-    } else if combo == i.cfg.voice {
+    } else if cfg!(feature = "voice") && !i.fixed_layout && combo == i.cfg.voice {
         259
     } else {
         0
@@ -325,6 +305,7 @@ pub extern "C" fn ok_key(i: &mut Input, k: i32, apply: bool) -> bool {
         },
     )
 }
+#[cfg(feature = "voice")]
 #[no_mangle]
 pub extern "C" fn ok_poll(i: &mut Input) -> bool {
     let Some(v) = &mut i.voice else { return false };

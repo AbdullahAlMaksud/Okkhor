@@ -5,7 +5,7 @@
 struct OkkhorIBus {
   IBusEngine parent;
   Input *input;
-  guint timer;
+  bool national;
   bool blocked;
 };
 struct OkkhorIBusClass { IBusEngineClass parent; };
@@ -26,15 +26,11 @@ static void render(IBusEngine *engine) {
     ibus_text_append_attribute(text, IBUS_ATTR_TYPE_UNDERLINE,
                                IBUS_ATTR_UNDERLINE_SINGLE, 0, length);
   ibus_engine_update_preedit_text(engine, text, length, length != 0);
-  if (!ok_pending(input)) {
+  if (!ok_candidate(input, 0)) {
     ibus_engine_hide_lookup_table(engine);
-    const char *status = ok_label(input);
-    ibus_engine_update_auxiliary_text(engine, ibus_text_new_from_string(status),
-                                      *status != 0);
     return;
   }
 
-  ibus_engine_hide_auxiliary_text(engine);
   auto list = ibus_lookup_table_new(9, 0, TRUE, FALSE);
   ibus_lookup_table_set_orientation(list, IBUS_ORIENTATION_HORIZONTAL);
   for (guint i = 0; const char *word = ok_candidate(input, i); ++i) {
@@ -48,38 +44,28 @@ static void render(IBusEngine *engine) {
 
 static void clear(IBusEngine *engine) {
   auto s = self(engine);
-  if (s->timer) {
-    g_source_remove(s->timer);
-    s->timer = 0;
-  }
   ok_reset(s->input);
   render(engine);
-}
-
-static gboolean poll_voice(gpointer data) {
-  auto engine = IBUS_ENGINE(data);
-  auto s = self(engine);
-  if (!engine->has_focus || s->blocked) {
-    s->timer = 0;
-    clear(engine);
-    return G_SOURCE_REMOVE;
-  }
-  if (!ok_poll(s->input))
-    return G_SOURCE_CONTINUE;
-  s->timer = 0;
-  render(engine);
-  return G_SOURCE_REMOVE;
 }
 
 static gboolean process(IBusEngine *engine, guint key, guint, guint state) {
   auto s = self(engine);
   if (s->blocked || !engine->has_focus ||
       (state & (IBUS_RELEASE_MASK | IBUS_SUPER_MASK | IBUS_MOD4_MASK |
-                IBUS_META_MASK | IBUS_MOD5_MASK)))
+                IBUS_META_MASK)))
     return FALSE;
   const int mods = ((state & IBUS_CONTROL_MASK) ? 256 : 0) |
                    ((state & IBUS_MOD1_MASK) ? 512 : 0) |
                    ((state & IBUS_SHIFT_MASK) ? 1024 : 0);
+  if (state & IBUS_MOD5_MASK) {
+    if (!s->national || mods || key < 33 || key > 126 ||
+        !ok_key(s->input, 0x1000 | g_ascii_tolower(key), true))
+      return FALSE;
+    render(engine);
+    return TRUE;
+  }
+  if (s->national && g_ascii_isalpha(key & 0xff) && key < 128)
+    key = state & IBUS_SHIFT_MASK ? g_ascii_toupper(key) : g_ascii_tolower(key);
   int vk = 0;
   if (key >= IBUS_KEY_F1 && key <= IBUS_KEY_F12)
     vk = 112 + key - IBUS_KEY_F1;
@@ -94,8 +80,13 @@ static gboolean process(IBusEngine *engine, guint key, guint, guint state) {
     case IBUS_KEY_KP_Enter: action = 13; break;
     case IBUS_KEY_BackSpace: action = 8; break;
     case IBUS_KEY_Escape: action = 27; break;
-    case IBUS_KEY_Up: action = 256; break;
-    case IBUS_KEY_Down: action = 257; break;
+    case IBUS_KEY_Up:
+    case IBUS_KEY_Down:
+      if (!s->national) {
+        action = key == IBUS_KEY_Up ? 256 : 257;
+        break;
+      }
+      [[fallthrough]];
     case IBUS_KEY_Left:
     case IBUS_KEY_Right:
     case IBUS_KEY_Tab:
@@ -114,21 +105,21 @@ static gboolean process(IBusEngine *engine, guint key, guint, guint state) {
   if (!ok_key(s->input, action, true))
     return FALSE;
   render(engine);
-  if (ok_recording(s->input) && !s->timer)
-    s->timer = g_timeout_add(80, poll_voice, engine);
-  else if (!ok_recording(s->input) && s->timer) {
-    g_source_remove(s->timer);
-    s->timer = 0;
-  }
   return TRUE;
 }
 
-static void okkhor_ibus_init(OkkhorIBus *s) {
-  s->input = ok_create();
-}
+static void okkhor_ibus_init(OkkhorIBus *) {}
 
 static void okkhor_ibus_class_init(OkkhorIBusClass *klass) {
   auto c = IBUS_ENGINE_CLASS(klass);
+  // The factory sets engine-name during construction, after instance_init.
+  G_OBJECT_CLASS(klass)->constructed = [](GObject *object) {
+    G_OBJECT_CLASS(okkhor_ibus_parent_class)->constructed(object);
+    auto engine = IBUS_ENGINE(object);
+    auto s = self(engine);
+    s->national = g_strcmp0(ibus_engine_get_name(engine), "okkhor-national") == 0;
+    s->input = ok_fixed(s->national);
+  };
   c->process_key_event = process;
   c->reset = clear;
   // IBus sends focus signals but its default handlers leave has_focus untouched.
@@ -160,14 +151,14 @@ static void okkhor_ibus_class_init(OkkhorIBusClass *klass) {
   c->cursor_down = [](IBusEngine *e) { process(e, IBUS_KEY_Down, 0, 0); };
   G_OBJECT_CLASS(klass)->finalize = [](GObject *object) {
     auto s = self(IBUS_ENGINE(object));
-    if (s->timer)
-      g_source_remove(s->timer);
     ok_destroy(s->input);
     G_OBJECT_CLASS(okkhor_ibus_parent_class)->finalize(object);
   };
 }
 
-int main() {
+int main(int argc, char **argv) {
+  if (argc == 2 && g_str_equal(argv[1], "--check"))
+    return 0;
   ibus_init();
   auto bus = ibus_bus_new();
   if (!ibus_bus_is_connected(bus))
@@ -175,6 +166,7 @@ int main() {
   g_signal_connect(bus, "disconnected", G_CALLBACK(ibus_quit), nullptr);
   auto factory = ibus_factory_new(ibus_bus_get_connection(bus));
   ibus_factory_add_engine(factory, "okkhor", okkhor_ibus_get_type());
+  ibus_factory_add_engine(factory, "okkhor-national", okkhor_ibus_get_type());
   if (ibus_bus_request_name(bus, "org.freedesktop.IBus.Okkhor", 0) != 1)
     return 1;
   ibus_main();

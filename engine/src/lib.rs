@@ -5,7 +5,11 @@ use serde::{Deserialize, Serialize};
 use std::{path::PathBuf, sync::LazyLock, time::Duration};
 use upodesh::avro::Suggest;
 mod adapter;
-pub use adapter::Voice;
+mod national;
+#[cfg(feature = "voice")]
+mod voice;
+#[cfg(feature = "voice")]
+pub use voice::Voice;
 
 // Keep automated WebView input and its preferences out of the user's dictionary.
 #[cfg(feature = "smoke")]
@@ -35,6 +39,7 @@ pub fn folder() -> PathBuf {
 #[serde(default)]
 pub struct Settings {
     pub bangla: bool,
+    pub national: bool,
     pub system_phonetic: bool,
     pub learning: bool,
     pub cloud: bool,
@@ -51,6 +56,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             bangla: true,
+            national: false,
             system_phonetic: true,
             learning: true,
             cloud: false,

@@ -1,7 +1,7 @@
 name: Desktop build and release
 on:
   push:
-    branches: [main]
+    branches: [main, 'codex/ibus-national-packaging']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -30,14 +30,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          package-manager-cache: false
-      - name: Install desktop and packaging dependencies
+      - name: Install IBus packaging and input test tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake libibus-1.0-dev ibus ibus-gtk4 libfcitx5core-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev libdbus-1-dev libssl-dev dpkg-dev desktop-file-utils xvfb xauth xdotool x11-utils dbus-x11 flatpak xdg-desktop-portal-gtk xclip fcitx5 fcitx5-frontend-gtk4 gnome-text-editor libglib2.0-bin
+          sudo apt-get install -y cmake libibus-1.0-dev ibus ibus-gtk4 dpkg-dev zip unzip xvfb xauth xdotool x11-utils dbus-x11 xclip gnome-text-editor libglib2.0-bin
       - name: Cache Rust builds
         uses: actions/cache@v6
         with:
@@ -51,62 +47,22 @@ jobs:
           VERSION: ${{ needs.version.outputs.number }}
         shell: bash
         run: node scripts/release-version.mjs "$VERSION"
-      - name: Build desktop and input method
-        run: bash scripts/linux.sh
-      - run: cargo test --workspace --locked --release
-      - name: Build whisper.cpp v1.8.2 CPU runtime
-        uses: actions/checkout@v7
-        with:
-          repository: ggml-org/whisper.cpp
-          ref: 4979e04f5dcaccb36057e059bbaed8a2f5288315
-          path: build/whisper-src
-          persist-credentials: false
-      - name: Generate DEB and portable desktop
+      - name: Build offline IBus packages
         run: |
-          cmake -S build/whisper-src -B build/whisper-cli -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_AVX=OFF -DGGML_AVX2=OFF -DGGML_FMA=OFF -DGGML_F16C=OFF
-          cmake --build build/whisper-cli --target whisper-cli -j 4
-          install -m755 build/whisper-cli/bin/whisper-cli build/linux/whisper/whisper-cli
-          WHISPER_LICENSE=build/whisper-src/LICENSE bash scripts/package-linux.sh
-          sudo apt-get -s install ./build/linux/okkhor_*_amd64.deb
-          sudo apt-get -s install ./build/linux/fcitx5-okkhor_amd64.deb
-      - name: Test the packaged toolbar on X11
-        run: |
-          mkdir -p build/unpacked
-          tar -xzf build/linux/Okkhor-Linux-x86_64-portable.tar.gz -C build/unpacked
-          xvfb-run -a dbus-run-session -- python3 scripts/check-linux-toolbar.py build/unpacked/okkhor/okkhor
-      - name: Exercise the packaged IBus keyboard in GNOME Text Editor
-        run: python3 scripts/check-linux-input.py --ibus build/linux/okkhor_*_amd64.deb
-      - name: Test the standalone Fcitx add-on and its suggestion panel
-        run: python3 scripts/check-linux-input.py --fcitx build/linux/fcitx5-okkhor_amd64.deb
-      - name: Build and install the Flatpak bundle
-        run: |
-          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-          flatpak install --user --noninteractive flathub org.gnome.Platform//51
-          bash scripts/package-flatpak.sh
-          (cd build/linux && sha256sum -c Okkhor-*-x86_64.flatpak.sha256)
-          flatpak install --user --noninteractive --bundle build/linux/Okkhor-*-x86_64.flatpak
-      - name: Test the Flatpak voice runtime
-        run: dbus-run-session -- flatpak run --command=/app/bin/whisper/whisper-cli org.okkhor.keyboard --help
-      - name: Test the installed Flatpak toolbar on X11
-        run: |
-          # D-Bus activated portals need the Xvfb display. Xvfb has no DMA-BUF device.
-          export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-$(mktemp -d)}"
-          xvfb-run -a dbus-run-session -- python3 scripts/check-linux-toolbar.py \
-            flatpak run --nosocket=wayland --socket=x11 --env=GDK_BACKEND=x11 \
-              --env=WEBKIT_DISABLE_DMABUF_RENDERER=1 org.okkhor.keyboard
-      - name: Exercise typing and language changes in the Flatpak
-        env:
-          WEBKIT_DISABLE_DMABUF_RENDERER: 1
-        run: python3 scripts/check-linux-input.py
+          cargo test --locked --release -p okkhor-engine --no-default-features
+          bash scripts/linux.sh
+          sudo apt-get -s install ./build/linux/okkhor-ibus_amd64.deb
+          (cd build/linux && sha256sum -c SHA256SUMS.txt)
+      - name: Check ZIP install, update, removal and DEB conflict
+        run: bash scripts/check-ibus-zip.sh
+      - name: Type with both packaged layouts in GNOME Text Editor
+        run: python3 scripts/check-linux-input.py --ibus build/linux/okkhor-ibus_amd64.deb
       - uses: actions/upload-artifact@v7
         with:
           name: Okkhor-Linux-amd64
           path: |
-            build/linux/okkhor_*_amd64.deb
-            build/linux/fcitx5-okkhor_amd64.deb
-            build/linux/Okkhor-Linux-x86_64-portable.tar.gz
-            build/linux/Okkhor-*-x86_64.flatpak
-            build/linux/Okkhor-*-x86_64.flatpak.sha256
+            build/linux/okkhor-ibus_amd64.deb
+            build/linux/Okkhor-IBus-x86_64.zip
           if-no-files-found: error
   windows:
     needs: version
@@ -144,14 +100,21 @@ jobs:
           VERSION: ${{ needs.version.outputs.number }}
         shell: bash
         run: node scripts/release-version.mjs "$VERSION"
-      - name: Build and test the Windows portable app
+      - name: Install NSIS
+        run: choco install nsis --no-progress -y
+      - name: Build Windows desktop, test WebView and package both EXEs
         env:
           RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-gnu
         run: ./scripts/windows.ps1 -TestUI
+      - name: Check portable, setup, upgrade and uninstall
+        timeout-minutes: 5
+        run: ./scripts/check-windows.ps1
       - uses: actions/upload-artifact@v7
         with:
           name: Okkhor-Windows-x64
-          path: build/Okkhor-Windows-x64.zip
+          path: |
+            build/Okkhor-Portable-x64.exe
+            build/Okkhor-Setup-x64.exe
           if-no-files-found: error
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -171,14 +134,9 @@ jobs:
         working-directory: packages
         run: |
           set -euo pipefail
-          sha256sum -c "Okkhor-$VERSION-x86_64.flatpak.sha256"
-          test "$(dpkg-deb -f "okkhor_${VERSION}-1_amd64.deb" Version)" = "$VERSION-1"
-          mv "okkhor_${VERSION}-1_amd64.deb" okkhor_amd64.deb
-          mv "Okkhor-$VERSION-x86_64.flatpak" Okkhor-Linux-x86_64.flatpak
-          unzip -tq Okkhor-Windows-x64.zip
-          tar -tzf Okkhor-Linux-x86_64-portable.tar.gz okkhor/okkhor
-          sha256sum Okkhor-Linux-x86_64.flatpak > Okkhor-Linux-x86_64.flatpak.sha256
-          sha256sum okkhor_amd64.deb fcitx5-okkhor_amd64.deb Okkhor-Linux-x86_64-portable.tar.gz Okkhor-Linux-x86_64.flatpak Okkhor-Windows-x64.zip > SHA256SUMS.txt
+          test "$(dpkg-deb -f okkhor-ibus_amd64.deb Version)" = "$VERSION-1"
+          unzip -tq Okkhor-IBus-x86_64.zip
+          sha256sum okkhor-ibus_amd64.deb Okkhor-IBus-x86_64.zip Okkhor-Portable-x64.exe Okkhor-Setup-x64.exe > SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
       - name: Publish the tested commit to GitHub Releases
         working-directory: packages
@@ -195,19 +153,14 @@ jobs:
           cat > notes.md <<'NOTES'
           **অক্ষর ডাউনলোড** · [বাংলা নির্দেশিকা](https://github.com/AbdullahAlMaksud/okkhor/blob/main/Okkhor-BN.md) · [Change log](https://github.com/AbdullahAlMaksud/okkhor/blob/main/CHANGELOG.md)
 
-          - **Ubuntu 24.04 x64** — Open `okkhor_amd64.deb` to install the app and IBus keyboard. Sign back in, then open Okkhor → সেটিংস → কীবোর্ড যোগ করুন. Use Super + Space.
-          - **Fcitx 5 users** — Install `fcitx5-okkhor_amd64.deb` and select the Okkhor Ink theme. Ubuntu GNOME users only need the full DEB. [Set up US + Okkhor and the suggestion theme](https://abdullahalmaksud.github.io/okkhor/#linux).
-          - **Flatpak x64** — [Install with signed updates](https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref) or verify the standalone bundle and install it with `flatpak install --user --bundle ./Okkhor-Linux-x86_64.flatpak`. System-wide typing needs a host input method.
-          - **Linux portable** — Extract the tarball and run `./okkhor/okkhor`.
-          - **Windows x64** — Extract the entire unsigned ZIP and run `Okkhor.exe` with WebView2 installed.
-
-          [Linux installation and updates · বাংলা ও English](https://abdullahalmaksud.github.io/okkhor/#linux)
-
-          For a manual DEB update, verify the new download against `SHA256SUMS.txt`, run `sudo apt install ./okkhor_amd64.deb` from its folder and sign back in. For a signed user Flatpak, run `flatpak update --user org.okkhor.keyboard`. Update the Fcitx plug-in separately. Offline voice models download separately.
+          - **Ubuntu x64** — Install `okkhor-ibus_amd64.deb`. This replaces the old desktop DEB. Save notes first. Sign back in and add Bangla (Okkhor) and Bangla (BD) under Settings → Keyboard.
+          - **Other compatible Linux x64 systems with IBus** — Extract `Okkhor-IBus-x86_64.zip` and follow INSTALL.md.
+          - **Windows x64** — Choose Okkhor-Setup-x64.exe or run Okkhor-Portable-x64.exe. Requires WebView2. Voice models are optional.
+          - [Installation and updates](https://abdullahalmaksud.github.io/okkhor/#linux) · [Previous desktop, Fcitx and Flatpak](https://github.com/AbdullahAlMaksud/okkhor/releases/tag/v0.2.0)
           NOTES
           gh release create "$tag" --target "$GITHUB_SHA" --latest --title "Okkhor $VERSION · অক্ষর" \
-            --generate-notes --notes-file notes.md okkhor_amd64.deb fcitx5-okkhor_amd64.deb Okkhor-Linux-x86_64-portable.tar.gz \
-            Okkhor-Linux-x86_64.flatpak Okkhor-Linux-x86_64.flatpak.sha256 Okkhor-Windows-x64.zip SHA256SUMS.txt
+            --generate-notes --notes-file notes.md okkhor-ibus_amd64.deb Okkhor-IBus-x86_64.zip \
+            Okkhor-Portable-x64.exe Okkhor-Setup-x64.exe SHA256SUMS.txt
   site:
     needs: release
     runs-on: ubuntu-24.04
@@ -218,15 +171,14 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v8
-        with:
-          name: Okkhor-Linux-amd64
-          path: packages
-      - name: Install Flatpak publishing tools
+      - name: Preserve the verified v0.2.0 Flatpak for existing installations
         run: |
           sudo apt-get update
           sudo apt-get install -y flatpak ostree gnupg
-          (cd packages && sha256sum -c Okkhor-*-x86_64.flatpak.sha256)
+          mkdir packages
+          cd packages
+          curl -fLsS --retry 3 -o legacy.flatpak https://github.com/AbdullahAlMaksud/okkhor/releases/download/v0.2.0/Okkhor-Linux-x86_64.flatpak
+          echo "bcf24cc6fc4e627a1d1d76ca40b26e899a5fc77a7e5355cb36bd85367951ebc3  legacy.flatpak" | sha256sum -c -
       - name: Sign the tested Flatpak and verify an isolated install
         env:
           SIGNING_KEY: ${{ secrets.OKKHOR_FLATPAK_SIGNING_KEY }}
@@ -237,7 +189,7 @@ jobs:
           trap 'gpgconf --kill gpg-agent; rm -rf -- "$GNUPGHOME"' EXIT
           printf '%s\n' "$SIGNING_KEY" | bash scripts/import-flatpak-key.sh
           unset SIGNING_KEY
-          bash scripts/publish-flatpak.sh packages/Okkhor-*-x86_64.flatpak docs
+          bash scripts/publish-flatpak.sh packages/legacy.flatpak docs
       - name: Verify case-sensitive Pages and Flatpak URLs
         run: |
           set -euo pipefail

@@ -3,6 +3,7 @@
 struct Input;
 extern "C" {
 Input *ok_create();
+Input *ok_fixed(bool national);
 void ok_destroy(Input *);
 void ok_reset(Input *);
 int ok_mode(Input *);
