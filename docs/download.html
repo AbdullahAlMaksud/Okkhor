@@ -15,17 +15,17 @@
   </head>
   <body>
     <header>
-      <div class="wrap">
-        <a class="brand" href="./"
-          ><img src="assets/okkhor.svg" width="39" height="39" alt="" />অক্ষর</a
-        >
+      <div class="wrap bar">
+        <a class="brand" href="./" aria-label="অক্ষর"><img src="assets/okkhor.svg" width="48" height="48" alt="" />অক্ষর</a>
         <nav>
-          <a href="./#map" data-en="Key map">কী-ম্যাপ</a
-          ><a class="nav-download" aria-current="page" href="download.html" data-en="Download">ডাউনলোড</a
-          ><a href="./#guide" data-en="Get started">ব্যবহারবিধি</a
-          ><a href="https://github.com/AbdullahAlMaksud/okkhor">GitHub ↗</a>
+          <a href="./#try" data-en="Try typing">টাইপ করে দেখুন</a>
+          <a href="./#faq" data-en="FAQ">জিজ্ঞাসা</a>
         </nav>
-        <button id="language" lang="en">English</button>
+        <div class="language">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c-6 5-6 14 0 19 6-5 6-14 0-19Z"/></svg>
+          <button id="language" lang="en">English</button>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
       </div>
     </header>
     <main id="top" class="download-page">
@@ -62,6 +62,7 @@
         </div>
         <a class="more" href="Okkhor-Layout-BN.pdf" download data-en="Typing guide · Bengali PDF ↓">লেআউট ও লেখার নিয়ম · PDF ↓</a>
         <a class="more" href="#cli" data-en="Install with GitHub CLI →">GitHub CLI দিয়ে ইনস্টল →</a>
+        <a class="more" href="./#why" data-en="Memory and speed tests →">মেমরি ও গতির পরীক্ষা →</a>
         <p data-en="Save open notes first. Replacing the old Okkhor DEB removes its editor, toolbar and voice features. Your dictionary stays.">পুরোনো অক্ষর DEB বদলালে খাতা, টুলবার ও ভয়েস সরে যাবে। আগে লেখা সেভ করুন। অভিধান থাকবে।</p>
         <h3 id="deb" data-en="Ubuntu and Debian · DEB">Ubuntu ও Debian-এর জন্য · DEB</h3>
         <p data-en="Download okkhor-ibus_amd64.deb using the DEB button above.">ওপরের DEB ডাউনলোড বোতাম থেকে okkhor-ibus_amd64.deb ফাইলটি নামান।</p>
@@ -148,14 +149,9 @@ sudo bash install.sh</code></pre>
       </section>
     </main>
     <footer>
-      <div class="wrap">
-        <a class="brand" href="./"
-          ><img width="30" height="30" src="assets/okkhor.svg" alt="" />অক্ষর</a
-        ><a href="https://github.com/AbdullahAlMaksud/okkhor/releases"
-          >Releases</a
-        ><a href="https://github.com/AbdullahAlMaksud/okkhor/issues"
-          >Issues ↗</a
-        >
+      <div class="wrap bar">
+        <a class="brand" href="./" aria-label="অক্ষর"><img src="assets/okkhor.svg" width="36" height="36" alt="" />অক্ষর</a>
+        <span data-en="© 2026 Okkhor">© ২০২৬ অক্ষর</span>
       </div>
     </footer>
   </body>

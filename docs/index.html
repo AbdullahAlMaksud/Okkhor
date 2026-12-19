@@ -6,150 +6,171 @@
     <title>অক্ষর · Okkhor | বাংলা ফোনেটিক ও জাতীয় কীবোর্ড</title>
     <meta
       name="description"
-      content="Okkhor is a Bangla keyboard with Phonetic and National layouts for Linux IBus. Install on Ubuntu or Debian, browse both layouts and download the Bengali keyboard guide."
+      content="Okkhor is a Bangla keyboard with Phonetic and National layouts for Linux IBus. Try typing in Bangla, explore both layouts, and download Okkhor for Linux or the Windows preview."
     />
     <link rel="icon" href="assets/okkhor.svg" />
     <link rel="stylesheet" href="style.css" />
     <script defer src="language.js"></script>
+    <script defer src="phonetic.js"></script>
     <script defer src="app.js"></script>
+    <script defer src="typing.js"></script>
   </head>
   <body>
     <header>
-      <div class="wrap">
-        <a class="brand" href="#top"
-          ><img src="assets/okkhor.svg" width="39" height="39" alt="" />অক্ষর</a
-        >
+      <div class="wrap bar">
+        <a class="brand" href="./" aria-label="অক্ষর"><img src="assets/okkhor.svg" width="48" height="48" alt="" />অক্ষর</a>
         <nav>
-          <a href="#map" data-en="Key map">কী-ম্যাপ</a
-          ><a class="nav-download" href="download.html" data-en="Download">ডাউনলোড</a
-          ><a href="#guide" data-en="Get started">ব্যবহারবিধি</a
-          ><a href="https://github.com/AbdullahAlMaksud/okkhor">GitHub ↗</a>
+          <a href="#try" data-en="Try typing">টাইপ করে দেখুন</a>
+          <a href="#faq" data-en="FAQ">জিজ্ঞাসা</a>
         </nav>
-        <button id="language" lang="en">English</button>
+        <div class="language">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c-6 5-6 14 0 19 6-5 6-14 0-19Z"/></svg>
+          <button id="language" lang="en">English</button>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
       </div>
     </header>
     <main id="top">
-      <div class="hero">
+      <div class="banner">
         <div class="wrap intro">
-          <div>
-            <a
-              class="tag"
-              href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest"
-              ><i></i> Okkhor
-              <span data-en="Linux · IBus">লিনাক্স · IBus</span> ↗</a
-            >
-            <h1>
-              <span data-en="Your keys.">চেনা কীবোর্ডে</span><br /><em
-                data-en="Your Bangla."
-                >নিজের ভাষা।</em
-              >
-            </h1>
-            <p data-en="Write আমি with ami in Phonetic or gfmd in National. One offline IBus keyboard for your Linux apps.">
-              ফোনেটিকে ami বা জাতীয় লেআউটে gfmd লিখলেই আমি। একবার ইনস্টল করে লিনাক্সের অ্যাপগুলোতে অফলাইনে বাংলা লিখুন।
-            </p>
+          <div class="headline">
+            <h1><span data-en="Write Bangla">বাংলা লিখুন</span><br><span data-en="at your pace">নিজের ছন্দে</span><i aria-hidden="true"></i></h1>
+            <p data-en="A Bangla keyboard for Windows and Linux.">উইন্ডোজ ও লিনাক্সের জন্য বাংলা কীবোর্ড।</p>
             <div class="downloads">
-              <a class="cta" href="download.html" data-en="Download Okkhor ↓">অক্ষর ডাউনলোড ↓</a>
-              <a class="cta alt" href="download.html#cli" data-en="GitHub CLI →">GitHub CLI →</a>
-            </div>
-            <a class="portable" href="Okkhor-Layout-BN.pdf" download data-en="Layouts and typing guide · Bengali PDF ↓">লেআউট ও লেখার নিয়ম · PDF ↓</a>
-            <small data-en="Linux · IBus &nbsp; / &nbsp; Windows · v0.2.0 preview">লিনাক্স · IBus &nbsp; / &nbsp; উইন্ডোজ · v0.2.0 প্রিভিউ</small>
-          </div>
-          <div class="preview">
-            <div class="demo">
-              <div class="demo-heading"><img src="assets/okkhor.svg" alt="" width="28" height="28" />Bangla (Okkhor)<kbd>daw</kbd></div>
-              <div class="demo-line">একটু সময় <span id="chosen" aria-live="polite">দাও</span></div>
-              <div class="suggestions" role="group" aria-label="Okkhor suggestions">
-                <button aria-pressed="true">দাও</button><button aria-pressed="false">ডাও</button><button aria-pressed="false">দাঁও</button><button aria-pressed="false">daw</button>
-              </div>
-              <p data-en="Pick a spelling above to try the suggestion panel.">সাজেশন থেকে একটি শব্দ বেছে দেখুন।</p>
-            </div>
-            <div class="choices">
-              <button data-ink="false" aria-pressed="true" data-en="Desktop colours">সিস্টেমের রং</button>
-              <button data-ink="true" aria-pressed="false" data-en="Black panel">কালো প্যানেল</button>
+              <a class="cta" href="download.html#windows">
+                <svg class="windows" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 1h10v10H1zm12 0h10v10H13zM1 13h10v10H1zm12 0h10v10H13z"/></svg>
+                Windows
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#download-icon"/></svg>
+              </a>
+              <a class="cta alt" href="download.html#linux">
+                <svg class="tux" viewBox="0 0 32 34" aria-hidden="true">
+                  <path fill="currentColor" stroke="none" d="M7.5 15C10 11 7 1 15 1s6.3 8 8.5 13c3 5 7 11 2 15-4 3-16 3-20-1-3-4 0-9 2-13Z"/>
+                  <path stroke="none" fill="var(--paper)" d="M12 12h7c0 4 6 7 4 13-1.7 6-12 6-14 0-2-6 4-10 3-13Z"/>
+                  <g fill="var(--paper)" stroke="none"><ellipse cx="13.5" cy="8" rx="1.7" ry="2.7"/><ellipse cx="18" cy="8" rx="2" ry="2.7"/></g>
+                  <path stroke-width="1.6" d="M14 8v1m3.5-1v1"/>
+                  <path fill="var(--paper)" stroke-width="1.4" d="M11 11q4-4 9 0l-5 3ZM3 24l4-3 6 9q0 4-6 1l-6-2Zm18 1 4-3 3 3 3 2q-8 7-11 5Z"/>
+                </svg>
+                Linux
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#download-icon"/></svg>
+              </a>
             </div>
           </div>
+          <img class="keycaps" src="assets/keycaps.webp" alt="" fetchpriority="high" width="1536" height="1414" />
         </div>
       </div>
-      <section class="wrap" id="map">
+      <svg width="0" height="0" class="symbols" aria-hidden="true">
+        <!-- Use the keyboard theme for the illustrated keys, keeping white legends neutral. -->
+        <filter id="brand-keycaps" color-interpolation-filters="sRGB">
+          <feColorMatrix type="matrix" values="0 0 1 0 0
+                                             .28 .72 0 0 0
+                                             .28 .36 .36 0 0
+                                             0 0 0 1 0"/>
+        </filter>
+        <symbol id="download-icon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></symbol>
+      </svg>
+      <section class="wrap playground" id="try">
         <div class="row">
           <div>
-            <h2 data-en="Keyboard layouts">কীবোর্ডের লেআউট</h2>
-            <p data-en="Look up a letter or a key sequence. Case matters.">
-              বাংলা অক্ষর বা ইংরেজি কী লিখে খুঁজুন। ছোট ও বড় হাতের অক্ষর আলাদা।
-            </p>
+            <h2 data-en="Try typing">টাইপ করে দেখুন</h2>
+            <p id="hint" data-en="Type with English letters to see your words in Bangla.">ইংরেজি অক্ষরে টাইপ করুন, লেখা ফুটে উঠবে বাংলায়।</p>
           </div>
-          <input
-            type="search"
-            placeholder="খ, kh, ক্ষ, kSh…"
-            aria-label="Search the current keyboard layout"
-          />
+          <label class="layout-picker">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M5 9h.1M8.5 9h.1M12 9h.1M15.5 9h.1M19 9h.1M5 12h.1M8.5 12h.1M12 12h.1M15.5 12h.1M19 12h.1M8 15h8"/></svg>
+            <select id="mode" aria-label="Keyboard layout">
+              <option value="phonetic" data-en="Phonetic">ফোনেটিক</option>
+              <option value="national" data-en="National">জাতীয়</option>
+            </select>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </label>
         </div>
-        <div class="layouts">
-          <button aria-pressed="true" data-layout="phonetic" data-en="Phonetic">ফোনেটিক</button>
-          <button aria-pressed="false" data-layout="national" data-en="National">জাতীয়</button>
+        <div class="typebox">
+          <div class="editor">
+            <div class="tools">
+              <button id="copy" aria-label="বাংলা লেখা কপি করুন" title="কপি"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9q2 0 2 2"/></svg></button>
+              <button id="clear" aria-label="লেখা মুছুন" title="মুছুন"><svg viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7"/></svg></button>
+              <span role="status" id="message"></span>
+            </div>
+            <output for="typing" lang="bn" dir="auto" id="result">আমার বাংলা</output>
+            <textarea rows="1" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" id="typing" aria-label="Type here" aria-describedby="hint" placeholder="amar bangla">amar bangla</textarea>
+          </div>
+          <div id="keyboard" role="group" aria-label="On-screen keyboard"></div>
         </div>
-        <div id="filters"></div>
-        <div id="keys"></div>
-        <small aria-live="polite" id="count"></small>
       </section>
-      <div class="guide">
-        <section class="wrap" id="guide">
-          <h2 data-en="Your first words">লেখা শুরু করুন</h2>
-          <div class="steps">
-            <article>
-              <b>01</b><h3 data-en="Switch keyboards">কীবোর্ড বদলান</h3>
-              <p data-en="After setup, press Super + Space and choose Bangla (Okkhor) or Bangla (BD).">সেটআপের পর Super + Space চেপে Bangla (Okkhor) বা Bangla (BD) বেছে নিন।</p>
-            </article>
-            <article>
-              <b>02</b><h3 data-en="Phonetic">ফোনেটিক</h3>
-              <p data-en="Type bangla for বাংলা. Use ↑ or ↓ to pick a spelling. Enter accepts it, Space adds a space and Esc cancels.">bangla লিখলে বাংলা আসবে। ↑ ↓ দিয়ে শব্দ বাছুন। Enter দিলে শব্দ বসবে। Space দিলে ফাঁকও বসবে। বাতিল করতে Esc চাপুন।</p>
-            </article>
-            <article>
-              <b>03</b><h3 data-en="National">জাতীয়</h3>
-              <p data-en="Type the consonant first, then the vowel sign. Try jd for কি or jgN for ক্ষ. Use Shift for uppercase keys.">আগে ব্যঞ্জনবর্ণ, পরে কার দিন। jd লিখলে কি, jgN লিখলে ক্ষ। বড় হাতের অক্ষরে Shift চাপুন।</p>
-            </article>
-          </div>
-          <a class="more" href="Okkhor-Layout-BN.pdf" download data-en="Download both layouts · PDF ↓">দুই লেআউটের পিডিএফ নামান ↓</a>
-          <a
-            id="manual"
-            class="more"
-            href="https://github.com/AbdullahAlMaksud/okkhor/blob/main/Okkhor-BN.md"
-            data-en="Read the complete guide ↗"
-            >বিস্তারিত নির্দেশিকা পড়ুন ↗</a
-          >
-        </section>
-      </div>
-      <section class="wrap faq">
-        <h2 data-en="Common questions">সাধারণ প্রশ্ন</h2>
-        <details>
-          <summary data-en="Where can I type?">কোথায় বাংলা লিখতে পারব?</summary>
-          <p data-en="Use IBus-compatible Linux text fields. Phonetic suggestions run offline. Password and PIN fields identified by the app are excluded.">IBus সমর্থিত লিনাক্স অ্যাপে লিখতে পারবেন। ফোনেটিক সাজেশন অফলাইনে চলে। অ্যাপ যে ঘরগুলোকে পাসওয়ার্ড বা PIN হিসেবে চিহ্নিত করে সেখানে রূপান্তর বন্ধ থাকে।</p>
-        </details>
-        <details>
-          <summary data-en="Is there a Windows download?">উইন্ডোজের ডাউনলোড কোথায়?</summary>
-          <p data-en="This release is for Linux. The new Windows packages are awaiting Windows testing. The previous Windows ZIP is available in v0.2.0.">এই রিলিজ লিনাক্সের জন্য। নতুন উইন্ডোজ প্যাকেজের পরীক্ষা বাকি। আগের উইন্ডোজ ZIP পাবেন v0.2.0 রিলিজে।</p>
-          <a class="more" href="download.html#windows">Windows v0.2.0 →</a>
-        </details>
-        <details>
-          <summary data-en="How can I verify downloads?">ডাউনলোড কীভাবে যাচাই করব?</summary>
-          <p data-en="Compare the SHA-256 hash of the DEB, ZIP or guide with the matching entry in the same release.">একই রিলিজের SHA256SUMS.txt ফাইলে DEB, ZIP বা পিডিএফের নামের পাশের হ্যাশ মিলিয়ে নিন।</p>
-          <a
-            class="more"
-            href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt"
-            >SHA256SUMS.txt ↓</a
-          >
-        </details>
+      <section class="wrap why" id="why">
+        <div>
+          <h2 data-en="Why Okkhor?">কেন অক্ষর?</h2>
+          <p data-en="Type আমি with ami in Phonetic or gfmd in National. Switch between them with Super + Space on GNOME.">ফোনেটিকে ami, জাতীয়তে gfmd। দুইভাবেই লিখুন আমি। লিনাক্সে আলাদা অ্যাপ না খুলেই GNOME-এর Super + Space দিয়ে বদলান লেআউট।</p>
+          <p data-en="Suggestions work offline. Okkhor remembers the spelling you choose on this computer and skips conversion in fields marked as private, passwords or PINs.">ইন্টারনেট ছাড়াই সাজেশন পাবেন। আপনার বেছে নেওয়া বানান এই কম্পিউটারেই মনে রাখে অক্ষর। অ্যাপ যে ঘরগুলোকে ব্যক্তিগত, পাসওয়ার্ড বা PIN হিসেবে চিহ্নিত করে, সেখানে বাংলা রূপান্তর বন্ধ থাকে।</p>
+        </div>
+        <div class="comparison">
+          <h3 data-en="Less memory in our Linux test">আমাদের লিনাক্স পরীক্ষায় কম মেমরি</h3>
+          <p data-en="We typed the same 60 words in each phonetic keyboard on one Ubuntu computer.">একই Ubuntu কম্পিউটারে তিনটি ফোনেটিক কীবোর্ড দিয়ে একই ৬০টি শব্দ লিখে মেপেছি।</p>
+          <table>
+            <thead><tr>
+              <th scope="col" data-en="Keyboard">কীবোর্ড</th>
+              <th scope="col" data-en="Memory (PSS)">মেমরি (PSS)</th>
+              <th scope="col" data-en="Per key">প্রতি কী</th>
+            </tr></thead>
+            <tbody>
+              <tr><th scope="row">Okkhor <small>0.3.2</small></th><td>6.6 MiB</td><td>1.20 ms</td></tr>
+              <tr><th scope="row">OpenBangla <small>2.0.0</small></th><td>20.8 MiB</td><td>1.03 ms</td></tr>
+              <tr><th scope="row">ibus-avro <small>1.2+git20230914-3</small></th><td>44.2 MiB</td><td>19.53 ms</td></tr>
+            </tbody>
+          </table>
+          <p class="caption" data-en="Medians of six runs. Memory is the engine’s share of RAM after typing. Times cover the IBus call only. Results depend on your computer.">ছয়বারের পরীক্ষার মধ্যমা। লেখা শেষে ইঞ্জিনের ব্যবহৃত র‍্যাম ও প্রতি কী চাপে IBus-এর সাড়া দেওয়ার সময় মাপা হয়েছে। কম্পিউটারভেদে ফল বদলাতে পারে।</p>
+          <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/tree/main/benchmarks" data-en="Test setup and results ↗">পরীক্ষার পদ্ধতি ও ফলাফল ↗</a>
+        </div>
+      </section>
+
+      <section class="wrap faq" id="faq">
+        <h2 data-en="Common questions">সাধারণ জিজ্ঞাসা</h2>
+        <div>
+          <details>
+            <summary data-en="Which operating systems does Okkhor support?">অক্ষর কোন কোন অপারেটিং সিস্টেমে চলে?</summary>
+            <p data-en="The IBus keyboard runs on compatible 64-bit Linux systems, including Ubuntu 24.04, Debian 13 and Fedora 44. Windows 11 x64 users can download the earlier v0.2.0 preview.">৬৪-বিট Ubuntu 24.04, Debian 13 ও Fedora 44-সহ IBus সমর্থিত লিনাক্সে চলে। Windows 11 x64-এর জন্য আগের v0.2.0 প্রিভিউ ডাউনলোড করতে পারবেন।</p>
+          </details>
+          <details id="guide">
+            <summary data-en="How do I install Okkhor?">কীভাবে অক্ষর ইনস্টল করব?</summary>
+            <p data-en="Choose your system on the download page. Ubuntu and Debian use the DEB. Fedora uses the Linux ZIP. For Windows extract the entire preview ZIP and open Okkhor.exe.">Ubuntu বা Debian-এ DEB ফাইলটি ডাবল ক্লিক করে ইনস্টল করুন। Fedora-তে Linux ZIP-এর ইনস্টলার চালান। Windows-এ প্রিভিউ ZIP-এর সব ফাইল একসঙ্গে আনজিপ করে Okkhor.exe খুলুন।</p>
+            <a class="more" href="download.html" data-en="Downloads and instructions →">ডাউনলোড ও ইনস্টলের নিয়ম →</a>
+            <a class="more" id="manual" href="https://github.com/AbdullahAlMaksud/okkhor/blob/main/Okkhor-BN.md" data-en="GitHub guide ↗">GitHub নির্দেশিকা ↗</a>
+          </details>
+          <details>
+            <summary data-en="How do I switch languages?">টাইপ করার সময় ভাষা বদলাব কীভাবে?</summary>
+            <p data-en="On GNOME, add Bangla (Okkhor) and Bangla (BD) in Settings → Keyboard. Press Super + Space to switch. In the Windows preview, choose বাংলা or EN on the toolbar.">লিনাক্সে Settings → Keyboard থেকে Bangla (Okkhor) ও Bangla (BD) যোগ করুন। Super + Space দিয়ে কীবোর্ড বদলান। উইন্ডোজ প্রিভিউতে টুলবারের বাংলা বা EN বেছে নিন।</p>
+          </details>
+          <details id="map">
+            <summary data-en="Where can I find the keyboard layouts?">কোন কী থেকে কোন অক্ষর লিখব?</summary>
+            <a class="more" href="Okkhor-Layout-BN.pdf" download data-en="Download the Bengali typing guide · PDF ↓">লেআউট ও লেখার নিয়ম · PDF ↓</a>
+            <div class="keymap">
+              <div class="row">
+                <div>
+                  <p data-en="Look up a letter or a key sequence. Case matters.">
+                    বাংলা অক্ষর বা ইংরেজি কী লিখে খুঁজুন। ছোট ও বড় হাতের অক্ষর আলাদা।
+                  </p>
+                </div>
+                <input
+                  type="search"
+                  placeholder="খ, kh, ক্ষ, kSh…"
+                  aria-label="Search the current keyboard layout"
+                />
+              </div>
+              <div class="layouts">
+                <button aria-pressed="true" data-layout="phonetic" data-en="Phonetic">ফোনেটিক</button>
+                <button aria-pressed="false" data-layout="national" data-en="National">জাতীয়</button>
+              </div>
+              <div id="filters"></div>
+              <div id="keys"></div>
+              <small aria-live="polite" id="count"></small>
+            </div>
+          </details>
+        </div>
       </section>
     </main>
     <footer>
-      <div class="wrap">
-        <a class="brand" href="#top"
-          ><img width="30" height="30" src="assets/okkhor.svg" alt="" />অক্ষর</a
-        ><a href="https://github.com/AbdullahAlMaksud/okkhor/releases"
-          >Releases</a
-        ><a href="https://github.com/AbdullahAlMaksud/okkhor/issues"
-          >Issues ↗</a
-        >
+      <div class="wrap bar">
+        <a class="brand" href="./" aria-label="অক্ষর"><img src="assets/okkhor.svg" width="36" height="36" alt="" />অক্ষর</a>
+        <span data-en="© 2026 Okkhor">© ২০২৬ অক্ষর</span>
       </div>
     </footer>
   </body>

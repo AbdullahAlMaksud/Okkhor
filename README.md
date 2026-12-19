@@ -11,6 +11,23 @@ Type **ami** with Phonetic or **gfmd** with Bangladesh National to write **আ�
 | [Keyboard layouts and typing guide · PDF](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Layout-BN.pdf) | Four pages in Bengali with both key maps, Shift layers, vowel signs and conjuncts. |
 | [SHA256SUMS.txt](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt) | Check the files before installation. |
 
+## Why Okkhor on Linux?
+
+[Try both layouts in your browser](https://abdullahalmaksud.github.io/okkhor/#try) before you install. Use the on-screen keys or your own keyboard, then copy the Bangla text.
+
+- **Switch with Super + Space.** Add `Bangla (Okkhor)` for Phonetic and `Bangla (BD)` for National as separate GNOME input sources. One IBus package supplies both. No extra app or package repository is required.
+- **Keep your spelling choices on your computer.** Phonetic suggestions work offline and remember the alternatives you select. The engine skips conversion in fields that apps mark as private, password or PIN.
+
+[ibus-avro](https://linux.omicronlab.com/) offers phonetic typing with dictionary suggestions. [OpenBangla](https://openbangla.org/) also supports more fixed layouts, including Probhat and Munir Optima. If you mainly use Phonetic and National, Okkhor gives you those two layouts with the smallest memory footprint in our test.
+
+| Phonetic engine | Memory after typing (PSS) | Median IBus time per key |
+| --- | ---: | ---: |
+| Okkhor 0.3.2 | 6.6 MiB | 1.20 ms |
+| OpenBangla 2.0.0 | 20.8 MiB | 1.03 ms |
+| ibus-avro 1.2+git20230914-3 | 44.2 MiB | 19.53 ms |
+
+We typed the same 60 words with suggestions enabled in six runs per engine on one Ubuntu 26.04 computer. OpenBangla had the shortest median response time. The times measure IBus calls only and exclude screen rendering. [Test setup, ranges and scripts](benchmarks/README.md) · [Raw results](benchmarks/results.jsonl)
+
 ## Linux
 
 **Upgrading from the full Okkhor DEB removes the Linux editor, toolbar and voice tools.** Save open notes first. The dictionary stays in your data folder. Use one packaging method at a time. The release build targets Ubuntu 24.04 amd64. Other distributions need compatible GLib, glibc and IBus 1.5.26 or newer.

@@ -1,7 +1,9 @@
 // Keep links shared before the download page was added.
 function followDownloadLink() {
-  if (["#linux", "#windows", "#zip", "#cli"].includes(location.hash)) {
+  if (["#linux", "#windows", "#deb", "#zip", "#cli"].includes(location.hash)) {
     location.replace("download.html" + location.hash);
+  } else if (["#guide", "#map"].includes(location.hash)) {
+    $(location.hash).open = true;
   }
 }
 followDownloadLink();
@@ -73,8 +75,6 @@ function choices(selector, choose) {
     };
   }
 }
-choices(".suggestions button", (button) => ($("#chosen").textContent = button.textContent));
-choices("[data-ink]", (button) => $(".suggestions").classList.toggle("ink", button.dataset.ink === "true"));
 choices("[data-layout]", (button) => {
   layout = button.dataset.layout;
   selected = 0;
@@ -84,9 +84,8 @@ choices("[data-layout]", (button) => {
   renderKeys();
 });
 $("input").addEventListener("input", renderKeys);
-Promise.all(["keymap", "national"].map((file) =>
-  fetch("assets/" + file + ".json").then((res) => res.json())
-))
+const nationalMap = fetch("assets/national.json").then(res => res.json());
+Promise.all([fetch("assets/keymap.json").then(res => res.json()), nationalMap])
   .then(([phonetic, map]) => {
     const entries = (table, prefix = "") => Object.entries(table).map(([k, value]) =>
       [prefix + k, value === "\u200c" ? "ZWNJ" : value === "\u200d" ? "ZWJ" : value]
