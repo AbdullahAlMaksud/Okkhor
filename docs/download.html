@@ -51,7 +51,7 @@
             <h3>Ubuntu / Debian</h3>
             <p>Ubuntu 24.04 · Debian 13 · amd64</p>
             <a class="cta" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor-ibus_amd64.deb" data-en="Download DEB ↓">DEB ডাউনলোড ↓</a>
-            <a class="more" href="#cli" data-en="Use GitHub CLI →">GitHub CLI দিয়ে ইনস্টল →</a>
+            <a class="more" href="#deb" data-en="DEB instructions →">DEB ইনস্টলের নিয়ম →</a>
           </article>
           <article>
             <h3 data-en="Fedora / other Linux">Fedora / অন্যান্য লিনাক্স</h3>
@@ -60,32 +60,44 @@
             <a class="more" href="#zip" data-en="ZIP instructions →">ZIP ইনস্টলের নিয়ম →</a>
           </article>
         </div>
-        <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt ↓</a>
         <a class="more" href="Okkhor-Layout-BN.pdf" download data-en="Typing guide · Bengali PDF ↓">লেআউট ও লেখার নিয়ম · PDF ↓</a>
+        <a class="more" href="#cli" data-en="Install with GitHub CLI →">GitHub CLI দিয়ে ইনস্টল →</a>
         <p data-en="Save open notes first. Replacing the old Okkhor DEB removes its editor, toolbar and voice features. Your dictionary stays.">পুরোনো অক্ষর DEB বদলালে খাতা, টুলবার ও ভয়েস সরে যাবে। আগে লেখা সেভ করুন। অভিধান থাকবে।</p>
-        <h3 data-en="1. Install on Ubuntu or Debian">১. Ubuntu বা Debian-এ ইনস্টল করুন</h3>
-        <p data-en="Save the DEB and SHA256SUMS.txt to a new folder and open a terminal there. This checks the DEB before installing. You can also open the verified file in App Center.">DEB ও SHA256SUMS.txt নতুন ফোল্ডারে নামিয়ে সেখানে টার্মিনাল খুলুন। নিচের কমান্ডে যাচাই সফল হলেই ইনস্টল শুরু হবে। যাচাই করা ফাইল App Center-এ খুলেও ইনস্টল করতে পারেন।</p>
-        <pre><code>grep -E '^[0-9a-f]{64}  okkhor-ibus_amd64\.deb$' SHA256SUMS.txt | sha256sum -c - &amp;&amp;
-sudo apt install ./okkhor-ibus_amd64.deb</code></pre>
+        <h3 id="deb" data-en="Ubuntu and Debian · DEB">Ubuntu ও Debian-এর জন্য · DEB</h3>
+        <p data-en="Download okkhor-ibus_amd64.deb using the DEB button above.">ওপরের DEB ডাউনলোড বোতাম থেকে okkhor-ibus_amd64.deb ফাইলটি নামান।</p>
+        <details class="verify">
+          <summary data-en="Verify the DEB before installing (optional)">ইনস্টলের আগে DEB যাচাই করুন (ঐচ্ছিক)</summary>
+          <p><a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt ↓</a>
+            <span data-en="Save this file from the same release next to the DEB. Open a terminal in that folder and run the command below. Only continue if the result says OK.">একই রিলিজের এই ফাইলটি DEB ফাইলের পাশে রাখুন। ওই ফোল্ডারে টার্মিনাল খুলে নিচের কমান্ড চালান। ফলাফলে OK না এলে ইনস্টল করবেন না।</span></p>
+          <pre><code>grep -E '^[0-9a-f]{64}  okkhor-ibus_amd64\.deb$' SHA256SUMS.txt | sha256sum -c -</code></pre>
+        </details>
+        <p><strong data-en="Double-click the DEB">DEB ফাইলে ডাবল ক্লিক করুন।</strong>
+          <span data-en="and choose Install in your software installer.">প্যাকেজ ইনস্টলার খুললে Install চাপুন।</span></p>
+        <p data-en="Or open a terminal in the folder containing the DEB and run this command.">অথবা DEB ফাইলটি যে ফোল্ডারে আছে, সেখানে টার্মিনাল খুলে এই কমান্ড চালান।</p>
+        <pre><code>sudo apt install ./okkhor-ibus_amd64.deb</code></pre>
         <details id="cli">
           <summary data-en="Install or update with GitHub CLI">GitHub CLI দিয়ে ইনস্টল বা আপডেট</summary>
-          <p data-en="Use this option if gh is signed in. Run it again for updates. Without gh, use the two direct downloads above.">আগে থেকেই gh-তে লগইন করা থাকলে নিচের কমান্ড চালান। আপডেটের সময়ও একই কমান্ড দিন। gh না থাকলে ওপরের ফাইল দুটি সরাসরি নামান।</p>
+          <p data-en="Use this option if gh is signed in. Run it again for updates. Without gh, use the DEB instructions above.">আগে থেকেই gh-তে লগইন করা থাকলে নিচের কমান্ড চালান। আপডেটের সময়ও একই কমান্ড দিন। gh না থাকলে ওপরের DEB পদ্ধতি অনুসরণ করুন।</p>
           <pre><code>dir=$(mktemp -d) &amp;&amp; cd "$dir" &amp;&amp;
 gh release download -R AbdullahAlMaksud/okkhor \
   -p 'okkhor-ibus_amd64.deb' -p 'SHA256SUMS.txt' &amp;&amp;
 grep -E '^[0-9a-f]{64}  okkhor-ibus_amd64\.deb$' SHA256SUMS.txt | sha256sum -c - &amp;&amp;
 sudo apt install ./okkhor-ibus_amd64.deb</code></pre>
         </details>
-        <details id="zip">
-          <summary data-en="Other compatible Linux systems · IBus ZIP">অন্যান্য Linux-এ IBus ZIP</summary>
-          <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-IBus-x86_64.zip">Okkhor-IBus-x86_64.zip ↓</a>
-          <p data-en="Requires x86-64, IBus 1.5.26 or newer and libraries compatible with the Ubuntu 24.04 build. Download the ZIP and checksum list to an empty folder. Keep the extracted folder for removal.">x86-64, IBus 1.5.26 বা নতুন সংস্করণ ও Ubuntu 24.04 বিল্ডের উপযোগী লাইব্রেরি লাগবে। ZIP ও SHA256SUMS.txt খালি ফোল্ডারে রাখুন। খোলার পর ফোল্ডারটি আনইনস্টলের জন্য রেখে দিন।</p>
-          <pre><code>grep -E '^[0-9a-f]{64}  Okkhor-IBus-x86_64\.zip$' SHA256SUMS.txt | sha256sum -c - &amp;&amp;
-unzip Okkhor-IBus-x86_64.zip &amp;&amp;
+        <h3 id="zip" data-en="Fedora and other compatible Linux systems · ZIP">Fedora ও অন্যান্য লিনাক্সের জন্য · ZIP</h3>
+        <p data-en="Download Okkhor-IBus-x86_64.zip into an empty folder. This build requires x86-64, IBus 1.5.26 or later and libraries compatible with Ubuntu 24.04.">ওপরের ZIP ডাউনলোড বোতাম থেকে Okkhor-IBus-x86_64.zip একটি খালি ফোল্ডারে নামান। কম্পিউটারে x86-64 প্রসেসর, IBus 1.5.26 বা পরের সংস্করণ এবং Ubuntu 24.04-এর সঙ্গে সামঞ্জস্যপূর্ণ লাইব্রেরি লাগবে।</p>
+        <details class="verify">
+          <summary data-en="Verify the ZIP before installing (optional)">ইনস্টলের আগে ZIP যাচাই করুন (ঐচ্ছিক)</summary>
+          <p><a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt ↓</a>
+            <span data-en="Save this file from the same release next to the ZIP. Open a terminal in that folder and run the command below. Only continue if the result says OK.">একই রিলিজের এই ফাইলটি ZIP ফাইলের পাশে রাখুন। ওই ফোল্ডারে টার্মিনাল খুলে নিচের কমান্ড চালান। ফলাফলে OK না এলে ইনস্টল করবেন না।</span></p>
+          <pre><code>grep -E '^[0-9a-f]{64}  Okkhor-IBus-x86_64\.zip$' SHA256SUMS.txt | sha256sum -c -</code></pre>
+        </details>
+        <p data-en="Open a terminal in the download folder and run these commands to extract the ZIP and install the keyboard.">ZIP ফাইলের ফোল্ডারে টার্মিনাল খুলুন। নিচের কমান্ডগুলো ফাইলটি আনজিপ করে কীবোর্ড ইনস্টল করবে।</p>
+        <pre><code>unzip Okkhor-IBus-x86_64.zip &amp;&amp;
 cd Okkhor-IBus &amp;&amp;
 sudo bash install.sh</code></pre>
-        </details>
-        <h3 data-en="2. Add the keyboards">২. কীবোর্ড যোগ করুন</h3>
+        <p data-en="Keep the extracted Okkhor-IBus folder. It contains the uninstaller.">Okkhor-IBus ফোল্ডারটি রেখে দিন। পরে আনইনস্টল করতে এটি লাগবে।</p>
+        <h3 data-en="After installation · Add the keyboards">ইনস্টলের পর কীবোর্ড যোগ করুন</h3>
         <p data-en="Sign out, then sign in. Open Settings → Keyboard → Input Sources → Add → Bangla. Add Okkhor first, then BD. If Okkhor is already there, add only BD. Other desktops can use ibus-setup.">লগআউট করে আবার ঢুকুন। Settings → Keyboard → Input Sources → Add → Bangla থেকে আগে Okkhor, তারপর BD যোগ করুন। Okkhor থাকলে শুধু BD যোগ করুন। অন্য ডেস্কটপে ibus-setup খুলুন।</p>
         <ol>
           <li><strong>English (US)</strong> <span data-en="Your existing default">আগের ডিফল্ট ইংরেজি কীবোর্ড</span></li>
@@ -96,7 +108,7 @@ sudo bash install.sh</code></pre>
           <summary data-en="See the list in Ubuntu Settings">Ubuntu Settings-এ তালিকাটি দেখুন</summary>
           <img class="sources-preview" src="assets/input-sources.png" width="1160" height="852" loading="lazy" alt="Ubuntu Settings → Keyboard · English (US), Bangla (Okkhor), Bangla (BD)" />
         </details>
-        <h3 data-en="3. Switch with Super + Space">৩. Super + Space দিয়ে বদলান</h3>
+        <h3 data-en="Switch with Super + Space">Super + Space দিয়ে বদলান</h3>
         <p data-en="In Phonetic, select a word with ↑ ↓ and accept with Enter. On GNOME Shell 46–50, enable Okkhor Suggestions in Extensions for even spacing. The panel follows your accent colour. Open its settings to turn on Black panel.">ফোনেটিকে ↑ ↓ দিয়ে শব্দ বেছে Enter চাপুন। দুই পাশে সমান ফাঁকের জন্য GNOME Shell 46–50-এ Extensions থেকে Okkhor Suggestions চালু করুন। সিস্টেমের রং থাকবে। কালো প্যানেল চাইলে এক্সটেনশনের সেটিংসে Black panel চালু করুন।</p>
         <p data-en="In National, type gfmd hfQVfG for আমি বাংলা। Hold Shift for uppercase keys. Type consonants before vowel signs. Try jd → কি, jgN → ক্ষ, Aj → র্ক and jZ → ক্য.">জাতীয়তে gfmd hfQVfG লিখলে পাবেন আমি বাংলা। বড় হাতের অক্ষরে Shift চাপুন। ব্যঞ্জনবর্ণের পরে কার দিন। চেষ্টা করুন jd → কি, jgN → ক্ষ, Aj → র্ক ও jZ → ক্য।</p>
         <details>

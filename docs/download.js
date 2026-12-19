@@ -8,8 +8,8 @@ function showPlatform() {
     tab.tabIndex = active ? 0 : -1;
     document.getElementById(tab.getAttribute("aria-controls")).hidden = !active;
   }
-  if (hash === "#cli" || hash === "#zip") {
-    $(hash).open = true;
+  if (["#deb", "#cli", "#zip"].includes(hash)) {
+    if (hash === "#cli") $(hash).open = true;
     $(hash).scrollIntoView({ behavior: "instant" });
   } else {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -35,7 +35,7 @@ for (const tab of tabs) {
     }
   };
 }
-for (const link of document.querySelectorAll('a[href="#cli"], a[href="#zip"]')) {
+for (const link of document.querySelectorAll('a[href="#deb"], a[href="#cli"], a[href="#zip"]')) {
   link.addEventListener("click", () => {
     if (link.hash === location.hash) showPlatform();
   });

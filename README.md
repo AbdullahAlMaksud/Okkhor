@@ -15,12 +15,24 @@ Type **ami** with Phonetic or **gfmd** with Bangladesh National to write **আ�
 
 **Upgrading from the full Okkhor DEB removes the Linux editor, toolbar and voice tools.** Save open notes first. The dictionary stays in your data folder. Use one packaging method at a time. The release build targets Ubuntu 24.04 amd64. Other distributions need compatible GLib, glibc and IBus 1.5.26 or newer.
 
-### Install or update
+### Ubuntu and Debian · Install or update
 
-Download the DEB and `SHA256SUMS.txt` from the same release into an empty directory. Open a terminal there. The last command runs only after the named file passes verification. You can also open the verified DEB in App Center.
+Download `okkhor-ibus_amd64.deb` using the DEB link above.
+
+<details>
+<summary>Verify before installing (optional)</summary>
+
+Save [SHA256SUMS.txt](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt) from the same release in the same folder. Open a terminal there and run this check. Only proceed if you see `OK`.
 
 ```sh
-grep -E '^[0-9a-f]{64}  okkhor-ibus_amd64\.deb$' SHA256SUMS.txt | sha256sum -c - &&
+grep -E '^[0-9a-f]{64}  okkhor-ibus_amd64\.deb$' SHA256SUMS.txt | sha256sum -c -
+```
+
+</details>
+
+**Double-click the DEB** and choose **Install** in your software installer. Or open a terminal in the folder containing the DEB and run this command.
+
+```sh
 sudo apt install ./okkhor-ibus_amd64.deb
 ```
 
@@ -36,16 +48,30 @@ grep -E '^[0-9a-f]{64}  okkhor-ibus_amd64\.deb$' SHA256SUMS.txt | sha256sum -c -
 sudo apt install ./okkhor-ibus_amd64.deb
 ```
 
-### Linux ZIP
+### Fedora and other compatible Linux systems · ZIP
 
-For the ZIP, install IBus first. Download the ZIP and checksum list, open an empty download folder containing only those files, and run the following. Keep the extracted folder for removal. The script checks the CPU, libraries and existing installation before copying files into `/usr`.
+Install IBus first. Download `Okkhor-IBus-x86_64.zip` into an empty folder.
+
+<details>
+<summary>Verify before installing (optional)</summary>
+
+Save [SHA256SUMS.txt](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt) from the same release in the same folder. Open a terminal there and run this check. Only proceed if you see `OK`.
 
 ```sh
-grep -E '^[0-9a-f]{64}  Okkhor-IBus-x86_64\.zip$' SHA256SUMS.txt | sha256sum -c - &&
+grep -E '^[0-9a-f]{64}  Okkhor-IBus-x86_64\.zip$' SHA256SUMS.txt | sha256sum -c -
+```
+
+</details>
+
+Open a terminal in that folder and run these commands. The installer checks the CPU, libraries and existing installation before copying files into `/usr`.
+
+```sh
 unzip Okkhor-IBus-x86_64.zip &&
 cd Okkhor-IBus &&
 sudo bash install.sh
 ```
+
+Keep the extracted `Okkhor-IBus` folder for removal. For updates, repeat these steps with a fresh ZIP.
 
 ### Add input sources
 

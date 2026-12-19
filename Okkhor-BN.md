@@ -10,12 +10,24 @@
 
 **পুরোনো পূর্ণ DEB বদলালে খাতা, টুলবার ও ভয়েস সরে যাবে। আগে লেখা সেভ করুন।** ব্যক্তিগত অভিধান থেকে যাবে। নতুন প্যাকেজ অফলাইনে চলে। আলাদা অ্যাপ খুলতে হয় না।
 
-### Ubuntu GNOME-এ ইনস্টল ও আপডেট
+### Ubuntu ও Debian-এ ইনস্টল ও আপডেট
 
-৬৪-বিট Intel বা AMD কম্পিউটারে একই রিলিজ থেকে `okkhor-ibus_amd64.deb` ও `SHA256SUMS.txt` নতুন খালি ফোল্ডারে নামান। সেখানে ডান ক্লিক করে **Open in Terminal** বাছুন। যাচাই সফল হলেই ইনস্টল শুরু হবে। চাইলে যাচাইয়ের পর DEB ফাইলটি App Center-এ খুলেও ইনস্টল করতে পারেন।
+ওপরের DEB লিংক থেকে `okkhor-ibus_amd64.deb` ফাইলটি নামান।
+
+<details>
+<summary>ইনস্টলের আগে যাচাই করুন (ঐচ্ছিক)</summary>
+
+একই রিলিজ থেকে [SHA256SUMS.txt](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt) একই ফোল্ডারে নামান। সেখানে টার্মিনাল খুলে এই কমান্ড চালান। ফলাফলে `OK` না এলে ইনস্টল করবেন না।
 
 ```sh
-grep -E '^[0-9a-f]{64}  okkhor-ibus_amd64\.deb$' SHA256SUMS.txt | sha256sum -c - &&
+grep -E '^[0-9a-f]{64}  okkhor-ibus_amd64\.deb$' SHA256SUMS.txt | sha256sum -c -
+```
+
+</details>
+
+DEB ফাইলে **ডাবল ক্লিক** করে প্যাকেজ ইনস্টলারে **Install** চাপুন। অথবা ফাইলটি যে ফোল্ডারে আছে, সেখানে **Open in Terminal** বেছে এই কমান্ড চালান।
+
+```sh
 sudo apt install ./okkhor-ibus_amd64.deb
 ```
 
@@ -31,18 +43,30 @@ grep -E '^[0-9a-f]{64}  okkhor-ibus_amd64\.deb$' SHA256SUMS.txt | sha256sum -c -
 sudo apt install ./okkhor-ibus_amd64.deb
 ```
 
-### অন্য Linux-এ ZIP দিয়ে ইনস্টল ও আপডেট
+### Fedora ও অন্যান্য লিনাক্সে ZIP দিয়ে ইনস্টল ও আপডেট
 
-x86-64 কম্পিউটারে IBus 1.5.26 বা নতুন সংস্করণ এবং সামঞ্জস্যপূর্ণ glibc ও GLib লাগবে। ZIP দিয়ে ইনস্টল ও অপসারণ Debian 13 ও Fedora 44-এ পরীক্ষা করা হয়েছে। একই রিলিজ থেকে `Okkhor-IBus-x86_64.zip` ও `SHA256SUMS.txt` নতুন ফোল্ডারে নামিয়ে সেখানে টার্মিনাল খুলুন।
+`Okkhor-IBus-x86_64.zip` একটি খালি ফোল্ডারে নামান। x86-64 কম্পিউটারে IBus 1.5.26 বা নতুন সংস্করণ এবং সামঞ্জস্যপূর্ণ glibc ও GLib লাগবে। ZIP দিয়ে ইনস্টল ও অপসারণ Debian 13 ও Fedora 44-এ পরীক্ষা করা হয়েছে।
+
+<details>
+<summary>ইনস্টলের আগে যাচাই করুন (ঐচ্ছিক)</summary>
+
+একই রিলিজ থেকে [SHA256SUMS.txt](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt) একই ফোল্ডারে নামান। সেখানে টার্মিনাল খুলে এই কমান্ড চালান। ফলাফলে `OK` না এলে ইনস্টল করবেন না।
 
 ```sh
-grep -E '^[0-9a-f]{64}  Okkhor-IBus-x86_64\.zip$' SHA256SUMS.txt | sha256sum -c - &&
+grep -E '^[0-9a-f]{64}  Okkhor-IBus-x86_64\.zip$' SHA256SUMS.txt | sha256sum -c -
+```
+
+</details>
+
+ZIP ফাইলের ফোল্ডারে টার্মিনাল খুলে নিচের কমান্ডগুলো চালান।
+
+```sh
 unzip Okkhor-IBus-x86_64.zip &&
 cd Okkhor-IBus &&
 sudo bash install.sh
 ```
 
-আনইনস্টলের জন্য ফোল্ডারটি রাখুন। আপডেটে নতুন ZIP দিয়ে একই ধাপ অনুসরণ করুন। DEB ও ZIP একসঙ্গে ইনস্টল করবেন না।
+আনইনস্টলের জন্য `Okkhor-IBus` ফোল্ডারটি রাখুন। আপডেটে নতুন ZIP দিয়ে একই ধাপ অনুসরণ করুন। DEB ও ZIP একসঙ্গে ইনস্টল করবেন না।
 
 ### কীবোর্ড যোগ ও ব্যবহার
 
