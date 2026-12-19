@@ -1,7 +1,8 @@
 {
   "uuid": "suggestions@okkhor.org",
   "name": "Okkhor Suggestions",
-  "description": "Show white dictionary suggestions on a black rounded panel while Okkhor Phonetic is active.",
+  "description": "Centre Okkhor suggestions with desktop colours or an optional black panel.",
+  "settings-schema": "org.gnome.shell.extensions.okkhor",
   "shell-version": ["46", "47", "48", "49", "50"],
   "url": "https://github.com/AbdullahAlMaksud/okkhor"
 }

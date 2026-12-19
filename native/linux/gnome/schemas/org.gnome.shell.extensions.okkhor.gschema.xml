@@ -1,0 +1,8 @@
+<schemalist>
+  <schema id="org.gnome.shell.extensions.okkhor" path="/org/gnome/shell/extensions/okkhor/">
+    <key name="black-panel" type="b">
+      <default>false</default>
+      <summary>Use the black Okkhor panel instead of the desktop colours</summary>
+    </key>
+  </schema>
+</schemalist>

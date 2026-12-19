@@ -1,0 +1,18 @@
+.candidate-popup-boxpointer .candidate-popup-content {
+  background-color: #101012;
+  color: #fff;
+  border: 1px solid #303034;
+  border-radius: 15px;
+  padding: 5px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+.candidate-popup-content .candidate-box {
+  border-radius: 10px;
+  color: #fff;
+}
+.candidate-popup-content .candidate-box:hover { background-color: #343438; }
+.candidate-popup-content .candidate-box:selected,
+.candidate-popup-content .candidate-box:selected:hover {
+  background-color: #fff;
+  color: #09090b;
+}

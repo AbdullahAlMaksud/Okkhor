@@ -6,7 +6,7 @@
     <title>অক্ষর · Okkhor | বাংলা ফোনেটিক ও জাতীয় কীবোর্ড</title>
     <meta
       name="description"
-      content="Okkhor is a Bangla keyboard with Phonetic and National layouts for Linux IBus and Windows. The Windows app includes a scratchpad and voice typing."
+      content="Okkhor is a Bangla keyboard with Phonetic and National layouts for Linux IBus. Install on Ubuntu or Debian, browse both layouts and download the Bengali keyboard guide."
     />
     <link rel="icon" href="assets/okkhor.svg" />
     <link rel="stylesheet" href="style.css" />
@@ -35,7 +35,7 @@
               class="tag"
               href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest"
               ><i></i> Okkhor
-              <span data-en="Preview">পরীক্ষামূলক</span> ↗</a
+              <span data-en="Linux · IBus">লিনাক্স · IBus</span> ↗</a
             >
             <h1>
               <span data-en="Your keys.">চেনা কীবোর্ডে</span><br /><em
@@ -43,40 +43,29 @@
                 >নিজের ভাষা।</em
               >
             </h1>
-            <p data-en="Type ami in Phonetic or gfmd in National to write আমি. Use the offline IBus keyboard on Linux or the full desktop app on Windows.">
-              ফোনেটিকে ami বা জাতীয় লেআউটে gfmd লিখলেই আমি। লিনাক্সে অফলাইন IBus কীবোর্ড, উইন্ডোজে খাতা ও ভয়েসসহ পুরো অ্যাপ।
+            <p data-en="Write আমি with ami in Phonetic or gfmd in National. One offline IBus keyboard for your Linux apps.">
+              ফোনেটিকে ami বা জাতীয় লেআউটে gfmd লিখলেই আমি। একবার ইনস্টল করে লিনাক্সের অ্যাপগুলোতে অফলাইনে বাংলা লিখুন।
             </p>
             <div class="downloads">
-              <a class="cta" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor-ibus_amd64.deb">Ubuntu DEB ↓</a>
-              <a class="cta" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Setup-x64.exe">Windows Setup ↓</a>
+              <a class="cta" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor-ibus_amd64.deb">Ubuntu / Debian ↓</a>
+              <a class="cta alt" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-IBus-x86_64.zip">Linux ZIP ↓</a>
             </div>
-            <a class="portable" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-IBus-x86_64.zip">Linux IBus ZIP ↓</a>
-            <a class="portable" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Portable-x64.exe">Windows Portable EXE ↓</a>
-            <a class="portable" href="#linux" data-en="Linux installation and updates →">লিনাক্স ইনস্টল ও আপডেট →</a>
-            <small data-en="64-bit Intel and AMD PCs · Windows requires WebView2">
-              ৬৪-বিট Intel ও AMD কম্পিউটার · উইন্ডোজে WebView2 প্রয়োজন
-            </small>
+            <a class="portable" href="Okkhor-Layout-BN.pdf" download data-en="Layouts and typing guide · Bengali PDF ↓">লেআউট ও লেখার নিয়ম · PDF ↓</a>
+            <a class="portable" href="#cli" data-en="Install or update with GitHub CLI →">GitHub CLI দিয়ে ইনস্টল ও আপডেট →</a>
+            <small data-en="64-bit Intel and AMD · Ubuntu 24.04, Debian 13 and Fedora 44">৬৪-বিট Intel ও AMD · Ubuntu 24.04, Debian 13 ও Fedora 44</small>
           </div>
           <div class="preview">
-            <div class="scene">
-              <img
-                alt="Okkhor"
-                id="app"
-                width="960"
-                height="682"
-                src="assets/app-white.png"
-              /><img
-                alt="Toolbar"
-                id="bar"
-                width="314"
-                height="68"
-                src="assets/toolbar-white.png"
-              />
+            <div class="demo">
+              <div class="demo-heading"><img src="assets/okkhor.svg" alt="" width="28" height="28" />Bangla (Okkhor)<kbd>daw</kbd></div>
+              <div class="demo-line">একটু সময় <span id="chosen" aria-live="polite">দাও</span></div>
+              <div class="suggestions" role="group" aria-label="Okkhor suggestions">
+                <button aria-pressed="true">দাও</button><button aria-pressed="false">ডাও</button><button aria-pressed="false">দাঁও</button><button aria-pressed="false">daw</button>
+              </div>
+              <p data-en="Pick a spelling above to try the suggestion panel.">সাজেশন থেকে একটি শব্দ বেছে দেখুন।</p>
             </div>
-            <div class="choices" aria-label="Theme preview">
-              <button aria-pressed="true" data-theme="white">White</button
-              ><button aria-pressed="false" data-theme="color">Color</button
-              ><button aria-pressed="false" data-theme="dark">Black</button>
+            <div class="choices">
+              <button data-ink="false" aria-pressed="true" data-en="Desktop colours">সিস্টেমের রং</button>
+              <button data-ink="true" aria-pressed="false" data-en="Black panel">কালো প্যানেল</button>
             </div>
           </div>
         </div>
@@ -84,7 +73,7 @@
       <section class="wrap" id="map">
         <div class="row">
           <div>
-            <h2 data-en="Phonetic key map">ফোনেটিক কী-ম্যাপ</h2>
+            <h2 data-en="Keyboard layouts">কীবোর্ডের লেআউট</h2>
             <p data-en="Look up a letter or a key sequence. Case matters.">
               বাংলা অক্ষর বা ইংরেজি কী লিখে খুঁজুন। ছোট ও বড় হাতের অক্ষর আলাদা।
             </p>
@@ -92,8 +81,12 @@
           <input
             type="search"
             placeholder="খ, kh, ক্ষ, kSh…"
-            aria-label="Search 119 phonetic mappings"
+            aria-label="Search the current keyboard layout"
           />
+        </div>
+        <div class="layouts">
+          <button aria-pressed="true" data-layout="phonetic" data-en="Phonetic">ফোনেটিক</button>
+          <button aria-pressed="false" data-layout="national" data-en="National">জাতীয়</button>
         </div>
         <div id="filters"></div>
         <div id="keys"></div>
@@ -101,36 +94,22 @@
       </section>
       <div class="guide">
         <section class="wrap" id="guide">
-          <h2 data-en="Get started on Windows">উইন্ডোজে লেখা শুরু করুন</h2>
+          <h2 data-en="Your first words">লেখা শুরু করুন</h2>
           <div class="steps">
             <article>
-              <b>01</b>
-              <h3 data-en="Choose your Windows app">উইন্ডোজে একটি বেছে নিন</h3>
-              <p data-en="Run Setup for a Start Menu entry or open Portable directly. Select Phonetic or National in the scratchpad. Press F12 for English.">
-                Start Menu-তে রাখতে Setup চালান। সরাসরি চালাতে Portable খুলুন। খাতায় ফোনেটিক বা জাতীয় বাছুন। F12 চাপলে ইংরেজিতে ফিরবেন।
-              </p>
+              <b>01</b><h3 data-en="Switch keyboards">কীবোর্ড বদলান</h3>
+              <p data-en="After setup, press Super + Space and choose Bangla (Okkhor) or Bangla (BD).">সেটআপের পর Super + Space চেপে Bangla (Okkhor) বা Bangla (BD) বেছে নিন।</p>
             </article>
             <article>
-              <b>02</b>
-              <h3 data-en="Type phonetically">ফোনেটিকে লিখুন</h3>
-              <p
-                data-en="Type bangla to get বাংলা. Use ↑ or ↓ to choose a spelling. Space adds a gap, Enter accepts, and Esc cancels the current word."
-              >
-                bangla লিখলে বাংলা দেখবেন। ↑ ↓ দিয়ে বানান বেছে নিন। Space দিলে
-                ফাঁক বসবে। Enter শব্দটি নেবে, Esc বাতিল করবে।
-              </p>
+              <b>02</b><h3 data-en="Phonetic">ফোনেটিক</h3>
+              <p data-en="Type bangla for বাংলা. Use ↑ or ↓ to pick a spelling. Enter accepts it, Space adds a space and Esc cancels.">bangla লিখলে বাংলা আসবে। ↑ ↓ দিয়ে শব্দ বাছুন। Enter দিলে শব্দ বসবে। Space দিলে ফাঁকও বসবে। বাতিল করতে Esc চাপুন।</p>
             </article>
             <article>
-              <b>03</b>
-              <h3 data-en="Try voice typing">মুখে বলে লিখুন</h3>
-              <p
-                data-en="Download the offline model in Voice Typing. In the editor, press Ctrl + Alt + Space to start and again to stop."
-              >
-                ভয়েস টাইপিং থেকে অফলাইন মডেল নামান। খাতায় Ctrl + Alt + Space
-                চেপে রেকর্ডিং শুরু করুন। থামাতে আবার চাপুন।
-              </p>
+              <b>03</b><h3 data-en="National">জাতীয়</h3>
+              <p data-en="Type the consonant first, then the vowel sign. Try jd for কি or jgN for ক্ষ. Use Shift for uppercase keys.">আগে ব্যঞ্জনবর্ণ, পরে কার দিন। jd লিখলে কি, jgN লিখলে ক্ষ। বড় হাতের অক্ষরে Shift চাপুন।</p>
             </article>
           </div>
+          <a class="more" href="Okkhor-Layout-BN.pdf" download data-en="Download both layouts · PDF ↓">দুই লেআউটের পিডিএফ নামান ↓</a>
           <a
             id="manual"
             class="more"
@@ -148,16 +127,17 @@
           </div>
           <img src="assets/linux-suggestions.png" width="375" height="95" loading="lazy" alt="Okkhor · হবে / hobe" />
         </div>
-        <h3 data-en="1. Install the Ubuntu DEB">১. Ubuntu-তে DEB ইনস্টল করুন</h3>
+        <h3 data-en="1. Install on Ubuntu or Debian">১. Ubuntu বা Debian-এ ইনস্টল করুন</h3>
         <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor-ibus_amd64.deb">okkhor-ibus_amd64.deb ↓</a>
         <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt ↓</a>
         <p data-en="Save both files to a new folder and open a terminal there. This checks the DEB before installing. You can also open the verified file in App Center.">দুটি ফাইল নতুন ফোল্ডারে নামিয়ে সেখানে টার্মিনাল খুলুন। নিচের কমান্ডে যাচাই সফল হলেই ইনস্টল শুরু হবে। যাচাই করা ফাইল App Center-এ খুলেও ইনস্টল করতে পারেন।</p>
         <pre><code>grep -E '^[0-9a-f]{64}  okkhor-ibus_amd64\.deb$' SHA256SUMS.txt | sha256sum -c - &amp;&amp;
 sudo apt install ./okkhor-ibus_amd64.deb</code></pre>
-        <details>
-          <summary data-en="Download and install with GitHub CLI">GitHub CLI দিয়ে ডাউনলোড ও ইনস্টল</summary>
-          <p data-en="If you already use gh, run this in an empty folder instead.">আগে থেকেই gh ব্যবহার করলে সরাসরি খালি ফোল্ডারে এটি চালান।</p>
-          <pre><code>gh release download -R AbdullahAlMaksud/okkhor \
+        <details id="cli">
+          <summary data-en="Install or update with GitHub CLI">GitHub CLI দিয়ে ইনস্টল বা আপডেট</summary>
+          <p data-en="Use this option if gh is signed in. Run it again for updates. Without gh, use the two direct downloads above.">আগে থেকেই gh-তে লগইন করা থাকলে নিচের কমান্ড চালান। আপডেটের সময়ও একই কমান্ড দিন। gh না থাকলে ওপরের ফাইল দুটি সরাসরি নামান।</p>
+          <pre><code>dir=$(mktemp -d) &amp;&amp; cd "$dir" &amp;&amp;
+gh release download -R AbdullahAlMaksud/okkhor \
   -p 'okkhor-ibus_amd64.deb' -p 'SHA256SUMS.txt' &amp;&amp;
 grep -E '^[0-9a-f]{64}  okkhor-ibus_amd64\.deb$' SHA256SUMS.txt | sha256sum -c - &amp;&amp;
 sudo apt install ./okkhor-ibus_amd64.deb</code></pre>
@@ -183,7 +163,7 @@ sudo bash install.sh</code></pre>
           <img class="sources-preview" src="assets/input-sources.png" width="1160" height="852" loading="lazy" alt="Ubuntu Settings → Keyboard · English (US), Bangla (Okkhor), Bangla (BD)" />
         </details>
         <h3 data-en="3. Switch with Super + Space">৩. Super + Space দিয়ে বদলান</h3>
-        <p data-en="In Phonetic, use ↑ ↓ to choose a spelling and Enter to accept. For the black panel, enable Okkhor Suggestions in GNOME Extensions on Shell 46–50.">ফোনেটিকে ↑ ↓ দিয়ে শব্দ বেছে Enter চাপুন। কালো প্যানেলের জন্য GNOME Shell 46–50-এ Extensions থেকে Okkhor Suggestions চালু করুন।</p>
+        <p data-en="In Phonetic, select a word with ↑ ↓ and accept with Enter. On GNOME Shell 46–50, enable Okkhor Suggestions in Extensions for even spacing. The panel follows your accent colour. Open its settings to turn on Black panel.">ফোনেটিকে ↑ ↓ দিয়ে শব্দ বেছে Enter চাপুন। দুই পাশে সমান ফাঁকের জন্য GNOME Shell 46–50-এ Extensions থেকে Okkhor Suggestions চালু করুন। সিস্টেমের রং থাকবে। কালো প্যানেল চাইলে এক্সটেনশনের সেটিংসে Black panel চালু করুন।</p>
         <p data-en="In National, type gfmd hfQVfG for আমি বাংলা। Hold Shift for uppercase keys. Type consonants before vowel signs. Try jd → কি, jgN → ক্ষ, Aj → র্ক and jZ → ক্য.">জাতীয়তে gfmd hfQVfG লিখলে পাবেন আমি বাংলা। বড় হাতের অক্ষরে Shift চাপুন। ব্যঞ্জনবর্ণের পরে কার দিন। চেষ্টা করুন jd → কি, jgN → ক্ষ, Aj → র্ক ও jZ → ক্য।</p>
         <details>
           <summary data-en="Update or remove">আপডেট বা আনইনস্টল</summary>
@@ -199,43 +179,17 @@ sudo bash install.sh</code></pre>
       <section class="wrap faq">
         <h2 data-en="Common questions">সাধারণ প্রশ্ন</h2>
         <details>
-          <summary data-en="Where does typing work?">
-            কোথায় বাংলা লিখতে পারব?
-          </summary>
-          <p
-            data-en="Use the editor, supported Windows text fields or Linux apps connected to IBus. Some custom editors and elevated windows may not work. Avoid password fields. Save your text elsewhere before quitting."
-          >
-            অক্ষরের খাতা, IBus সমর্থিত লিনাক্স অ্যাপ ও উইন্ডোজের সমর্থিত টেক্সট বক্সে লিখতে পারবেন। কিছু
-            কাস্টম এডিটর বা অ্যাডমিন উইন্ডোতে কাজ নাও করতে পারে। পাসওয়ার্ডের ঘরে
-            ব্যবহার এড়িয়ে চলুন। অ্যাপ বন্ধের আগে লেখা অন্যত্র রেখে দিন।
-          </p>
+          <summary data-en="Where can I type?">কোথায় বাংলা লিখতে পারব?</summary>
+          <p data-en="Use IBus-compatible Linux text fields. Phonetic suggestions run offline. Password and PIN fields identified by the app are excluded.">IBus সমর্থিত লিনাক্স অ্যাপে লিখতে পারবেন। ফোনেটিক সাজেশন অফলাইনে চলে। অ্যাপ যে ঘরগুলোকে পাসওয়ার্ড বা PIN হিসেবে চিহ্নিত করে সেখানে রূপান্তর বন্ধ থাকে।</p>
         </details>
         <details>
-          <summary data-en="How do I update Windows?">উইন্ডোজে আপডেট করব কীভাবে?</summary>
-          <p data-en="Save your notes and quit from the tray. Run the new Setup or replace the Portable EXE. To uninstall Setup, use Settings → Apps → Installed apps. Personal settings and dictionary are kept.">লেখা সেভ করে ট্রে থেকে বের হন। নতুন Setup চালান অথবা Portable EXE বদলান। Setup সরাতে Settings → Apps → Installed apps খুলুন। সেটিংস ও অভিধান থাকবে।</p>
+          <summary data-en="Is there a Windows download?">উইন্ডোজের ডাউনলোড কোথায়?</summary>
+          <p data-en="This release is for Linux. The new Windows packages are awaiting Windows testing. The previous Windows ZIP is available in v0.2.0.">এই রিলিজ লিনাক্সের জন্য। নতুন উইন্ডোজ প্যাকেজের পরীক্ষা বাকি। আগের উইন্ডোজ ZIP পাবেন v0.2.0 রিলিজে।</p>
+          <a class="more" href="https://github.com/AbdullahAlMaksud/okkhor/releases/tag/v0.2.0">Windows v0.2.0 ↗</a>
         </details>
         <details>
-          <summary data-en="Does audio leave my computer?">
-            অডিও কি কম্পিউটারের বাইরে যায়?
-          </summary>
-          <p
-            data-en="Offline mode processes speech locally after a one-time model download. Optional Groq mode sends recorded audio to Groq with your API key."
-          >
-            একবার মডেল নামানোর পর অফলাইন মোডে অডিও আপনার কম্পিউটারেই প্রক্রিয়া
-            হয়। ঐচ্ছিক Groq মোডে আপনার API কী ব্যবহার করে রেকর্ড করা অডিও Groq-এ
-            পাঠানো হয়।
-          </p>
-        </details>
-        <details>
-          <summary data-en="How can I verify the download?">
-            ডাউনলোড যাচাই করব কীভাবে?
-          </summary>
-          <p
-            data-en="The Windows app is unsigned. Compare the SHA-256 hash with SHA256SUMS.txt in the release before running it."
-          >
-            উইন্ডোজ অ্যাপটি ডিজিটালি সই করা হয়নি। চালানোর আগে ডাউনলোডের SHA-256
-            হ্যাশ রিলিজের SHA256SUMS.txt ফাইলের সঙ্গে মিলিয়ে নিন।
-          </p>
+          <summary data-en="How can I verify downloads?">ডাউনলোড কীভাবে যাচাই করব?</summary>
+          <p data-en="Compare the SHA-256 hash of the DEB, ZIP or guide with the matching entry in the same release.">একই রিলিজের SHA256SUMS.txt ফাইলে DEB, ZIP বা পিডিএফের নামের পাশের হ্যাশ মিলিয়ে নিন।</p>
           <a
             class="more"
             href="https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt"

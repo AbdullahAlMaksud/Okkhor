@@ -1,10 +1,10 @@
 # অক্ষর · Okkhor
 
-ফোনেটিকে **ami** অথবা জাতীয় লেআউটে **gfmd** লিখলেই **আমি**। লিনাক্সে একটি IBus প্যাকেজে দুটো কীবোর্ড পাওয়া যায়। উইন্ডোজে একই অ্যাপের সেটআপ ও পোর্টেবল আছে।
+ফোনেটিকে **ami** অথবা জাতীয় লেআউটে **gfmd** লিখলেই **আমি**। লিনাক্সে একটি IBus প্যাকেজে পাবেন দুটি লেআউট।
 
-[রিলিজ](https://github.com/AbdullahAlMaksud/okkhor/releases) · [সোর্স থেকে বিল্ড](CONTRIBUTING.md) · [English](README.md)
+[Ubuntu ও Debian DEB](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/okkhor-ibus_amd64.deb) · [Linux ZIP](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-IBus-x86_64.zip) · [হ্যাশ যাচাই](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/SHA256SUMS.txt) · [English](README.md)
 
-এই গাইড দুই লেআউটের সংস্করণের জন্য। নতুন চারটি ফাইল রিলিজে আসার আগে [সফল টেস্ট বিল্ডের Artifacts](https://github.com/AbdullahAlMaksud/okkhor/actions/workflows/linux.yml?query=branch%3Acodex%2Fibus-national-packaging) থেকে প্যাকেজ পাওয়া যাবে। GitHub-এর বাইরের ZIP আগে খুলুন। Linux আর্টিফ্যাক্টে DEB, ZIP ও হ্যাশের ফাইল একসঙ্গে আছে। GitHub CLI দিয়ে ডাউনলোডের কমান্ডটি রিলিজ প্রকাশের পরে ব্যবহার করুন। পুরোনো প্যাকেজের জন্য [v0.2.0-এর নির্দেশিকা](https://github.com/AbdullahAlMaksud/okkhor/blob/v0.2.0/Okkhor-BN.md) দেখুন।
+[দুই লেআউটের কী-ম্যাপ ও লেখার নিয়ম · চার পৃষ্ঠার বাংলা PDF](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Layout-BN.pdf)
 
 ## Linux
 
@@ -19,9 +19,12 @@ grep -E '^[0-9a-f]{64}  okkhor-ibus_amd64\.deb$' SHA256SUMS.txt | sha256sum -c -
 sudo apt install ./okkhor-ibus_amd64.deb
 ```
 
-আগে থেকেই GitHub CLI থাকলে খালি ফোল্ডারে নিচের কমান্ডটি দিলেই ডাউনলোড, যাচাই ও ইনস্টল হবে। আপডেটের সময় একইভাবে নতুন ফোল্ডারে আবার চালান।
+### GitHub CLI দিয়ে ইনস্টল ও আপডেট
+
+Ubuntu 24.04 ও Debian 13-এ DEB পরীক্ষা করা হয়েছে। আগে থেকেই [GitHub CLI](https://cli.github.com/) ব্যবহার করলে `gh auth status` দিয়ে লগইন আছে কি না দেখুন। নিচের কমান্ডে নতুন ফোল্ডারে ফাইল নামবে, হ্যাশ মিলবে, তারপর APT দিয়ে ইনস্টল হবে। আপডেটের জন্য একই কমান্ড আবার চালান। GitHub অ্যাকাউন্ট না থাকলে ওপরের সরাসরি ডাউনলোড ব্যবহার করুন।
 
 ```sh
+dir=$(mktemp -d) && cd "$dir" &&
 gh release download -R AbdullahAlMaksud/okkhor \
   -p 'okkhor-ibus_amd64.deb' -p 'SHA256SUMS.txt' &&
 grep -E '^[0-9a-f]{64}  okkhor-ibus_amd64\.deb$' SHA256SUMS.txt | sha256sum -c - &&
@@ -30,7 +33,7 @@ sudo apt install ./okkhor-ibus_amd64.deb
 
 ### অন্য Linux-এ ZIP দিয়ে ইনস্টল ও আপডেট
 
-x86-64 কম্পিউটারে IBus 1.5.26 বা নতুন সংস্করণ এবং সামঞ্জস্যপূর্ণ glibc ও GLib লাগবে। রিলিজের বিল্ড Ubuntu 24.04-এ তৈরি। একই রিলিজ থেকে `Okkhor-IBus-x86_64.zip` ও `SHA256SUMS.txt` নতুন ফোল্ডারে নামিয়ে সেখানে টার্মিনাল খুলুন।
+x86-64 কম্পিউটারে IBus 1.5.26 বা নতুন সংস্করণ এবং সামঞ্জস্যপূর্ণ glibc ও GLib লাগবে। ZIP দিয়ে ইনস্টল ও অপসারণ Debian 13 ও Fedora 44-এ পরীক্ষা করা হয়েছে। একই রিলিজ থেকে `Okkhor-IBus-x86_64.zip` ও `SHA256SUMS.txt` নতুন ফোল্ডারে নামিয়ে সেখানে টার্মিনাল খুলুন।
 
 ```sh
 grep -E '^[0-9a-f]{64}  Okkhor-IBus-x86_64\.zip$' SHA256SUMS.txt | sha256sum -c - &&
@@ -53,7 +56,7 @@ sudo bash install.sh
 
 [Ubuntu Settings-এর ছবি দেখুন](docs/assets/input-sources.png)
 
-**Super + Space** দিয়ে বদলান। ফোনেটিকে ↑ ↓ দিয়ে শব্দ বাছুন। Enter দিয়ে বসান, Space দিলে সঙ্গে ফাঁকও বসবে। Esc দিয়ে বাতিল করুন। কালো প্যানেলের জন্য GNOME Shell 46–50-এ Extensions থেকে **Okkhor Suggestions** চালু করুন।
+**Super + Space** দিয়ে বদলান। ফোনেটিকে ↑ ↓ দিয়ে শব্দ বাছুন। Enter দিয়ে বসান, Space দিলে সঙ্গে ফাঁকও বসবে। Esc দিয়ে বাতিল করুন। সাজেশনের দুই পাশে সমান ফাঁক রাখতে GNOME Shell 46–50-এ Extensions থেকে **Okkhor Suggestions** চালু করুন। সিস্টেমের রং থাকবে। কালো প্যানেল চাইলে এক্সটেনশনের সেটিংসে **Black panel** চালু করুন।
 
 জাতীয়তে বড় হাতের অক্ষরের জন্য Shift চাপুন। আগে ব্যঞ্জনবর্ণ, পরে কার দিন। `jd` → কি, `jgN` → ক্ষ, `Aj` → র্ক, `jz` → ক্র, `jZ` → ক্য। `g` দিয়ে পরের অক্ষর যুক্ত করুন, শুধু হসন্তের জন্য `gg` চাপুন। [সম্পূর্ণ কী-ম্যাপ](engine/national.json) ও [উৎস](THIRD-PARTY.md) দেখুন।
 
@@ -65,29 +68,6 @@ sudo bash install.sh
 
 [পুরোনো ডেস্কটপ, Fcitx ও Flatpak](https://github.com/AbdullahAlMaksud/okkhor/releases/tag/v0.2.0) এবং [সাইন করা Flatpak রিপোজিটরি](https://abdullahalmaksud.github.io/okkhor/okkhor.flatpakref) আলাদা আছে। Flatpak দিয়ে নতুন IBus সোর্স যোগ হয় না। স্থানান্তরের আগে লেখা সেভ করে পুরোনো অ্যাপ ও Fcitx-এ Okkhor বন্ধ করুন। প্রয়োজন হলে `sudo apt remove fcitx5-okkhor` বা `flatpak uninstall --user org.okkhor.keyboard` চালান। অভিধান রাখতে ডেটা ফোল্ডার মুছবেন না।
 
-## Windows x64
+## Windows
 
-- **Okkhor-Setup-x64.exe** চালালে Start Menu-তে অক্ষর পাবেন। আপডেট করতে ট্রে থেকে বন্ধ করে নতুন সেটআপ চালান। সরাতে Settings → Apps → Installed apps খুলুন।
-- **Okkhor-Portable-x64.exe** সরাসরি চালান। চলার সময় প্রয়োজনীয় ফাইল অস্থায়ী ফোল্ডারে খোলে। আপডেটে ট্রে থেকে বন্ধ করে ফাইলটি বদলান। সেটিংস ও অভিধান দুই সংস্করণেই একই জায়গায় থাকে।
-
-একটি বেছে নিন। EXE-তে ডিজিটাল স্বাক্ষর নেই। PowerShell-এ `Get-FileHash .\Okkhor-Setup-x64.exe -Algorithm SHA256` চালিয়ে রিলিজের হ্যাশ মিলিয়ে নিন। পোর্টেবল হলে ফাইলের নাম বদলান। প্রয়োজন হলে [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) ইনস্টল করুন।
-
-Windows-এ ইংরেজি কীবোর্ড রাখুন। লেখার খাতার মেনুতে **ফোনেটিক** বা **জাতীয়** বাছুন। সেটিংসে **অন্য অ্যাপে বাংলা** চালু থাকলে বাইরেও একই লেআউট কাজ করবে। টুলবারের বিন্দু ধরে সরান। **F12** দিয়ে বাংলা ও ইংরেজি বদলান। উইন্ডো বন্ধ করলে অ্যাপ ট্রেতে থাকে। বের হওয়ার আগে লেখা কপি করে রাখুন।
-
-ভয়েস চাইলে **ভয়েস টাইপিং** থেকে মডেল নামান। খাতায় **Ctrl + Alt + Space** দিয়ে রেকর্ড শুরু ও শেষ করুন। একবারে সর্বোচ্চ ৬০ সেকেন্ড।
-
-## ফোনেটিক কী-ম্যাপ ও থিম
-
-বাঁ পাশের **ফোনেটিক কী-ম্যাপ** পাতায় ১১৯টি উদাহরণ আছে। বাংলা অক্ষর বা ইংরেজি কী লিখে খুঁজুন। ছোট ও বড় হাতের অক্ষর মিলিয়ে লিখতে হবে। যেমন `o` দিলে অ, `a` দিলে আ, `k` দিলে ক, `kh` দিলে খ, `t` দিলে ত, `T` দিলে ট, `kSh` দিলে ক্ষ আর `Ngk` দিলে ঙ্ক। পরপর কী চেপে লিখুন।
-
-**সেটিংস → থিম** থেকে White, Color বা Black বাছুন। নিচের সূর্য, প্যালেট ও চাঁদ বোতাম দিয়েও থিম বদলানো যায়। টুলবারের থিমও বদলাবে।
-
-বাংলা মোডে টুলবার ও ট্রেতে সবুজ **অ** এবং ইংরেজিতে নীল **A** দেখা যায়। শর্টকাট ও মাইক্রোফোনের ড্রপডাউনে টিক চিহ্ন দেওয়া অপশনটি সক্রিয়। ↑ ↓ দিয়ে তালিকায় চলুন, Enter দিয়ে বাছুন আর Esc দিয়ে তালিকা বন্ধ করুন।
-
-## গোপনীয়তা ও ভয়েস
-
-- ডিফল্ট অফলাইন। [BanglaASR-এর Whisper Small Q5 রূপান্তর](https://huggingface.co/tastudioby0mf99/tas-bangla-whisper) ও [whisper.cpp](https://github.com/ggml-org/whisper.cpp) দিয়ে নিজের পিসিতে ভয়েস প্রক্রিয়া হয়। ১০০% সঠিক বানান বা ইংরেজি শব্দের লিপি নিশ্চিত নয়।
-- মিশ্র ভাষা অপশন সাধারণ প্রযুক্তির শব্দ যেমন গুগল ড্রাইভ → Google Drive আকারে রাখে। প্রয়োজনে বন্ধ করুন।
-- Groq বেছে নিলে নিজের কী দিন। রেকর্ডিং শেষ করার পরে অডিও [Groq](https://console.groq.com/docs/speech-to-text)-এর সার্ভারে যায়। নিজের প্ল্যানের সীমা ও খরচ প্রযোজ্য। কোটা, নেটওয়ার্ক বা সার্ভার সমস্যায় স্থানীয় মডেল থাকলে অফলাইনে ফেরে। পাঠানো হয়ে যাওয়া ক্লাউড অনুরোধ বাতিল করে ফেরত নেওয়া যায় না।
-- মাইক্রোফোনের অডিও মেমরিতেই প্রক্রিয়া হয়। API কী অপারেটিং সিস্টেমের ক্রেডেনশিয়াল স্টোরে থাকে। পছন্দের বানান, সেটিংস ও মডেল Windows-এ %LOCALAPPDATA%\Okkhor এবং Linux-এ $XDG_DATA_HOME/Okkhor (সাধারণত ~/.local/share/Okkhor) ফোল্ডারে থাকে।
-- অভিধানে শব্দ হাতে যোগ বা মুছতে পারবেন। বিকল্প বানান মনে রাখা বন্ধ করা যায়। পাসওয়ার্ড হিসেবে শনাক্ত ঘরে নেটিভ ইনপুট নিষ্ক্রিয় হয়। অন্য অ্যাপ ঘরের ধরন ঠিকভাবে জানাবে এমন নিশ্চয়তা নেই।
+এই রিলিজটি লিনাক্সের জন্য। নতুন উইন্ডোজ প্যাকেজের পরীক্ষা বাকি। [আগের উইন্ডোজ সংস্করণের ডাউনলোড ও ব্যবহারবিধি](https://github.com/AbdullahAlMaksud/okkhor/blob/v0.2.0/Okkhor-BN.md) দেখুন।

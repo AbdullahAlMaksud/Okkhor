@@ -16,8 +16,10 @@ bin="$usr/libexec/ibus-engine-okkhor"
 sed "s/@VERSION@/$version/g" native/linux/ibus-okkhor.xml.in > "$usr/share/ibus/component/okkhor.xml"
 install -Dm644 desktop/icons/icon.png "$usr/share/icons/hicolor/256x256/apps/okkhor-ibus.png"
 extension="$usr/share/gnome-shell/extensions/suggestions@okkhor.org"
-install -d "$extension"
-install -m644 native/linux/gnome/{extension.js,metadata.json,candidates.css} "$extension/"
+install -d "$extension/schemas"
+install -m644 native/linux/gnome/{extension.js,prefs.js,metadata.json,candidates.css,ink.css} "$extension/"
+install -m644 native/linux/gnome/schemas/*.gschema.xml "$extension/schemas/"
+glib-compile-schemas --strict "$extension/schemas"
 license=$(find "${CARGO_HOME:-$HOME/.cargo}/registry/src" -path '*/upodesh-0.4.0/LICENSE*' -type f -print -quit)
 cat engine/tests/LICENSE-okkhor.txt engine/LICENSE-jatiya.txt "$license" > "$usr/share/doc/okkhor-ibus/copyright"
 install -m644 native/linux/INSTALL.md "$usr/share/doc/okkhor-ibus/"
@@ -69,4 +71,5 @@ install -m755 native/linux/{install,uninstall}.sh "$pkg/"
 cp native/linux/INSTALL.md "$pkg/"
 (cd "$work" && zip -qr "$archive" Okkhor-IBus/usr Okkhor-IBus/{install.sh,uninstall.sh,INSTALL.md})
 mv "$work/$archive" "$out/$archive"
-(cd "$out" && sha256sum "$deb" "$archive" | tee SHA256SUMS.txt)
+install -m644 docs/Okkhor-Layout-BN.pdf "$out/"
+(cd "$out" && sha256sum "$deb" "$archive" Okkhor-Layout-BN.pdf | tee SHA256SUMS.txt)

@@ -1,10 +1,11 @@
 # Okkhor release notes
 
-## Two-layout preview
+## 0.3.1 · Linux IBus
 
 - Add Bangla (Okkhor) for phonetic typing and Bangla (BD) for the National layout. Keep the old phonetic engine ID and the user's default keyboard.
 - Ship the offline Linux IBus engine as a DEB or installer ZIP. Save any open notes before replacing the old desktop DEB.
-- Offer the full Windows app as a single portable EXE or per-user setup EXE.
+- Enable Okkhor Suggestions for balanced spacing and your system accent colour. Its preferences offer the optional black panel.
+- Download the [Bengali keyboard guide](docs/Okkhor-Layout-BN.pdf) or [install and update with GitHub CLI](README.md#github-cli).
 
 ## 0.2.0
 

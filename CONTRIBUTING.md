@@ -22,13 +22,13 @@ Use NSIS 3, PowerShell 7, LLVM-MinGW and the x86_64-pc-windows-gnu Rust toolchai
     npm ci
     ./scripts/windows.ps1 -TestUI
 
-The build produces `build/Okkhor-Portable-x64.exe` and `build/Okkhor-Setup-x64.exe` from the same release binaries. CI verifies the portable runtime and a per-user install, reinstall and uninstall on a disposable runner. The optional `-Cuda` switch downloads an additional local runtime. Keep signing certificates and personal models out of the build tree. No Authenticode certificate is configured.
+The optional Windows build produces `build/Okkhor-Portable-x64.exe` and `build/Okkhor-Setup-x64.exe` from the same release binaries. A manual run with `test_windows` enabled verifies the portable runtime and a per-user install, reinstall and uninstall on a disposable runner. The optional `-Cuda` switch downloads an additional local runtime. Keep signing certificates and personal models out of the build tree. No Authenticode certificate is configured.
 
 ## Linux IBus x86-64
 
 On Ubuntu 24.04 with stable Rust installed, run from the project root.
 
-    sudo apt install build-essential cmake pkg-config libibus-1.0-dev ibus dpkg-dev zip unzip
+    sudo apt install build-essential cmake pkg-config libibus-1.0-dev ibus dpkg-dev zip unzip libglib2.0-bin
     cargo test --locked --release -p okkhor-engine --no-default-features
     bash scripts/linux.sh
     (cd build/linux && sha256sum -c SHA256SUMS.txt)
@@ -38,13 +38,17 @@ For isolated typing tests install `ibus-gtk4 xvfb xauth xdotool x11-utils dbus-x
 
 Edit `engine/national.json` for both the Rust engine and Windows scratchpad. Verify key sequences against the [documented sources](THIRD-PARTY.md) and update `engine/src/national.rs` and the packaged typing tests together.
 
+## Keyboard reference
+
+When either layout changes, sync `engine/national.json` and `ui/keymap.json` to the corresponding files in `docs/assets/`. On Ubuntu install `fonts-noto-core fonts-noto-mono poppler-utils` and use a virtual environment with `reportlab==4.4.10` and `uharfbuzz==0.57.0`. Run `python3 scripts/typing-guide.py`, render the four pages with `pdftoppm -png output/pdf/Okkhor-Layout-BN.pdf /tmp/okkhor-page`, and review Bengali conjuncts and punctuation before copying the result to `docs/Okkhor-Layout-BN.pdf`. The package script copies this exact file into the release and hashes it alongside the two installers.
+
 ## Automatic releases
 
-Pushing to `main` queues a desktop build. Linux and Windows run in parallel. Pull requests and manual runs build and test without publishing. Only the release job has permission to write repository contents. It publishes the tested commit after both jobs succeed, then the site job uploads `docs` with the signed repository. A separate GitHub Pages job checks the uploaded artifact ID and name before deploying. If only deployment fails, re-run the failed job to reuse that upload while it is still available.
+Pushing to `main` queues the Linux release. Windows packaging is opt-in on manual runs and never published by this workflow. Pull requests and manual runs build and test without publishing. Only the release job has permission to write repository contents. It publishes the tested commit after Ubuntu, Debian and Fedora checks succeed, then the site job uploads `docs` with the signed repository. A separate GitHub Pages job checks the uploaded artifact ID and name before deploying. If only deployment fails, re-run the failed job to reuse that upload while it is still available.
 
 The workflow uses the higher of the version in `package.json` and the next patch after the latest stable `vX.Y.Z` tag. It stamps both runners with the same version without pushing another commit. To reproduce a tagged build locally, run `node scripts/release-version.mjs X.Y.Z` before building. A rerun of an already published commit keeps its downloads. To start a new minor or major series, run that command with the intended version and commit the updated metadata.
 
-Pushes to `codex/ibus-national-packaging` test Linux only, with Windows and publication disabled. Run `bash scripts/check-ibus-distro.sh debian` or `bash scripts/check-ibus-distro.sh fedora` after packaging to test in disposable Debian 13 or Fedora 44 containers. The tests install, reinstall and remove the ZIP on both distributions and the DEB on Debian. Release builds publish two IBus files, two Windows EXEs and `SHA256SUMS.txt`. The site job verifies the pinned v0.2.0 Flatpak bundle before rebuilding its signed repository at the existing address with the existing signing secret. No new Flatpak version is built. For the archived toolchain see [v0.2.0](https://github.com/AbdullahAlMaksud/okkhor/blob/v0.2.0/CONTRIBUTING.md).
+Pushes to `codex/ibus-national-packaging` test Linux only, with Windows and publication disabled. Run `bash scripts/check-ibus-distro.sh debian` or `bash scripts/check-ibus-distro.sh fedora` after packaging to test in disposable Debian 13 or Fedora 44 containers. The tests install, reinstall and remove the ZIP on both distributions and the DEB on Debian. Release builds publish the IBus DEB, ZIP, Bengali typing guide and `SHA256SUMS.txt`. A GitHub CLI download verifies all three assets after publication. The site job verifies the pinned v0.2.0 Flatpak bundle before rebuilding its signed repository at the existing address with the existing signing secret. No new Flatpak version is built. For the archived toolchain see [v0.2.0](https://github.com/AbdullahAlMaksud/okkhor/blob/v0.2.0/CONTRIBUTING.md).
 
 ## Checks and pull requests
 

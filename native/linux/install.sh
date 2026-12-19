@@ -18,7 +18,8 @@ else
 fi
 files=(libexec/ibus-engine-okkhor share/ibus/component/okkhor.xml
   share/icons/hicolor/256x256/apps/okkhor-ibus.png
-  share/gnome-shell/extensions/suggestions@okkhor.org/{extension.js,metadata.json,candidates.css}
+  share/gnome-shell/extensions/suggestions@okkhor.org/{extension.js,prefs.js,metadata.json,candidates.css,ink.css}
+  share/gnome-shell/extensions/suggestions@okkhor.org/schemas/{org.gnome.shell.extensions.okkhor.gschema.xml,gschemas.compiled}
   share/doc/okkhor-ibus/{copyright,INSTALL.md})
 marker="$root/share/okkhor-ibus/zip-files"
 if [[ ${1:-} == --remove ]]; then
@@ -26,7 +27,7 @@ if [[ ${1:-} == --remove ]]; then
   for f in "${files[@]}"; do rm -f -- "$root/$f"; done
   rm -f -- "$marker"
   rmdir "$root/share/okkhor-ibus" "$root/share/doc/okkhor-ibus" \
-    "$root/share/gnome-shell/extensions/suggestions@okkhor.org" 2>/dev/null || true
+    "$root/share/gnome-shell/extensions/suggestions@okkhor.org"/schemas "$root/share/gnome-shell/extensions/suggestions@okkhor.org" 2>/dev/null || true
   echo "Removed Okkhor. Sign out and back in."
   exit
 fi

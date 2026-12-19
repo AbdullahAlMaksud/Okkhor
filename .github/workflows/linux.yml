@@ -1,9 +1,14 @@
-name: Desktop build and release
+name: Okkhor Linux build and release
 on:
   push:
     branches: [main, 'codex/ibus-national-packaging']
   pull_request:
   workflow_dispatch:
+    inputs:
+      test_windows:
+        description: Also run the experimental Windows checks
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -34,7 +39,7 @@ jobs:
       - name: Install IBus packaging and input test tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake libibus-1.0-dev ibus ibus-gtk4 dpkg-dev zip unzip xvfb xauth xdotool x11-utils dbus-x11 xclip gnome-text-editor libglib2.0-bin
+          sudo apt-get install -y cmake libibus-1.0-dev ibus ibus-gtk4 dpkg-dev zip unzip xvfb xauth xdotool x11-utils dbus-x11 xclip gnome-text-editor libglib2.0-bin poppler-utils
       - name: Cache Rust builds
         uses: actions/cache@v6
         with:
@@ -52,6 +57,9 @@ jobs:
         run: |
           cargo test --locked --release -p okkhor-engine --no-default-features
           bash scripts/linux.sh
+          test "$(pdfinfo build/linux/Okkhor-Layout-BN.pdf | awk '/^Pages:/ {print $2}')" = 4
+          cmp ui/keymap.json docs/assets/keymap.json
+          cmp engine/national.json docs/assets/national.json
           sudo apt-get -s install ./build/linux/okkhor-ibus_amd64.deb
           (cd build/linux && sha256sum -c SHA256SUMS.txt)
       - name: Check ZIP install, update, removal and DEB conflict
@@ -73,6 +81,7 @@ jobs:
           path: |
             build/linux/okkhor-ibus_amd64.deb
             build/linux/Okkhor-IBus-x86_64.zip
+            build/linux/Okkhor-Layout-BN.pdf
             build/linux/SHA256SUMS.txt
           if-no-files-found: error
   linux-compatibility:
@@ -98,7 +107,7 @@ jobs:
             exit 1
           }
   windows:
-    if: github.ref != 'refs/heads/codex/ibus-national-packaging'
+    if: github.event_name == 'workflow_dispatch' && inputs.test_windows
     needs: version
     runs-on: windows-2025
     steps:
@@ -156,7 +165,7 @@ jobs:
           if-no-files-found: error
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [version, linux, linux-compatibility, windows]
+    needs: [version, linux, linux-compatibility]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -165,16 +174,16 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          pattern: Okkhor-*
-          merge-multiple: true
+          name: Okkhor-Linux-amd64
           path: packages
-      - name: Verify packages and generate checksums for stable download names
+      - name: Verify packages and checksums for stable download names
         working-directory: packages
         run: |
           set -euo pipefail
           test "$(dpkg-deb -f okkhor-ibus_amd64.deb Version)" = "$VERSION-1"
           unzip -tq Okkhor-IBus-x86_64.zip
-          sha256sum okkhor-ibus_amd64.deb Okkhor-IBus-x86_64.zip Okkhor-Portable-x64.exe Okkhor-Setup-x64.exe > SHA256SUMS.txt
+          test -s Okkhor-Layout-BN.pdf
+          sha256sum okkhor-ibus_amd64.deb Okkhor-IBus-x86_64.zip Okkhor-Layout-BN.pdf | cmp - SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
       - name: Publish the tested commit to GitHub Releases
         working-directory: packages
@@ -191,14 +200,33 @@ jobs:
           cat > notes.md <<'NOTES'
           **অক্ষর ডাউনলোড** · [বাংলা নির্দেশিকা](https://github.com/AbdullahAlMaksud/okkhor/blob/main/Okkhor-BN.md) · [Change log](https://github.com/AbdullahAlMaksud/okkhor/blob/main/CHANGELOG.md)
 
-          - **Ubuntu x64** — Install `okkhor-ibus_amd64.deb`. This replaces the old desktop DEB. Save notes first. Sign back in and add Bangla (Okkhor) and Bangla (BD) under Settings → Keyboard.
-          - **Other compatible Linux x64 systems with IBus** — Extract `Okkhor-IBus-x86_64.zip` and follow INSTALL.md.
-          - **Windows x64** — Choose Okkhor-Setup-x64.exe or run Okkhor-Portable-x64.exe. Requires WebView2. Voice models are optional.
-          - [Installation and updates](https://abdullahalmaksud.github.io/okkhor/#linux) · [Previous desktop, Fcitx and Flatpak](https://github.com/AbdullahAlMaksud/okkhor/releases/tag/v0.2.0)
+          - **Ubuntu 24.04 / Debian 13 amd64** — Install `okkhor-ibus_amd64.deb`. Save notes before replacing the old desktop DEB.
+          - **Fedora 44 / compatible Linux x86-64** — Extract `Okkhor-IBus-x86_64.zip` and follow INSTALL.md.
+          - **বাংলা কী-ম্যাপ ও লেখার নিয়ম** — [Download the four-page PDF](https://github.com/AbdullahAlMaksud/okkhor/releases/latest/download/Okkhor-Layout-BN.pdf).
+          - Sign back in. Add Bangla (Okkhor) and Bangla (BD) under Settings → Keyboard. Switch with Super + Space.
+          - Turn on Okkhor Suggestions in GNOME Extensions for centred words. Open its preferences for the black panel.
+          - [Install or update via GitHub CLI](https://abdullahalmaksud.github.io/okkhor/#cli) · [Previous desktop, Windows, Fcitx and Flatpak](https://github.com/AbdullahAlMaksud/okkhor/releases/tag/v0.2.0)
           NOTES
           gh release create "$tag" --target "$GITHUB_SHA" --latest --title "Okkhor $VERSION · অক্ষর" \
             --generate-notes --notes-file notes.md okkhor-ibus_amd64.deb Okkhor-IBus-x86_64.zip \
-            Okkhor-Portable-x64.exe Okkhor-Setup-x64.exe SHA256SUMS.txt
+            Okkhor-Layout-BN.pdf SHA256SUMS.txt
+      - name: Verify published assets through GitHub CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir downloads
+          cd downloads
+          for delay in 1 3 6 10 20; do
+            sleep "$delay"
+            if gh release download "v$VERSION" --clobber -p okkhor-ibus_amd64.deb -p SHA256SUMS.txt -p Okkhor-IBus-x86_64.zip -p Okkhor-Layout-BN.pdf; then
+              break
+            fi
+          done
+          cmp ../packages/SHA256SUMS.txt SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          grep -E '^[0-9a-f]{64}  okkhor-ibus_amd64\.deb$' SHA256SUMS.txt | sha256sum -c -
   site:
     needs: release
     runs-on: ubuntu-24.04

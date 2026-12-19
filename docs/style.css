@@ -202,27 +202,52 @@ small {
   font-size: 14px;
   color: var(--soft);
 }
-.scene {
-  position: relative;
+.demo {
+  padding: clamp(18px, 4vw, 44px);
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: 0 22px 55px -16px #16483a32;
+  border-radius: 22px;
 }
-#app {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 15px;
-  box-shadow:
-    0 22px 55px -16px #16483a42,
-    0 0 0 1px #07362916;
+.demo-heading, .layouts, .suggestions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
-#bar {
-  clip-path: inset(9% 2.2% 11.7% 2.2% round 6% / 26%);
-  position: absolute;
-  top: -9%;
-  right: 6%;
-  width: min(55%, 314px);
-  height: auto;
-  filter: drop-shadow(0 8px 10px #17432e1c);
+.demo-heading {
+  font-size: 15px;
+  font-weight: 600;
 }
+.demo-heading kbd { margin-left: auto; }
+.demo-line {
+  font-size: clamp(26px, 3.5vw, 42px);
+  margin: 32px 0 10px;
+}
+#chosen { border-bottom: 2px solid var(--green); }
+.suggestions {
+  width: fit-content;
+  margin: 0 auto;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 18px #112f2919;
+  gap: 0;
+  padding: 5px;
+}
+.suggestions button {
+  padding: 6px clamp(8px, 1.4vw, 16px);
+  border-radius: 10px;
+  font-size: clamp(15px, 1.8vw, 21px);
+  line-height: 1.4;
+}
+.suggestions button[aria-pressed="true"] { background: #328645; }
+.suggestions.ink { background: #101012; color: white; }
+.suggestions.ink button:hover { background: #343438; }
+.suggestions.ink button[aria-pressed="true"] { background: white; color: #101012; }
+.demo p { margin: 28px 0 0; text-align: center; font-size: 15px; }
+.layouts { margin-top: 22px; }
+.layouts button { font-size: 16px; border: 1px solid var(--line); }
+#guide .more { display: inline-block; margin: 6px 20px 0 0; }
+#cli { scroll-margin-top: 20px; }
 .choices {
   justify-content: center;
   gap: 6px;

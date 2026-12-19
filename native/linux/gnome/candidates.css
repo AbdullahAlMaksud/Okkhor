@@ -1,20 +1,12 @@
-.candidate-popup-boxpointer .candidate-popup-content {
-  background-color: #101012;
-  color: #fff;
-  border: 1px solid #303034;
-  border-radius: 15px;
-  padding: 5px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
-}
+/* GNOME reserves a gap after the invisible shortcut label. Leave a single
+ * pixel for its render surface and include it in the 11px leading inset. */
 .candidate-popup-content .candidate-box {
-  padding: 6px 13px;
-  border-radius: 10px;
-  color: #fff;
+  spacing: 0;
+  padding: 6px 11px 6px 10px;
 }
-.candidate-popup-content .candidate-index { padding: 0; }
-.candidate-popup-content .candidate-box:hover { background-color: #343438; }
-.candidate-popup-content .candidate-box:selected,
-.candidate-popup-content .candidate-box:selected:hover {
-  background-color: #fff;
-  color: #09090b;
+.candidate-popup-content .candidate-box .candidate-index {
+  padding: 0;
+  margin: 0;
+  width: 1px;
+  min-width: 1px;
 }
